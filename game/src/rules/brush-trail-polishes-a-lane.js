@@ -21,7 +21,7 @@ export function brushTheIce(ice, x, y, strokes, brushes = 2) {
   }
 }
 
-export const BRUSH = { halfWidth: 0.2, soft: 0.12, gain: 0.5 };
+export const BRUSH = { halfWidth: 0.19, soft: 0.11, gain: 0.68 };
 
 export function frostedSheet(cell = 0.05, left = -2.5, start = -40, width = 5, length = 42.5) {
   const columns = Math.round(width / cell);

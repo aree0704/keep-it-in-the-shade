@@ -1,0 +1,78 @@
+// One curling stone: speckled granite, a worn running band, a broad collar and handle in the owner's colour.
+import * as THREE from 'three';
+import { litByTheSameSun, SHADE_GLSL } from '../sun-and-shade/shade-in-the-shaders.js';
+import { cloudyNoise } from '../ice/cloudy-noise.js';
+
+const PAINT = { red: '#d3141f', gold: '#ffcc00' };
+let parts = null;
+
+export function graniteStone(side) {
+  parts ??= makeParts();
+  const stone = new THREE.Group();
+  const add = (geometry, material) => {
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.castShadow = mesh.receiveShadow = true;
+    stone.add(mesh);
+    return mesh;
+  };
+  add(parts.body, parts.granite);
+  add(parts.collar, parts.paint[side]);
+  const handle = add(parts.handle, parts.paint[side]);
+  handle.position.y = 0.128;
+  stone.userData.side = side;
+  return stone;
+}
+
+function makeParts() {
+  const line = [[0.0001, 0.004], [0.062, 0.004], [0.068, 0], [0.082, 0.004], [0.112, 0.016], [0.134, 0.032], [0.1435, 0.05],
+    [0.145, 0.058], [0.145, 0.07], [0.142, 0.08], [0.132, 0.096], [0.118, 0.108], [0.1, 0.116], [0.0001, 0.118]];
+  const curve = new THREE.CatmullRomCurve3(line.map(([x, y]) => new THREE.Vector3(x, y, 0)), false, 'centripetal');
+  const body = new THREE.LatheGeometry(curve.getPoints(60).map((p) => new THREE.Vector2(Math.max(0.0001, p.x), p.y)), 56);
+  // The collar covers the shoulder of the stone, so that the owner is plain from far above.
+  const collar = new THREE.LatheGeometry([
+    [0.128, 0.1], [0.129, 0.1045], [0.122, 0.114], [0.108, 0.1215], [0.09, 0.1255], [0.058, 0.1275], [0.05, 0.1265], [0.0001, 0.126],
+  ].map(([x, y]) => new THREE.Vector2(x, y)), 48);
+  const bend = new THREE.CatmullRomCurve3([[-0.006, 0, -0.052], [-0.004, 0.034, -0.05], [0, 0.05, -0.03], [0, 0.055, 0.02], [0, 0.054, 0.082]].map((p) => new THREE.Vector3(...p)));
+  const handle = new THREE.TubeGeometry(bend, 30, 0.0175, 14);
+  roundTheEnd(handle, bend, 30, 14);
+  return { body, collar, handle, granite: granite(), paint: { red: paint(PAINT.red), gold: paint(PAINT.gold) } };
+}
+
+function roundTheEnd(tube, curve, along, around) {
+  const p = tube.attributes.position;
+  const centre = new THREE.Vector3();
+  for (let i = 0; i <= along; i++) {
+    const t = i / along;
+    const thick = Math.sqrt(Math.max(0.0004, 1 - Math.pow(Math.max(0, (t - 0.86) / 0.14), 2))) * (1 + 0.22 * Math.sin(t * Math.PI));
+    curve.getPointAt(t, centre);
+    for (let j = 0; j <= around; j++) {
+      const n = i * (around + 1) + j;
+      p.setXYZ(n, centre.x + (p.getX(n) - centre.x) * thick, centre.y + (p.getY(n) - centre.y) * thick, centre.z + (p.getZ(n) - centre.z) * thick);
+    }
+  }
+  tube.computeVertexNormals();
+}
+
+function paint(color) {
+  return litByTheSameSun(new THREE.MeshPhysicalMaterial({ color, roughness: 0.36, clearcoat: 0.7, clearcoatRoughness: 0.18 }));
+}
+
+function granite() {
+  const material = new THREE.MeshStandardMaterial({ color: '#8f959b', roughness: 0.34 });
+  return litByTheSameSun(material, function speckle(shader) {
+    shader.uniforms.stoneNoise = { value: cloudyNoise() };
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace(SHADE_GLSL, `${SHADE_GLSL}\nvarying vec3 vRest; uniform sampler2D stoneNoise;`)
+      .replace('#include <color_fragment>', `
+        float a = atan( vRest.x, vRest.z ) * 0.6;
+        vec4 g = texture2D( stoneNoise, vec2( a, vRest.y * 4.0 + length( vRest.xz ) * 3.0 ) * 3.0 );
+        vec4 h = texture2D( stoneNoise, vec2( a, vRest.y * 4.0 + length( vRest.xz ) * 3.0 ) * 7.0 );
+        diffuseColor.rgb *= 0.72 + 0.55 * g.r;
+        diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.07, 0.08, 0.09 ), smoothstep( 0.6, 0.68, h.g ) * 0.75 );
+        diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.80, 0.72, 0.68 ), smoothstep( 0.62, 0.7, h.b ) * 0.8 );
+        float worn = smoothstep( 0.052, 0.058, vRest.y ) * smoothstep( 0.076, 0.07, vRest.y );
+        diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.66, 0.69, 0.71 ) * ( 0.85 + 0.3 * g.g ), worn * 0.85 );`);
+  });
+}

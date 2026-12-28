@@ -67,7 +67,7 @@ export function iceSurface(ice, look = ICE_LOOK) {
 }
 
 export const ICE_LOOK = {
-  frost: '#eef4f7', glassDeep: '#04343f', glassPale: '#0f6a72',
+  frost: '#f3f7f9', glassDeep: '#02302f', glassPale: '#0a6460',
   ringOuter: '#1d4fa8', ringInner: '#1d4fa8', button: '#b4522a', mirror: 0.75,
 };
 
@@ -122,12 +122,13 @@ Ice lookAtTheIce( vec2 p ) {
 
   // In the shade the lane is one clean pane; in the sun it breaks up into grains of frost.
   float grains = ( grain.r * 0.55 + fine.g * 0.45 - 0.5 ) * 1.5;
-  float edge = polish.r + grains * mix( 0.05, 0.62, sun ) * ( 1.0 - polish.r * polish.r * 0.55 );
-  ice.glass = smoothstep( 0.2, mix( 0.42, 0.62, sun ), edge );
+  float wet = min( 1.0, polish.g * 1.4 );
+  float edge = polish.r + wet * 0.3 + grains * mix( 0.05, 0.62, sun * ( 1.0 - wet * 0.8 ) ) * ( 1.0 - polish.r * polish.r * 0.55 );
+  ice.glass = smoothstep( 0.2, mix( 0.42, 0.62, sun * ( 1.0 - wet ) ), edge );
 
-  vec3 frosted = frost * ( 0.955 + 0.06 * wide.r + 0.05 * ( fine.r - 0.5 ) );
-  float crystals = smoothstep( 0.60, 0.78, grain.g ) * 0.07;
-  frosted -= crystals * vec3( 0.9, 0.55, 0.35 );
+  vec3 frosted = frost * ( 0.97 + 0.05 * ( wide.r - 0.5 ) + 0.035 * ( fine.r - 0.5 ) );
+  float crystals = smoothstep( 0.45, 0.85, grain.g ) * 0.05;
+  frosted -= crystals * vec3( 0.9, 0.5, 0.28 );
 
   vec4 paint = paintedHouse( p, blur ) + paintedHouse( p - vec2( 0.0, ${LINES.throwingTee.toFixed(2)} ), blur );
   vec3 linePaint = ringOuter * 0.8;
@@ -147,8 +148,8 @@ Ice lookAtTheIce( vec2 p ) {
 
   // Off the sheet the loch keeps its own skin of wind-packed snow and old ice.
   float away = 1.0 - onSheet;
-  float drift = smoothstep( 0.42, 0.62, wide.r * 0.65 + fine.r * 0.35 );
-  vec3 wild = mix( vec3( 0.50, 0.68, 0.76 ), vec3( 0.93, 0.95, 0.97 ), 0.45 + 0.55 * drift );
+  float drift = smoothstep( 0.25, 0.75, wide.r * 0.7 + fine.r * 0.3 );
+  vec3 wild = mix( vec3( 0.66, 0.79, 0.85 ), vec3( 0.95, 0.965, 0.98 ), drift );
   frosted = mix( frosted, wild, away );
 
   ice.color = mix( frosted, deep, ice.glass );
