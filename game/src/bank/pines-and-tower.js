@@ -44,38 +44,56 @@ function pineShape() {
   const dark = new THREE.Color('#17352b');
   const green = new THREE.Color('#2c5a43');
   const white = new THREE.Color('#e9f0f4');
-  const tiers = 9;
-  const around = 22;
-  const push = (r, a, y, c, dim = 1) => { positions.push(Math.cos(a) * r, y, Math.sin(a) * r); colors.push(c.r * dim, c.g * dim, c.b * dim); };
+  const normals = [];
+  const push = (r, a, y, c, dim = 1, lift = 0.6) => {
+    positions.push(Math.cos(a) * r, y, Math.sin(a) * r);
+    colors.push(c.r * dim, c.g * dim, c.b * dim);
+    normals.push(Math.cos(a) * (1 - lift), lift, Math.sin(a) * (1 - lift));
+  };
+  const chance = (n) => { const v = Math.sin(n * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };
+  const tiers = 15;
+  let n = 0;
   for (let t = 0; t < tiers; t++) {
-    const low = 0.08 + 0.86 * t / tiers;
-    const high = low + 0.2 * (1 - t / tiers * 0.35);
-    const wide = Math.min(1, 1.12 * (1 - low)) * 0.98;
-    const base = positions.length / 3;
-    for (let i = 0; i <= around; i++) {
-      const a = i / around * Math.PI * 2 + t * 0.7;
-      const bough = i % 2 === 0 ? 1 : 0.72;
-      const uneven = 0.92 + 0.08 * Math.sin(i * 5.1 + t * 3.3);
-      const white1 = Math.sin(i * 3.7 + t * 1.9) > -0.35;
-      push(0.012, a, Math.min(1, high), t > 6 ? white : green, 0.95);
-      push(wide * 0.5 * bough, a, low + 0.075, white1 ? white : green);
-      push(wide * bough * uneven, a, low + (bough < 1 ? 0.02 : 0), white1 && bough === 1 ? white : green, 0.92);
-      push(wide * 0.25, a, low + 0.012, dark, 0.7);
-    }
-    for (let i = 0; i < around; i++) {
-      const c = base + i * 4;
-      for (let k = 0; k < 3; k++) faces.push(c + k, c + k + 4, c + k + 1, c + k + 1, c + k + 4, c + k + 5);
+    const low = 0.07 + 0.88 * Math.pow(t / tiers, 0.94);
+    const wide = Math.min(1, 1.12 * (1 - low));
+    const boughs = Math.round(15 - t * 0.55);
+    for (let b = 0; b < boughs; b++) {
+      n++;
+      const a = (b + chance(n) * 0.5) / boughs * Math.PI * 2 + t * 1.1;
+      const long = wide * (0.84 + 0.18 * chance(n + 500));
+      const spread = 0.34 + 0.12 * chance(n + 90);
+      const snowy = chance(n + 200) < 0.72;
+      const y = low + (chance(n + 300) - 0.5) * 0.02;
+      const base = positions.length / 3;
+      // One bough: a ridge that droops, three fingers to each side, white on the ridge and green at the tips.
+      const ridge = [[0.02, 0.075], [0.36, 0.06], [0.7, 0.03], [1, 0]];
+      ridge.forEach(([out, up], k) => {
+        const half = spread * [0.1, 0.9, 0.72, 0.05][k];
+        const c = snowy && k < 3 ? white : green;
+        push(long * out, a, y + up, c, k === 3 ? 0.9 : 1, 0.75);
+        push(long * out * 0.96, a - half, y + up - 0.032, k === 1 && snowy ? white : green, 0.82, 0.35);
+        push(long * out * 0.96, a + half, y + up - 0.032, k === 2 && snowy ? white : green, 0.82, 0.35);
+        push(long * out * 0.8, a, y + up - 0.05, dark, 0.65, 0.05);
+      });
+      for (let k = 0; k < 3; k++) {
+        const c = base + k * 4;
+        faces.push(c, c + 4, c + 1, c + 1, c + 4, c + 5, c, c + 2, c + 4, c + 2, c + 6, c + 4);
+        faces.push(c + 1, c + 5, c + 3, c + 3, c + 5, c + 7, c + 2, c + 3, c + 6, c + 3, c + 7, c + 6);
+      }
     }
   }
+  const core = positions.length / 3;
+  for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI * 2; push(0.42, a, 0.1, dark, 0.5, 0.1); push(0.004, a, 0.99, dark, 0.9, 0.5); }
+  for (let i = 0; i < 10; i++) { const c = core + i * 2; faces.push(c, c + 1, c + 2, c + 1, c + 3, c + 2); }
   const trunk = positions.length / 3;
   const bark = new THREE.Color('#4a382c');
-  for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI * 2; push(0.085, a, 0, bark); push(0.07, a, 0.12, bark); }
+  for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI * 2; push(0.085, a, 0, bark, 1, 0); push(0.07, a, 0.12, bark, 1, 0); }
   for (let i = 0; i < 8; i++) { const c = trunk + i * 2; faces.push(c, c + 1, c + 2, c + 1, c + 3, c + 2); }
   pine = new THREE.BufferGeometry();
   pine.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   pine.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  pine.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
   pine.setIndex(faces);
-  pine.computeVertexNormals();
   return pine;
 }
 

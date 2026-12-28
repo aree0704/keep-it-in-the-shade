@@ -16,9 +16,13 @@ try {
   await page.until('document.readyState === "complete"', 5);
   const cells = pictures.map((p) => `<img src="/.work/${p.replace(/^\.work\//, '')}" style="width:${wide}px;margin:3px;display:block">`).join('');
   await page.run(`document.documentElement.innerHTML = ${JSON.stringify(`<body style="margin:3px;background:#222;display:flex;flex-wrap:wrap">${cells}</body>`)}; Promise.all([...document.images].map((i) => i.decode()))`);
-  let quality = 72;
+  let quality = 68;
+  let scale = 1;
   let sheet = await page.jpeg(quality);
-  while (sheet.length > 88000 && quality > 30) sheet = await page.jpeg(quality -= 6);
+  while (sheet.length > 86000) {
+    if (quality > 44) quality -= 12; else scale *= 0.88;
+    sheet = await page.jpeg(quality, scale);
+  }
   writeFileSync(`.work/look/${out}.jpg`, sheet);
   console.log(`.work/look/${out}.jpg ${statSync(`.work/look/${out}.jpg`).size} bytes, ${width}x${height}, q${quality}`);
 } finally {

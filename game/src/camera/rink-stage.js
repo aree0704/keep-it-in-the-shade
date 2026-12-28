@@ -22,7 +22,7 @@ export function rinkStage(canvas, ice) {
   sunLight.shadow.bias = -0.0004;
   sunLight.shadow.normalBias = 0.012;
   sunLight.shadow.radius = 2.2;
-  const skyLight = new THREE.HemisphereLight('#9dcaf5', '#dcebf5', 2.5);
+  const skyLight = new THREE.HemisphereLight('#c9def2', '#efe9dd', 2.7);
   scene.add(sunLight, sunLight.target, skyLight);
   const sky = winterSky();
   scene.add(sky.dome, snowyLand());
@@ -59,7 +59,7 @@ export function rinkStage(canvas, ice) {
       const low = Math.min(1, Math.max(0, (0.235 - sun.altitude) / 0.17));
       sunLight.color.set('#ffe0b0').lerp(new THREE.Color('#ffb45e'), low);
       sunLight.intensity = 6.8 - low * 0.9;
-      skyLight.color.set('#9dcaf5').lerp(new THREE.Color('#93b4ea'), low);
+      skyLight.color.set('#c9def2').lerp(new THREE.Color('#b9cbee'), low);
       sky.uniforms.sunAt.value.copy(stage.sunWay);
       const wasLow = sky.uniforms.low.value;
       sky.uniforms.low.value = low;

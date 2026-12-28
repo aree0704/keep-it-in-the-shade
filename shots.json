@@ -1,5 +1,6 @@
 [
-  { "name": "1-start.jpg", "query": "?shot=start&seed=1" },
-  { "name": "2-play.jpg", "query": "?shot=play&seed=1" },
-  { "name": "3-end.jpg", "query": "?shot=end&seed=1" }
+  { "name": "1-sweep-the-hammer-stone.jpg", "query": "?shot=cover&seed=1" },
+  { "name": "2-plan-the-lanes-and-the-shade.jpg", "query": "?shot=plan&seed=1" },
+  { "name": "3-take-out-in-the-late-sun.jpg", "query": "?shot=knock&seed=1" },
+  { "name": "4-count-the-end-hang-the-card.jpg", "query": "?shot=count&seed=1" }
 ]

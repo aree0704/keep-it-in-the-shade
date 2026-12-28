@@ -2,11 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
 <title>KEEP IT IN THE SHADE: swept ice stays fast until the sun finds it</title>
-<style>html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe0ea; } canvas { display: block; }</style>
+<link rel="stylesheet" href="./style.css">
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 </head>
 <body>
-<script type="module" src="./src/study.js"></script>
+<canvas id="rink"></canvas>
+<div id="hook" hidden></div>
+<section id="club-scoreboard" hidden></section>
+<section id="weight-gauge-and-brushes" hidden></section>
+<section id="shade-map-next-end" hidden></section>
+<section id="call-and-true-odds" hidden></section>
+<div id="what-the-brushes-did" hidden></div>
+<div id="skip-shouts"></div>
+<div id="help-line" hidden></div>
+<div id="true-counts" hidden></div>
+<main id="screens"></main>
+<script type="module" src="./src/start-game.js"></script>
 </body>
 </html>

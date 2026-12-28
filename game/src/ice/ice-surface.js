@@ -50,6 +50,7 @@ export function iceSurface(ice, look = ICE_LOOK) {
   mesh.name = 'ice';
   return {
     mesh, uniforms,
+    watch(other) { ice = other; },
     showPolish() {
       const bytes = map.image.data;
       for (let i = 0; i < ice.polish.length; i++) {
@@ -152,6 +153,8 @@ Ice lookAtTheIce( vec2 p ) {
   vec3 wild = mix( vec3( 0.66, 0.79, 0.85 ), vec3( 0.95, 0.965, 0.98 ), drift );
   frosted = mix( frosted, wild, away );
 
+  // Shade on white ice is luminous blue; the paint and the stones keep their own colours.
+  frosted *= mix( mix( vec3( 0.60, 0.835, 1.10 ), vec3( 0.80, 0.92, 1.06 ), paint.a ), vec3( 1.0 ), sun );
   ice.color = mix( frosted, deep, ice.glass );
   ice.rough = mix( 0.88, 0.09, ice.glass );
   ice.bump = ( fine.rg - 0.5 ) * mix( 0.10, 0.012, ice.glass ) + ( grain.rb - 0.5 ) * mix( 0.12, 0.0, ice.glass );

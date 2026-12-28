@@ -44,16 +44,17 @@ async function take(job) {
   try {
     await page.go(`http://127.0.0.1:${server.port}/${job.query}`);
     const ready = await page.until('window.shotReady === true', Number(at('--wait') ?? 25));
-    let quality = 90;
+    let quality = 88;
     let full = await page.jpeg(quality);
-    while (full.length > 255000 && quality > 60) full = await page.jpeg(quality -= 3);
+    while (full.length > 255000 && quality > 60) full = await page.jpeg(quality -= Math.max(3, Math.round((full.length / 255000 - 1) * 40)));
     writeFileSync(job.keep ? `screenshots/${job.name}` : `.work/tmp/${job.name}`, full);
-    let lookQuality = 62;
+    let lookQuality = 60;
     let look = await page.jpeg(lookQuality, 0.6);
-    while (look.length > 88000) look = await page.jpeg(lookQuality -= 6, 0.6);
+    while (look.length > 88000) look = await page.jpeg(lookQuality -= 12, 0.6);
     writeFileSync(`.work/look/${job.name}`, look);
     if (!ready) bad++;
     console.log(`${job.name} ${ready ? 'ready' : 'NOT READY'} ${full.length} bytes at q${quality}, look ${look.length}, ${((Date.now() - started) / 1000).toFixed(1)} s`);
+    console.log(`  ${await page.run('window.shotTimes ?? "no times"')}`);
     for (const problem of page.problems.slice(0, 6)) { bad++; console.log(`  ! ${problem}`); }
   } finally {
     await page.close();

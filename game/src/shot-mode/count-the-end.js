@@ -1,0 +1,38 @@
+// Shot 4, the count: the stick lies over two stones, the counting stones are ringed, the card is hung, the hammer changes sides.
+import { lochById } from '../lochs/twelve-lochs.js';
+import { rivalById } from '../skips/eight-rival-skips.js';
+import { countTheEnd, hourNow } from '../match/whole-match.js';
+import { closestCall } from '../rules/score-the-end-nearest-stones-count.js';
+import { matchAtEnd, playList } from './scripted-player.js';
+import { measureOverTheStones } from '../play/measure-the-stones.js';
+
+export const countShot = {
+  play(seed) {
+    const match = matchAtEnd({ loch: lochById('crows'), ends: 8, seed: seed + 6, hammer: 'gold', end: 6 });
+    match.ice.polish.fill(0);
+    match.hammer = 'red';
+    playList(match, [
+      { kind: 'draw', x: 0.95, y: -0.35, turn: 1 }, { kind: 'draw', x: -0.32, y: 0.22, turn: -1, brush: [-22, -2] },
+      { kind: 'draw', x: 0.62, y: 0.72, turn: 1 }, { kind: 'draw', x: 0.42, y: -0.5, turn: 1 },
+      { kind: 'draw', x: -1.25, y: 0.7, turn: -1 }, { kind: 'draw', x: -0.6, y: -0.62, turn: -1, brush: [-22, -3] },
+    ]);
+    match.stonesPlayed = 16;
+    const hour = hourNow(match);
+    const count = countTheEnd(match);
+    match.cheer = count.side;
+    return {
+      match, rival: rivalById('pip'), hour, newest: match.end, panels: { board: true, gauge: false, map: false }, nextShade: false,
+      camera: [-1.0, 3.5, 3.5, 0.0, 0.25, -0.35, 40],
+      view: { side: 'red', broom: 0, stone: null, sweeping: false, phase: 'count', time: 0.9, seconds: 1, counting: closestCall(count) },
+      dress({ stage, show }) {
+        measureOverTheStones(stage.scene, count);
+        const place = document.getElementById('what-the-brushes-did');
+        const name = count.side === 'red' ? 'OTTERS' : 'PIP';
+        const close = closestCall(count);
+        place.hidden = false;
+        place.innerHTML = `END ${match.end}: ${name} SCORE ${count.points}${close ? ` \u00b7 BY ${(close.by * 100).toFixed(0)}\u00a0cm` : ''}<br>THE HAMMER GOES TO ${match.hammer === 'red' ? 'THE OTTERS' : 'PIP'}`;
+        place.style.cssText = 'left:50%;bottom:4%;top:auto;text-align:center';
+      },
+    };
+  },
+};

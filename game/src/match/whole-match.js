@@ -16,6 +16,7 @@ import { dayOnTheLoch } from './day-on-the-loch.js';
 
 export const STONE_MINUTES = 2;
 export const REST_MINUTES = 7;
+const SUN_LOOKS = 10;
 const physics = { slide: slideTheStone, knock: knockStones };
 
 export function newMatch({ loch, ends = 8, seed = 1, hammer = 'gold' }) {
@@ -73,7 +74,7 @@ export function letGo(match, thrown, hand) {
   match.sweepers[side].metres = 0;
   match.sweepers[side].offset = 0;
   const run = {
-    stone, side, thrown: actual, seconds: 0, share: 0, knocks: 0, laneMetres: 0, oldLaneMetres: 0, wantsBrushes: false,
+    stone, side, thrown: actual, seconds: 0, share: 0, knocks: 0, sunLooked: 0, oldLaneMetres: 0, wantsBrushes: false,
     guarded: guardsUnderProtection(match.stones, match.stonesPlayed, side),
     was: match.stones.map((s) => ({ stone: s, x: s.x, y: s.y, inPlay: s.inPlay })),
     iceBefore: match.ice.polish.slice(),
@@ -97,6 +98,10 @@ export function runOneStep(match) {
   const moving = stepTheStones(run.world, physics);
   run.seconds += STEP;
   run.share = Math.min(1, run.seconds / 26);
+  if (Math.floor(run.share * SUN_LOOKS) > run.sunLooked) {
+    run.sunLooked++;
+    letTheSunWork(match.ice, shadeNow(match), STONE_MINUTES / SUN_LOOKS);
+  }
   const gone = run.stone.y - wasY;
   if (gone > 0 && run.stone.inPlay) {
     const c = Math.round((run.stone.x - match.ice.left) / match.ice.cell - 0.5);
@@ -118,9 +123,9 @@ export function afterTheStone(match) {
   match.told.sweptMetres += match.sweepers[run.side].metres;
   if (run.oldLaneMetres > 5) match.told.laneRides++;
   for (const side of ['red', 'gold']) match.sweepers[side].breath = Math.min(1, match.sweepers[side].breath + 0.22);
+  letTheSunWork(match.ice, shadeNow(match), STONE_MINUTES * (1 - run.sunLooked / SUN_LOOKS));
   match.running = null;
   match.stonesPlayed++;
-  letTheSunWork(match.ice, shadeNow(match), STONE_MINUTES);
   return match.stonesPlayed < STONES_AN_END;
 }
 
@@ -138,10 +143,24 @@ export function countTheEnd(match) {
   return { ...result, was };
 }
 
-// The quiet minute between ends: the rings are cleared, the lanes stay, the shade moves on. `share` lets a drawing do it slowly.
+// The quiet minute between ends: the rings are cleared, the lanes stay, the shade moves on in a few steps.
 export function goToTheNextEnd(match) {
+  clearTheRings(match);
+  for (let part = 1; part <= REST_PARTS; part++) letTheMinutePass(match, part);
+}
+
+export const REST_PARTS = 8;
+
+export function clearTheRings(match) {
   match.end++;
   layOutTheStones(match);
-  const shade = shadeNow(match);
-  letTheSunWork(match.ice, shade, REST_MINUTES);
+}
+
+// One part of the quiet minute; returns the hour, so that a drawing can move its sun along.
+export function letTheMinutePass(match, part) {
+  const last = Math.min(match.end, match.ends);
+  const before = hourOfDay(match.day, Math.max(1, last - 1), last === match.end ? 16 : 0);
+  const hour = before + (hourOfDay(match.day, last) - before) * part / REST_PARTS;
+  letTheSunWork(match.ice, match.day.shadeAt(hour), REST_MINUTES / REST_PARTS);
+  return hour;
 }

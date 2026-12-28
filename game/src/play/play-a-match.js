@@ -1,0 +1,375 @@
+// Plays a match on the stage: call, broom, push, sweep, rest, count, and the quiet minute while the shade moves on.
+import { situationOf, sideToThrow, letGo, runOneStep, afterTheStone, countTheEnd, clearTheRings, letTheMinutePass, REST_PARTS, hourNow, layOutTheStones } from '../match/whole-match.js';
+import { STEP } from '../rules/stone-rests-where-friction-stops-it.js';
+import { polishAt } from '../rules/brush-trail-polishes-a-lane.js';
+import { weightOnTheGauge, GAUGE, nameOfWeight } from '../rules/weight-gauge-guard-draw-hit-peel.js';
+import { planTheShot } from '../rules/skip-plans-the-end-around-the-shade.js';
+import { trueOdds } from '../rules/take-out-or-draw-with-true-odds.js';
+import { broomAndWeight, STOPPING } from '../skips/broom-and-weight-for-a-call.js';
+import { playInTheHead } from '../skips/play-it-in-the-head.js';
+import { sweepersJudge } from '../skips/when-the-sweepers-sweep.js';
+import { diceOfTheDay } from '../skips/dice-of-the-day.js';
+import { PLACES, cameraWalk, iceUnderTheMouse, onTheScreen } from '../camera/where-the-camera-stands.js';
+import { CALLS, callAndOddsPanel, oddsText } from '../board/call-and-odds-panel.js';
+import { skipCallsOut } from '../audio/skip-calls-out.js';
+import { callFromTheMouse, nameOfCall } from './call-from-the-mouse.js';
+import { brushReading, restFromHere, twinWithoutBrushes, whatTheBrushesChanged } from './what-the-brushes-changed.js';
+import { shoutOver } from './shouts-over-heads.js';
+import { yourHand } from './your-own-hand.js';
+
+const SAFE = { trials: 60 };
+
+export function playAMatch({ stage, show, input, sounds, options, saver, setup, onOver, onEndCounted, onBack }) {
+  const { match, rival, humans } = setup;
+  const walk = cameraWalk(stage.camera);
+  const hand = yourHand(saver);
+  const dice = diceOfTheDay(match.seed * 31 + 7);
+  const canvasSize = () => [innerWidth, innerHeight];
+  const brushTag = document.getElementById('what-the-brushes-did');
+  const helpLine = document.getElementById('help-line');
+  let phase = 'call';
+  let since = 0;
+  let time = 0;
+  let kind = 'draw';
+  let turn = -1;
+  let call = null;
+  let thrown = null;
+  let odds = null;
+  let oddsWaits = 0;
+  let solvedAt = '';
+  let lockedX = 0;
+  let speed = null;
+  let thinking = null;
+  let plan = null;
+  let run = null;
+  let twin = null;
+  let reading = null;
+  let nextReading = 0;
+  let steps = 0;
+  let count = null;
+  let newest = 0;
+  let restPart = 0;
+  let restHour = 0;
+  let undo = null;
+  let lastWord = '';
+  let mapView = false;
+  let ended = false;
+  const callPanel = callAndOddsPanel(show.places.call, pick);
+
+  show.begin(match, rival);
+  show.nextShade();
+  match.onKnock = (a, b, force) => {
+    sounds.knock(force);
+    show.life.breath.dust((a.x + b.x) / 2, (a.y + b.y) / 2, Math.round(6 + force * 16), Math.min(1.4, force * 0.6));
+  };
+  walk.jump(PLACES.call());
+  if (setup.phase === 'counted') startRest(); else beginStone();
+
+  function change(next) { phase = next; since = 0; }
+  const human = () => humans[sideToThrow(match)];
+  function pick(what) {
+    if (phase !== 'call' && phase !== 'aim') return;
+    if (what === 'handle') turn = -turn; else { kind = what; change('call'); }
+    solvedAt = '';
+    sounds.tick();
+  }
+
+  function beginStone() {
+    call = null; thrown = null; odds = null; speed = null; run = null; twin = null; reading = null; plan = null; lastWord = ''; solvedAt = '';
+    match.cheer = null;
+    brushTag.hidden = true;
+    show.lines.lift('path'); show.lines.lift('twin'); show.lines.lift('coming'); show.lines.lift('broom');
+    if (saver && setup.keep) saver.keepMatch(setup);
+    if (human()) { change('call'); } else {
+      change('think');
+      thinking = planTheShot(situationOf(match), { ...rival, quick: options.level === 0 }, match.dice);
+    }
+  }
+
+  function solve() {
+    const [w, h] = canvasSize();
+    const point = iceUnderTheMouse(stage.camera, input.x, input.y, w, h);
+    if (!point) return;
+    const wanted = callFromTheMouse(kind, turn, point, match.stones, sideToThrow(match));
+    const stamp = `${wanted.kind}${wanted.turn}${wanted.x.toFixed(2)}${wanted.y.toFixed(2)}`;
+    if (stamp === solvedAt) return;
+    solvedAt = stamp;
+    call = wanted;
+    const situation = situationOf(match);
+    thrown = broomAndWeight(call, situation);
+    odds = null;
+    oddsWaits = 0.14;
+    drawPath();
+  }
+
+  function drawPath() {
+    if (options.help === 0 && phase !== 'aim') { show.lines.lift('path'); return; }
+    const seen = playInTheHead(situationOf(match), thrown, { dt: 1 / 30, keepPath: true });
+    const last = Math.floor(seen.path.length * (options.help === 2 ? 0.55 : 0.68));
+    const color = sideToThrow(match) === 'red' ? '#c4161f' : '#d19a00';
+    if (options.help > 0) show.lines.lay('path', seen.path.slice(last).filter((_, i, all) => i % 3 === 0 || i === all.length - 1), { color, wide: 0.06, dash: [0.16, 0.1], strength: 0.95, fade: 0.25 });
+    show.lines.lay('broom', [[thrown.broom, 0.3], [thrown.broom * 0.86, -5.4]], { color: '#16323b', wide: 0.022, strength: 0.4 });
+  }
+
+  function countOdds() {
+    const yours = human() ? hand.spread() : rival.hand;
+    odds = trueOdds(call, thrown, situationOf(match), yours, (s, attempt, sweep) => playInTheHead(s, attempt, { sweep, dt: 1 / 20 }), diceOfTheDay(match.seed + match.stonesPlayed * 17 + match.end), human() ? 100 : SAFE.trials);
+  }
+
+  function release(finalSpeed) {
+    undo = { stones: match.stones.map((s) => ({ ...s })), polish: match.ice.polish.slice(), fresh: match.ice.fresh.slice(), dice: match.dice.state, breath: { ...match.sweepers } };
+    const mine = human();
+    run = letGo(match, { ...thrown, speed: finalSpeed, turn: call.turn }, mine ? { weight: 0, line: options.level === 0 ? 0.012 : 0.03, frost: rival.hand.frost } : rival.hand);
+    if (mine) hand.remember(finalSpeed / thrown.speed - 1);
+    speed = run.thrown.speed;
+    run.stone.releasedX = run.stone.x;
+    twin = twinWithoutBrushes(run, match.ice);
+    steps = 0;
+    nextReading = 0;
+    show.lines.lift('broom');
+    change('run');
+  }
+
+  function look() {
+    const path = [];
+    const coming = restFromHere(run.stone, match.ice, path);
+    reading = whatTheBrushesChanged(twin, coming, [...run.path, ...path]);
+    if (run.stone.y > -20 && options.help > 0) show.lines.lay('coming', path.filter((_, i) => i % 3 === 0), { color: '#ffffff', wide: 0.04, strength: 0.7 });
+    if (match.sweepers[run.side].metres > 1 && run.knocks === 0) {
+      show.lines.lay('twin', twin.path.filter((p, i) => i % 12 === 0 && p[1] > run.stone.y - 0.4), { color: '#16323b', wide: 0.035, dash: [0.07, 0.1], strength: 0.55 });
+    }
+    if (!STOPPING.has(call.kind) || run.knocks) return;
+    const short = call.y - coming.y;
+    say(short > 0.45 ? 'HURRY' : short < -0.4 && match.sweepers[run.side].working ? 'WHOA' : run.stone.y > -12 && short > 0.1 ? 'CLEAN' : '');
+  }
+
+  function say(word) {
+    if (word === lastWord) return;
+    lastWord = word;
+    if (!word) { shoutOver(null); return; }
+    skipCallsOut(sounds, run && run.side === 'gold' ? rival.animal : 'otter', word);
+    shoutOver(`${word}!`, () => {
+      const crew = show.crews.crews[run?.side ?? 'red'].skip.root.position;
+      return onTheScreen(stage.camera, crew.x, 1.6, -crew.z, ...canvasSize());
+    }, 1.3);
+  }
+
+  function stopped() {
+    sounds.still();
+    show.lines.lift('coming');
+    const metres = match.sweepers[run.side].metres;
+    const changed = metres > 0.5 && run.knocks === 0 && run.stone.inPlay ? whatTheBrushesChanged(twin, run.stone, run.path) : null;
+    run.said = run.ruleBroken ? 'FREE GUARD: PUT BACK' : run.stone.short ? 'SHORT OF THE HOG LINE' : changed ? `SWEPT ${metres.toFixed(0)}\u00a0m: ${changed.farther.toFixed(1)}\u00a0m FARTHER, ${changed.straighter.toFixed(1)}\u00a0m STRAIGHTER` : '';
+    brushTag.hidden = !run.said;
+    brushTag.textContent = run.said;
+    match.cheer = null;
+    change('settle');
+  }
+
+  function next() {
+    const more = afterTheStone(match);
+    if (setup.oneStone) { count = countTheEnd(match); ended = true; brushTag.hidden = true; onOver?.(match, count); return; }
+    if (more) { beginStone(); return; }
+    brushTag.hidden = true;
+    show.lines.lift('path'); show.lines.lift('twin');
+    count = countTheEnd(match);
+    newest = match.card[match.card.length - 1].end;
+    match.cheer = count.side;
+    sounds.card();
+    if (count.side) skipCallsOut(sounds, count.side === 'red' ? 'otter' : rival.animal, 'YES');
+    onEndCounted?.(match, count);
+    change('count');
+  }
+
+  function startRest() {
+    if (match.over) { ended = true; onOver?.(match, count); return; }
+    newest = 0;
+    match.cheer = null;
+    clearTheRings(match);
+    restPart = 0;
+    restHour = hourNow(match);
+    show.nextShade();
+    change('rest');
+  }
+
+  input.on = (name) => {
+    if (ended) return;
+    if (name === 'back') { if (phase === 'aim') { change('call'); solvedAt = ''; } else onBack?.(); return; }
+    if (name === 'pause') { onBack?.(); return; }
+    if (name === 'map') { mapView = !mapView; return; }
+    if (name === 'handle') { if (phase === 'call' || phase === 'aim') pick('handle'); return; }
+    if (name === 'brushes') { const s = match.sweepers[sideToThrow(match)]; s.brushes = s.brushes === 2 ? 1 : 2; return; }
+    if (name.startsWith('call-')) { pick(CALLS[Number(name.slice(5)) - 1]); return; }
+    if (name === 'undo' && setup.practice && undo && phase !== 'run') { takeBack(); return; }
+    if (name === 'press') {
+      sounds.wake();
+      if (phase === 'call' && call) { lockedX = input.x; if (!odds) countOdds(); change('aim'); sounds.tick(); } else if (phase === 'aim' && since > 0.12) change('push');
+      else if (phase === 'settle' && since > 0.3) next();
+      else if (phase === 'count' && since > 1) startRest();
+    }
+    if (name === 'release' && phase === 'push') {
+      if (since < 0.12) { change('aim'); return; }
+      release(weightOnTheGauge(since));
+    }
+  };
+
+  function takeBack() {
+    match.ice.polish.set(undo.polish);
+    match.ice.fresh.set(undo.fresh);
+    match.stones.forEach((s, i) => Object.assign(s, undo.stones[i]));
+    match.dice.state = undo.dice;
+    if (match.stonesPlayed > 0) match.stonesPlayed--;
+    match.running = null;
+    undo = null;
+    beginStone();
+  }
+
+  function think() {
+    const until = performance.now() + 7;
+    while (thinking && performance.now() < until) {
+      const step = thinking.next();
+      if (step.done) { plan = step.value; thinking = null; }
+    }
+    if (plan && since > 0.7) {
+      ({ call, thrown } = plan);
+      odds = null;
+      countOdds();
+      drawPath();
+      change('watch');
+    }
+  }
+
+  function advance(dt) {
+    since += dt;
+    time += dt;
+    if (phase === 'call') {
+      solve();
+      if (call && !odds && (oddsWaits -= dt) < 0) countOdds();
+    } else if (phase === 'aim') {
+      const [w] = canvasSize();
+      const moved = (lockedX - input.x) / w * 7;
+      const broom = Math.max(-2.4, Math.min(2.4, thrown.base ?? thrown.broom));
+      thrown.base = broom;
+      const wanted = Math.max(-2.4, Math.min(2.4, broom + moved));
+      if (Math.abs(wanted - thrown.broom) > 0.004) { thrown.broom = wanted; drawPath(); }
+    } else if (phase === 'push') {
+      speed = weightOnTheGauge(since);
+      if (since > GAUGE.fullSeconds + 0.5) release(speed);
+    } else if (phase === 'think') think();
+    else if (phase === 'watch') {
+      if (since > 1.1) speed = 1.5 + (thrown.speed - 1.5) * Math.min(1, (since - 1.1) / 0.8);
+      if (since > 2) release(thrown.speed);
+    } else if (phase === 'run') runOn(dt);
+    else if (phase === 'settle') { if (since > (run.said ? 2.1 : 1.1)) next(); } else if (phase === 'count') { if (since > 5.5) startRest(); } else if (phase === 'rest') {
+      while (restPart < REST_PARTS && since > (restPart + 1) * 0.55) { restPart++; restHour = letTheMinutePass(match, restPart); if (restPart % 2) sounds.crackle(); }
+      if (since > REST_PARTS * 0.55 + 0.6) beginStone();
+    }
+  }
+
+  function runOn(dt) {
+    const mine = humans[run.side];
+    const fast = input.keys.has('KeyF') ? 4 : mine ? 1 : options.rivalPace;
+    steps += dt * fast / STEP;
+    const sweepers = match.sweepers[run.side];
+    const wasTired = sweepers.breath;
+    while (steps >= 1) {
+      steps--;
+      if (mine) {
+        run.wantsBrushes = input.held;
+        const [w, h] = canvasSize();
+        const point = iceUnderTheMouse(stage.camera, input.x, input.y, w, h);
+        const wish = point && options.level > 0 && run.stone.y > -20 ? Math.max(-0.45, Math.min(0.45, point.x - run.stone.x)) : 0;
+        sweepers.offset += (wish - sweepers.offset) * 0.05;
+      } else if (Math.floor(run.seconds / STEP) % 24 === 0) run.wantsBrushes = sweepersJudge(run.stone, call, match.ice, rival);
+      if (!runOneStep(match)) { stopped(); return; }
+    }
+    if (Math.floor(wasTired * 12) !== Math.floor(sweepers.breath * 12) && sweepers.working) sounds.pant(1 - sweepers.breath);
+    if ((nextReading -= dt) < 0) { nextReading = 0.16; look(); }
+    const s = run.stone;
+    sounds.running(s.inPlay ? Math.hypot(s.vx, s.vy) : 0, polishAt(match.ice, s.x, s.y), sweepers.working ? 1 : 0, run.seconds);
+  }
+
+  function eye(dt) {
+    if (mapView && phase !== 'push') { walk.walk(PLACES.plan(), dt, 4); return; }
+    if (phase === 'push' || (phase === 'watch' && since > 0.9)) walk.walk(PLACES.push(), dt, 7);
+    else if (phase === 'run') walk.walk(PLACES.run(run.stone), dt, run.stone.y < -27 ? 5 : 3);
+    else if (phase === 'count') walk.walk(PLACES.count(), dt, 2);
+    else if (phase === 'rest') walk.walk(PLACES.rest(), dt, 1.6);
+    else walk.walk(PLACES.call(), dt, 2.8);
+  }
+
+  function boards() {
+    const side = sideToThrow(match);
+    const mine = human();
+    const playing = ['call', 'aim', 'push', 'think', 'watch', 'run', 'settle'].includes(phase);
+    show.panelsVisible({ board: true, map: phase !== 'push', gauge: playing, call: mine && (phase === 'call' || phase === 'aim') });
+    const sweepers = match.sweepers[run ? run.side : side];
+    const who = side === 'red' ? 'OTTERS' : rival.name.toUpperCase();
+    show.panels.gauge.show({
+      speed: phase === 'push' || phase === 'run' || phase === 'settle' || (phase === 'watch' && since > 1.1) ? speed : null,
+      called: thrown && options.help > 0 ? (plan ? plan.thrown.speed : thrown.speed) : null,
+      shot: phase === 'push' ? nameOfWeight(speed) : call ? nameOfCall(call) : `${who} TO THROW`,
+      note: phase === 'run' || phase === 'settle' ? `${speed.toFixed(2)}\u00a0m/s` : `STONE ${Math.min(16, match.stonesPlayed + 1)} OF 16`,
+      sweepers,
+      reading: reading && match.sweepers[run?.side ?? side].metres > 0.5 && run?.knocks === 0 ? brushReading(reading) : '',
+    });
+    if (mine) callPanel.show({ kind, turn, text: oddsText(odds) });
+    const words = {
+      call: '<b>Point</b> where the stone should go, <b>click</b> to call it. Keys 1-6 the shot, Q the curl, M from above.',
+      aim: 'Move the <b>broom</b> left or right, then <b>hold</b> to push out of the hack. Right click: call again.',
+      push: 'Let go at the <b>red mark</b>: the weight you set is the weight you play.',
+      run: mine ? '<b>Hold</b> to sweep: farther, straighter, and the lane stays while the shade keeps it. B: one brush or two. F: faster.' : `${who} sweep. F: faster.`,
+      think: `${rival.name} looks at the ice and the clock\u2026`,
+      watch: call ? `${rival.name} calls: ${nameOfCall(call)}${odds ? `, ${Math.round(odds.made * 100 / odds.trials)} in 100` : ''}` : '',
+      settle: '', count: endWords(), rest: 'The quiet minute: the shade moves on, and lanes in the sun cloud over.',
+    }[phase];
+    helpLine.hidden = !words;
+    if (words && helpLine.innerHTML !== words) helpLine.innerHTML = words;
+    if (!brushTag.hidden && run) {
+      const at = onTheScreen(stage.camera, run.stone.x, 0.1, Math.min(1.8, run.stone.y), ...canvasSize());
+      brushTag.style.left = `${Math.max(180, Math.min(innerWidth - 180, at.x))}px`;
+      brushTag.style.top = `${Math.min(innerHeight * 0.72, at.y + 34)}px`;
+    }
+  }
+
+  function endWords() {
+    if (!count) return '';
+    if (!count.side) return 'Blank end: the hammer stays where it was.';
+    const name = count.side === 'red' ? 'Otters' : rival.name;
+    const how = count.was === 'steal' ? 'steal' : 'score';
+    return `<b>${name} ${how} ${count.points}</b>. The hammer goes to ${match.hammer === 'red' ? 'the otters' : rival.name}.`;
+  }
+
+  return {
+    match,
+    get phase() { return phase; },
+    get call() { return call; },
+    get aim() { return thrown; },
+    get odds() { return odds; },
+    get running() { return run; },
+    stop() { ended = true; sounds.still(); shoutOver(null); brushTag.hidden = true; helpLine.hidden = true; show.panelsVisible(false); show.lines.liftAll(); input.on = () => {}; },
+    replayStone() { layOutTheStones(match); beginStone(); },
+    tick(dt) {
+      if (!ended) advance(dt);
+      if (!ended) eye(dt);
+      const moving = phase === 'run' && run;
+      show.frame({
+        side: run && phase !== 'call' ? run.side : sideToThrow(match), broom: thrown?.broom ?? 0, stone: run?.stone ?? null,
+        sweeping: Boolean(moving && match.sweepers[run.side].working), offset: run ? match.sweepers[run.side].offset : 0,
+        brushes: run ? match.sweepers[run.side].brushes : 2, phase: moving ? 'running' : phase === 'push' || (phase === 'watch' && since > 1.1) ? 'pushing' : phase,
+        time, seconds: moving ? run.seconds : phase === 'watch' ? since - 1.1 : since,
+      }, phase === 'rest' ? restHour : hourNow(match), newest);
+      show.life.breath.move(dt);
+      if (moving && match.sweepers[run.side].working && Math.random() < dt * 14) {
+        show.life.breath.dust(run.stone.x + (Math.random() - 0.5) * 0.4, run.stone.y + 0.4, 1, 0.35);
+        const who = show.crews.crews[run.side][Math.random() < 0.5 ? 'sweeperA' : 'sweeperB'].root.position;
+        if (Math.random() < 0.4) show.life.breath.exhale(who.x, 0.95, -who.z + 0.25, 0, 1);
+      }
+      if (dice.roll() < dt * 0.5) for (const { one } of show.life.watchers.slice(0, 1)) show.life.breath.exhale(one.root.position.x, 1.05, -one.root.position.z, -Math.sign(one.root.position.x), 0);
+      if (moving) stage.focus.set(run.stone.x * 0.5, 0, -Math.max(-32, Math.min(0, run.stone.y + 2)));
+      else stage.focus.set(0, 0, phase === 'push' || phase === 'watch' ? 36 : 2);
+      stage.draw();
+      if (!ended) boards();
+    },
+  };
+}
