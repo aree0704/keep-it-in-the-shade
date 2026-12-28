@@ -1,0 +1,105 @@
+// The computer skip: tries guards, draws and take-outs in its head on the real ice, and lays lanes where the shade will still be at the hammer.
+import { broomAndWeight, STOPPING, SWEPT_SHARE } from '../skips/broom-and-weight-for-a-call.js';
+import { playInTheHead } from '../skips/play-it-in-the-head.js';
+import { worthOfTheStones } from '../skips/what-the-stones-are-worth.js';
+import { polishAt } from './brush-trail-polishes-a-lane.js';
+import { staysShadedUntilTheHammer } from './where-the-shade-will-be-next-end.js';
+
+export function* planTheShot(situation, skip, dice) {
+  const calls = callsWorthTrying(situation, skip);
+  const view = viewOf(situation, skip);
+  const firstLook = [];
+  for (const call of calls) {
+    const thrown = broomAndWeight(call, situation);
+    const seen = playInTheHead(situation, thrown, { dt: skip.quick ? 1 / 16 : 1 / 24, sweep: call.swept ? SWEPT_SHARE : 0 });
+    firstLook.push({ call, thrown, value: worthOfTheStones(seen.stones, situation.side, view) + liking(call, skip) });
+    yield;
+  }
+  firstLook.sort((a, b) => b.value - a.value);
+  let best = null;
+  for (const plan of firstLook.slice(0, skip.quick ? 5 : 8)) {
+    let sum = 0;
+    for (let i = 0; i < skip.trials; i++) sum += tryWithAShakyHand(plan, situation, skip, dice, view);
+    plan.value = sum / skip.trials + liking(plan.call, skip) + laneWorth(plan, situation, skip);
+    if (!best || plan.value > best.value) best = plan;
+    yield;
+  }
+  return best;
+}
+
+function tryWithAShakyHand({ call, thrown }, situation, skip, dice, view) {
+  const weightError = dice.bell() * skip.hand.weight;
+  const luck = dice.bell() * skip.hand.frost;
+  const attempt = { ...thrown, speed: thrown.speed * (1 + weightError), lineError: dice.bell() * skip.hand.line, luck };
+  let sweep = call.swept ? SWEPT_SHARE : 0;
+  if (STOPPING.has(call.kind)) sweep = Math.min(SWEPT_SHARE, Math.max(0, sweep + (luck - 2.5 * weightError) * 14));
+  const seen = playInTheHead(situation, attempt, { dt: skip.quick ? 1 / 16 : 1 / 24, sweep });
+  return worthOfTheStones(seen.stones, situation.side, view);
+}
+
+// What a swept lane is still worth when the hammer is thrown. A skip that does not look at the shade believes it all stays.
+export function laneWorth(plan, situation, skip) {
+  if (!plan.call.swept || !skip.lanes) return 0;
+  const mine = situation.hammer === situation.side ? 1 : -0.55;
+  let kept = 0;
+  let count = 0;
+  for (let y = -21; y < Math.min(-1, plan.call.y); y += 1.5) {
+    const x = plan.thrown.broom * 0.9 + (plan.call.x - plan.thrown.broom * 0.9) * Math.pow((y + 28) / 28, 3);
+    const fresh = (1 - polishAt(situation.ice, x, y)) * 0.55;
+    kept += fresh * (skip.looksAtTheShade ? staysShadedUntilTheHammer(situation.day, situation.end, x, y) : 1);
+    count++;
+  }
+  const late = situation.stonesPlayed / 16;
+  return kept / count * mine * skip.lanes * (0.35 + 0.65 * late);
+}
+
+function liking(call, skip) {
+  const taste = skip.taste;
+  const kind = call.kind === 'hit' || call.kind === 'peel' ? taste.hits : call.kind === 'guard' ? taste.guards : taste.draws;
+  return (kind - 1) * 0.05;
+}
+
+export function viewOf(situation, skip) {
+  const left = 16 - situation.stonesPlayed - 1;
+  const hammerIsMine = situation.hammer === situation.side;
+  const myLeft = hammerIsMine ? Math.floor(left / 2) : Math.floor(left / 2);
+  const lead = situation.score[situation.side] - situation.score[situation.side === 'red' ? 'gold' : 'red'];
+  return { lead, endsLeft: situation.ends - situation.end + 1, hammerIsMine, myLeft, rivalLeft: left - myLeft, taste: skip.taste };
+}
+
+export function callsWorthTrying(situation, skip) {
+  const calls = [];
+  const inPlay = situation.stones.filter((s) => s.inPlay);
+  const rivals = inPlay.filter((s) => s.side !== situation.side);
+  const own = inPlay.filter((s) => s.side === situation.side);
+  const byTee = (a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y);
+  const spots = skip.quick ? [[0, -0.05], [0.7, 0], [-0.7, 0]] : [[0, 0], [0.5, -0.25], [-0.5, -0.25], [0, 0.6], [1, 0.1], [-1, 0.1], [0, -1.2]];
+  for (const g of inPlay) if (g.y < -1.9 && spots.length < 9) spots.push([g.x * 0.9, -0.15]);
+  for (const turn of [1, -1]) {
+    for (const [x, y] of spots) {
+      calls.push({ kind: 'draw', x, y, turn });
+      if (skip.lanes && situation.breath > 0.45) calls.push({ kind: 'draw', x, y, turn, swept: true });
+    }
+    if (situation.stonesPlayed < 13) {
+      const guards = [[0, -3], [1.05, -3], [-1.05, -3]];
+      if (!skip.quick) guards.push([0, -4.4]);
+      const best = own.filter((s) => Math.hypot(s.x, s.y) < 1.97).sort(byTee)[0];
+      if (best) guards.push([best.x * 0.85, -2.6]);
+      for (const [x, y] of guards) calls.push({ kind: 'guard', x, y, turn });
+    }
+    const guardsHeld = situation.stonesPlayed < 5;
+    const targets = rivals.filter((s) => !(guardsHeld && s.y < -1.9)).sort(byTee).slice(0, skip.quick ? 2 : 4);
+    for (const t of targets) {
+      const kind = t.y < -1.9 ? 'peel' : 'hit';
+      for (const off of skip.quick ? [0, 0.1] : [-0.13, 0, 0.13]) {
+        calls.push({ kind, x: t.x + off * turn, y: t.y - 0.27, turn, target: t.id });
+      }
+    }
+    const lies = rivals.filter((s) => Math.hypot(s.x, s.y) < 1.2).sort(byTee)[0];
+    if (lies) calls.push({ kind: 'freeze', x: lies.x, y: lies.y - 0.31, turn, target: lies.id });
+    const front = own.filter((s) => s.y < -0.8 && Math.abs(s.x) < 1).sort(byTee)[0];
+    if (front && !skip.quick) calls.push({ kind: 'tap', x: front.x, y: front.y - 0.28, turn, target: front.id });
+  }
+  if (situation.hammer === situation.side) calls.push({ kind: 'through', x: 2.1, y: 3, turn: 1 });
+  return calls;
+}

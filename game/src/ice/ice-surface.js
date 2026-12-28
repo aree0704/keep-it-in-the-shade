@@ -1,0 +1,167 @@
+// Draws the loch: matt white frost, painted rings, and dark glassy lanes that mirror the bank.
+import * as THREE from 'three';
+import { litByTheSameSun, SHADE_GLSL } from '../sun-and-shade/shade-in-the-shaders.js';
+import { HOUSE, LINES, SHEET } from '../rules/sheet-house-and-hog-lines.js';
+import { cloudyNoise } from './cloudy-noise.js';
+
+export function iceSurface(ice, look = ICE_LOOK) {
+  const map = new THREE.DataTexture(new Uint8Array(ice.columns * ice.rows * 2), ice.columns, ice.rows, THREE.RGFormat);
+  map.minFilter = map.magFilter = THREE.LinearFilter;
+  map.needsUpdate = true;
+  const uniforms = {
+    iceMap: { value: map },
+    iceSize: { value: new THREE.Vector2(ice.columns, ice.rows) },
+    noiseMap: { value: cloudyNoise() },
+    mirrorMap: { value: null },
+    mirrorMatrix: { value: new THREE.Matrix4() },
+    footprints: { value: Array.from({ length: MOST_FOOTPRINTS }, () => new THREE.Vector4()) },
+    footprintCount: { value: 0 },
+    glassDeep: { value: new THREE.Color(look.glassDeep) },
+    glassPale: { value: new THREE.Color(look.glassPale) },
+    frost: { value: new THREE.Color(look.frost) },
+    ringOuter: { value: new THREE.Color(look.ringOuter) },
+    ringInner: { value: new THREE.Color(look.ringInner) },
+    buttonPaint: { value: new THREE.Color(look.button) },
+    mirrorStrength: { value: look.mirror },
+  };
+  const material = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0 });
+  litByTheSameSun(material, function icePaint(shader) {
+    Object.assign(shader.uniforms, uniforms);
+    shader.fragmentShader = shader.fragmentShader
+      .replace(SHADE_GLSL, `${SHADE_GLSL}\n${ICE_GLSL}`)
+      .replace('#include <color_fragment>', 'vec3 world = whereInTheWorld(); Ice ice = lookAtTheIce( vec2( world.x, -world.z ) ); diffuseColor.rgb = ice.color;')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = ice.rough;')
+      .replace('#include <normal_fragment_maps>', 'normal = normalize( normal + ( viewMatrix * vec4( ice.bump.x, 0.0, -ice.bump.y, 0.0 ) ).xyz );')
+      .replace('#include <opaque_fragment>', `
+        outgoingLight *= ice.contact;
+        vec4 seen = mirrorMatrix * vec4( world, 1.0 );
+        vec2 at = seen.xy / seen.w + ice.bump * 0.05;
+        vec3 mirrored = texture2D( mirrorMap, at ).rgb;
+        float facing = clamp( dot( normalize( vViewPosition ), normal ), 0.0, 1.0 );
+        float sheen = ice.glass * mirrorStrength * ( 0.34 + 0.66 * pow( 1.0 - facing, 3.0 ) );
+        outgoingLight = mix( outgoingLight, mirrored, clamp( sheen, 0.0, 0.92 ) );
+        outgoingLight += ice.sparkle * directLight.color * 0.35;
+        #include <opaque_fragment>`);
+  });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), material);
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.z = 18;
+  mesh.receiveShadow = true;
+  mesh.name = 'ice';
+  return {
+    mesh, uniforms,
+    showPolish() {
+      const bytes = map.image.data;
+      for (let i = 0; i < ice.polish.length; i++) {
+        bytes[i * 2] = ice.polish[i] * 255;
+        bytes[i * 2 + 1] = ice.fresh[i] * 255;
+      }
+      map.needsUpdate = true;
+    },
+    setFootprints(list) {
+      const count = Math.min(MOST_FOOTPRINTS, list.length);
+      for (let i = 0; i < count; i++) uniforms.footprints.value[i].set(list[i].x, list[i].y, list[i].radius, list[i].dark);
+      uniforms.footprintCount.value = count;
+    },
+  };
+}
+
+export const ICE_LOOK = {
+  frost: '#eef4f7', glassDeep: '#04343f', glassPale: '#0f6a72',
+  ringOuter: '#1d4fa8', ringInner: '#1d4fa8', button: '#b4522a', mirror: 0.75,
+};
+
+const MOST_FOOTPRINTS = 48;
+
+const ICE_GLSL = /* glsl */`
+uniform sampler2D iceMap, noiseMap, mirrorMap;
+uniform vec2 iceSize;
+uniform mat4 mirrorMatrix;
+uniform vec4 footprints[${MOST_FOOTPRINTS}];
+uniform int footprintCount;
+uniform vec3 glassDeep, glassPale, frost, ringOuter, ringInner, buttonPaint;
+uniform float mirrorStrength;
+struct Ice { vec3 color; float rough; float glass; vec2 bump; float contact; float sparkle; };
+
+vec2 smoothIce( vec2 uv ) {
+  vec2 p = uv * iceSize - 0.5;
+  vec2 i = floor( p ), f = p - i;
+  vec2 w0 = ( 1.0 - f ) * ( 1.0 - f ) * ( 1.0 - f ) / 6.0;
+  vec2 w1 = ( 4.0 - 6.0 * f * f + 3.0 * f * f * f ) / 6.0;
+  vec2 w3 = f * f * f / 6.0;
+  vec2 w2 = 1.0 - w0 - w1 - w3;
+  vec2 s0 = w0 + w1, s1 = w2 + w3;
+  vec2 a = ( i - 0.5 + w1 / s0 ) / iceSize, b = ( i + 1.5 + w3 / s1 ) / iceSize;
+  return ( texture2D( iceMap, a ).rg * s0.x + texture2D( iceMap, vec2( b.x, a.y ) ).rg * s1.x ) * s0.y
+       + ( texture2D( iceMap, vec2( a.x, b.y ) ).rg * s0.x + texture2D( iceMap, b ).rg * s1.x ) * s1.y;
+}
+float band( float d, float edge, float blur ) { return 1.0 - smoothstep( edge - blur, edge + blur, d ); }
+float stripe( float d, float half_, float blur ) { return 1.0 - smoothstep( half_ - blur, half_ + blur, abs( d ) ); }
+
+vec4 paintedHouse( vec2 p, float blur ) {
+  float d = length( p );
+  vec4 paint = vec4( 0.0 );
+  float outer = band( d, ${HOUSE.twelveFoot.toFixed(2)}, blur ) - band( d, ${HOUSE.eightFoot.toFixed(2)}, blur );
+  float inner = band( d, ${HOUSE.fourFoot.toFixed(2)}, blur ) - band( d, ${HOUSE.button.toFixed(2)}, blur );
+  paint = mix( paint, vec4( ringOuter, 1.0 ), outer );
+  paint = mix( paint, vec4( ringInner, 1.0 ), inner );
+  paint = mix( paint, vec4( buttonPaint, 1.0 ), band( d, ${HOUSE.button.toFixed(2)}, blur ) );
+  return paint;
+}
+
+Ice lookAtTheIce( vec2 p ) {
+  Ice ice;
+  float blur = max( length( fwidth( p ) ) * 0.6, 0.004 );
+  vec4 fine = texture2D( noiseMap, p * 0.9 );
+  vec4 wide = texture2D( noiseMap, p * 0.071 + 0.37 );
+  vec4 grain = texture2D( noiseMap, p * 4.7 );
+  float onSheet = stripe( p.x, ${SHEET.halfWidth.toFixed(2)}, 0.02 ) * step( ${SHEET.start.toFixed(1)}, p.y ) * step( p.y, ${SHEET.end.toFixed(1)} );
+  vec2 uv = vec2( ( p.x + ${SHEET.halfWidth.toFixed(2)} ) / ${SHEET.width.toFixed(1)}, ( p.y - ( ${SHEET.start.toFixed(1)} ) ) / ${SHEET.length.toFixed(1)} );
+  vec2 polish = onSheet > 0.0 ? smoothIce( uv ) * onSheet : vec2( 0.0 );
+  float sun = sunOnTheSheet( p, 0.0, sunPlan );
+
+  // In the shade the lane is one clean pane; in the sun it breaks up into grains of frost.
+  float grains = ( grain.r * 0.55 + fine.g * 0.45 - 0.5 ) * 1.5;
+  float edge = polish.r + grains * mix( 0.05, 0.62, sun ) * ( 1.0 - polish.r * polish.r * 0.55 );
+  ice.glass = smoothstep( 0.2, mix( 0.42, 0.62, sun ), edge );
+
+  vec3 frosted = frost * ( 0.955 + 0.06 * wide.r + 0.05 * ( fine.r - 0.5 ) );
+  float crystals = smoothstep( 0.60, 0.78, grain.g ) * 0.07;
+  frosted -= crystals * vec3( 0.9, 0.55, 0.35 );
+
+  vec4 paint = paintedHouse( p, blur ) + paintedHouse( p - vec2( 0.0, ${LINES.throwingTee.toFixed(2)} ), blur );
+  vec3 linePaint = ringOuter * 0.8;
+  float lines = stripe( p.x, 0.012, blur ) * step( ${LINES.hack.toFixed(2)}, p.y ) * step( p.y, ${LINES.back.toFixed(2)} )
+    + stripe( p.y, 0.012, blur ) + stripe( p.y - ${LINES.back.toFixed(2)}, 0.012, blur )
+    + stripe( p.y - ( ${LINES.throwingTee.toFixed(2)} ), 0.012, blur );
+  float hog = stripe( p.y - ( ${LINES.hog.toFixed(2)} ), 0.05, blur ) + stripe( p.y - ( ${LINES.throwingHog.toFixed(2)} ), 0.05, blur );
+  paint = mix( paint, vec4( linePaint, 0.8 ), clamp( lines, 0.0, 1.0 ) * ( 1.0 - paint.a ) * onSheet );
+  paint = mix( paint, vec4( ringOuter, 1.0 ), clamp( hog, 0.0, 1.0 ) * onSheet );
+  frosted = mix( frosted, mix( paint.rgb, frost, 0.1 + 0.16 * fine.b ), paint.a );
+
+  float depth = wide.g * 0.6 + fine.b * 0.4;
+  vec3 deep = mix( glassDeep, glassPale, smoothstep( 0.35, 0.8, depth ) * 0.7 );
+  float crack = smoothstep( 0.016, 0.0, abs( wide.b - 0.5 ) ) * 0.35 + smoothstep( 0.012, 0.0, abs( texture2D( noiseMap, p * 0.19 ).a - 0.5 ) ) * 0.22;
+  deep += crack * vec3( 0.35, 0.55, 0.56 );
+  deep = mix( deep, paint.rgb * 0.62, paint.a * 0.92 );
+
+  // Off the sheet the loch keeps its own skin of wind-packed snow and old ice.
+  float away = 1.0 - onSheet;
+  float drift = smoothstep( 0.42, 0.62, wide.r * 0.65 + fine.r * 0.35 );
+  vec3 wild = mix( vec3( 0.50, 0.68, 0.76 ), vec3( 0.93, 0.95, 0.97 ), 0.45 + 0.55 * drift );
+  frosted = mix( frosted, wild, away );
+
+  ice.color = mix( frosted, deep, ice.glass );
+  ice.rough = mix( 0.88, 0.09, ice.glass );
+  ice.bump = ( fine.rg - 0.5 ) * mix( 0.10, 0.012, ice.glass ) + ( grain.rb - 0.5 ) * mix( 0.12, 0.0, ice.glass );
+  ice.sparkle = ( 1.0 - ice.glass ) * smoothstep( 0.80, 0.9, texture2D( noiseMap, p * 9.3 ).b ) * 0.8;
+  float contact = 1.0;
+  for ( int i = 0; i < footprintCount; i ++ ) {
+    vec4 f = footprints[ i ];
+    float d = length( p - f.xy );
+    contact *= 1.0 - f.w * ( 1.0 - smoothstep( f.z * 0.7, f.z * 2.1, d ) );
+  }
+  ice.contact = contact;
+  return ice;
+}
+`;
