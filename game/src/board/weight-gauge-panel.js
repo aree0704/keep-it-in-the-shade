@@ -1,5 +1,5 @@
 // The weight gauge on the screen, and the live reading of the brushes: what they have added so far.
-import { GAUGE, WEIGHTS, nameOfWeight, placeOnGauge } from '../rules/weight-gauge-guard-draw-hit-peel.js';
+import { WEIGHTS, nameOfWeight, placeOnGauge } from '../rules/weight-gauge-guard-draw-hit-peel.js';
 
 const COLORS = { LIGHT: '#9fb4bb', GUARD: '#3f7fc4', DRAW: '#0c7a72', HACK: '#c98a10', HIT: '#d4571f', PEEL: '#a3141c' };
 
@@ -32,5 +32,3 @@ export function weightGaugePanel(place) {
     },
   };
 }
-
-export const GAUGE_SECONDS = GAUGE.fullSeconds;

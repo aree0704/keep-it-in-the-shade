@@ -69,8 +69,6 @@ function hut() {
     h.add(strip);
   }
   for (const s of [1, -1]) {
-    const slope = new THREE.Mesh(roundedBlock(2.05, 0.24, 3.5, 0.1), snow());
-    slope.rotation.set(0, Math.PI / 2, 0);
     const roof = new THREE.Group();
     const slab = new THREE.Mesh(roundedBlock(3.5, 0.22, 1.75, 0.1), snow());
     const under = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.08, 1.7), plain('#5d3a22', 0.9));

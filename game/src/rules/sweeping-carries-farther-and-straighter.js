@@ -25,10 +25,3 @@ export const SWEEP = { ahead: 0.34, strokes: 0.5, warms: 0.3, tires: 0.045, rest
 export function freshSweepers() {
   return { breath: 1, brushes: 2, offset: 0, effect: 0, metres: 0, working: false };
 }
-
-// What the brushes did: the same stone is played again without them, and the two resting places are compared.
-export function whatTheBrushesDid(sweptPath, unsweptRest, rest, metres) {
-  const farther = rest.y - unsweptRest.y;
-  const straighter = Math.abs(unsweptRest.x - sweptPath.releaseLineX) - Math.abs(rest.x - sweptPath.releaseLineX);
-  return { metres, farther, straighter };
-}

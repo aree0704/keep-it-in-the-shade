@@ -1,7 +1,9 @@
 // Counts an end: one side scores, one point for each stone nearer the tee than the rival's best, if it touches the house.
+import { touchesTheHouse } from './sheet-house-and-hog-lines.js';
+
 export function scoreTheEnd(stones) {
   const inHouse = stones
-    .filter((s) => s.inPlay && Math.hypot(s.x, s.y) <= 1.83 + 0.145)
+    .filter((s) => s.inPlay && touchesTheHouse(s))
     .map((s) => ({ stone: s, distance: Math.hypot(s.x, s.y) }))
     .sort((a, b) => a.distance - b.distance);
   if (inHouse.length === 0) return { side: null, points: 0, counting: [], order: inHouse };

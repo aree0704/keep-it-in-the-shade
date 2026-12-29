@@ -1,4 +1,6 @@
 // Plays one delivery to rest, step by step: slide on the ice under each stone, knock, leave the sheet, stop.
+import { isOffTheSheet, stopsShortOfTheHogLine } from './sheet-house-and-hog-lines.js';
+
 export function playUntilAllRest(world, physics, onStep, dt = STEP) {
   const longest = 60 / dt;
   let steps = 0;
@@ -20,7 +22,7 @@ export function stepTheStones(world, { slide, knock }, dt = STEP) {
     if (!s.inPlay || (s.vx === 0 && s.vy === 0)) continue;
     const swept = world.sweptFor ? world.sweptFor(s) : 0;
     slide(s, world.polishAt(s.x, s.y), dt, swept);
-    if (Math.abs(s.x) > EDGE.side || s.y > EDGE.back) { s.inPlay = false; s.out = true; s.vx = s.vy = 0; world.onOut?.(s); }
+    if (isOffTheSheet(s)) { s.inPlay = false; s.out = true; s.vx = s.vy = 0; world.onOut?.(s); }
     moving = true;
   }
   if (!moving) return false;
@@ -39,11 +41,9 @@ export function stepTheStones(world, { slide, knock }, dt = STEP) {
   return true;
 }
 
-export const EDGE = { side: 2.5 - 0.145, back: 1.83 + 0.145, hog: -6.4 };
-
 // A stone that did not wholly cross the hog line is taken off when all is still.
 export function takeOffWhatIsShort(world) {
   for (const s of world.stones) {
-    if (s.inPlay && s.y - 0.145 < EDGE.hog) { s.inPlay = false; s.out = true; s.short = true; world.onOut?.(s); }
+    if (s.inPlay && stopsShortOfTheHogLine(s)) { s.inPlay = false; s.out = true; s.short = true; world.onOut?.(s); }
   }
 }

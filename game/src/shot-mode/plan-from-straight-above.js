@@ -17,7 +17,7 @@ const CLUB_HAND = handThatShakes(1.2);
 
 export const planShot = {
   play(seed, asked) {
-    const match = matchAtEnd({ loch: lochById(asked.get('loch') ?? 'tower'), ends: 8, seed: seed + 8, hammer: 'red', end: Number(asked.get('end') ?? 5) });
+    const match = matchAtEnd({ loch: lochById(asked.get('loch') ?? 'tower'), ends: 8, seed: seed + 3, hammer: 'red', end: Number(asked.get('end') ?? 5) });
     match.ice.polish.fill(0);
     match.hammer = 'red';
     playList(match, [
@@ -54,8 +54,12 @@ export const planShot = {
           const [x, y] = i ? [best.x, best.y] : path[path.length - 1];
           show.lines.lay(`ring-${i}`, ringAround(x, y, i ? 0.24 : 0.17), { color, wide: 0.05 });
           const from = path.find((p) => p[1] > -5.6);
-          tag(i ? 'hit' : 'draw', `${i ? nameOfCall(call) : 'DRAW DOWN THE LANE'} FOR ${lies}: ${odds.made} IN ${odds.trials}`, from[0] - (i ? -0.45 : 0.42), from[1]);
+          tag(i ? 'hit' : 'draw', `${i ? nameOfCall(call) : 'DRAW DOWN THE LANE'} FOR ${lies}: ${odds.made} IN ${odds.trials}`, from[0] - (i ? -0.45 : 0.66), from[1]);
         });
+        // The older lane says the rule: one piece of it lay in the sun, the rest still lies in the shade.
+        const lane = pieceOfLane(match.ice, 0.7, 2.4);
+        tag('sun', 'THE SUN TOOK IT', lane.x, (lane.gapFrom + lane.gapTo) / 2);
+        tag('shade', 'THE SHADE KEEPS IT', lane.x + 0.42, (lane.gapTo + lane.end) / 2);
         // Seen from straight above the posts show their numbers as flat plates; close neighbours stand one behind the other.
         show.posts.visible = false;
         let last = -Infinity;
@@ -70,6 +74,27 @@ export const planShot = {
     };
   },
 };
+
+// Reads one lane out of the grid: where it lies, from where to where the sun has broken it, and where it ends.
+function pieceOfLane(ice, fromX, toX) {
+  const rows = [];
+  for (let y = -14; y < 0; y += 0.1) {
+    const r = Math.round((y - ice.start) / ice.cell);
+    let sum = 0;
+    let at = 0;
+    for (let x = fromX; x < toX; x += ice.cell) {
+      const polish = ice.polish[r * ice.columns + Math.round((x - ice.left) / ice.cell)];
+      if (polish > 0.35) { sum += polish; at += polish * x; }
+    }
+    rows.push({ y, glass: sum > 1, x: sum ? at / sum : 0 });
+  }
+  const last = rows.findLastIndex((row) => row.glass);
+  let gapTo = last;
+  while (gapTo > 0 && rows[gapTo].glass) gapTo--;
+  let gapFrom = gapTo;
+  while (gapFrom > 0 && !rows[gapFrom].glass) gapFrom--;
+  return { x: rows[Math.round((gapTo + last) / 2)].x, gapFrom: rows[gapFrom].y, gapTo: rows[gapTo].y, end: rows[last].y };
+}
 
 // The skip looks at the same call from both handles and a few brooms and keeps the one that comes off most often.
 function bestOf(calls, situation, seed) {

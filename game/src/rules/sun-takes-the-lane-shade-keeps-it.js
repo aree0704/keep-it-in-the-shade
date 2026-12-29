@@ -18,8 +18,3 @@ export function letTheSunWork(ice, shade, minutes) {
 
 // A full lane in the sun is gone in about seven minutes of the day, little more than three stones.
 export const SUN = { takesPerMinute: 0.14, shadeLosesPerMinute: 0.0022, freshMinutes: 1.6 };
-
-export function minutesUntilFrost(polish, sun) {
-  const rate = sun * SUN.takesPerMinute;
-  return rate <= 0 ? Infinity : polish / rate;
-}

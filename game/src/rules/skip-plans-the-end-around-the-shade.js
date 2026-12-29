@@ -2,6 +2,7 @@
 import { broomAndWeight, STOPPING, SWEPT_SHARE } from '../skips/broom-and-weight-for-a-call.js';
 import { playInTheHead } from '../skips/play-it-in-the-head.js';
 import { worthOfTheStones } from '../skips/what-the-stones-are-worth.js';
+import { stonesLeft } from './sixteen-stones-an-end.js';
 import { polishAt } from './brush-trail-polishes-a-lane.js';
 import { staysShadedUntilTheHammer } from './where-the-shade-will-be-next-end.js';
 
@@ -65,11 +66,13 @@ function liking(call, skip) {
 }
 
 export function viewOf(situation, skip) {
-  const left = 16 - situation.stonesPlayed - 1;
-  const hammerIsMine = situation.hammer === situation.side;
-  const myLeft = hammerIsMine ? Math.floor(left / 2) : Math.floor(left / 2);
-  const lead = situation.score[situation.side] - situation.score[situation.side === 'red' ? 'gold' : 'red'];
-  return { lead, endsLeft: situation.ends - situation.end + 1, hammerIsMine, myLeft, rivalLeft: left - myLeft, taste: skip.taste };
+  const { side, hammer, score, ends, end } = situation;
+  const rival = side === 'red' ? 'gold' : 'red';
+  const after = situation.stonesPlayed + 1;
+  return {
+    lead: score[side] - score[rival], endsLeft: ends - end + 1, hammerIsMine: hammer === side,
+    myLeft: stonesLeft(after, side, hammer), rivalLeft: stonesLeft(after, rival, hammer), taste: skip.taste,
+  };
 }
 
 export function callsWorthTrying(situation, skip) {

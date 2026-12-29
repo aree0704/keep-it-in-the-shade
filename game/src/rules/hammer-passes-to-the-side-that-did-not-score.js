@@ -4,10 +4,6 @@ export function hammerAfter(hammer, result) {
   return result.side === 'red' ? 'gold' : 'red';
 }
 
-export function firstToThrow(hammer) {
-  return hammer === 'red' ? 'gold' : 'red';
-}
-
 export function whatTheEndWas(hammer, result) {
   if (result.side === null) return 'blank';
   if (result.side !== hammer) return 'steal';

@@ -9,7 +9,7 @@ import { measureOverTheStones } from '../play/measure-the-stones.js';
 
 export const countShot = {
   play(seed) {
-    const match = matchAtEnd({ loch: lochById('crows'), ends: 8, seed: seed + 6, hammer: 'gold', end: 6 });
+    const match = matchAtEnd({ loch: lochById('crows'), ends: 8, seed: seed + 14, hammer: 'gold', end: 6 });
     match.ice.polish.fill(0);
     match.hammer = 'red';
     playList(match, [

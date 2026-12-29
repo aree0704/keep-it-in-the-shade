@@ -4,6 +4,7 @@ import { BONE, REST, boneSet, strikePose } from './bones-and-reach.js';
 import { blobsOf } from './nine-kinds-of-animals.js';
 import { skinOverBlobs } from './skin-over-blobs.js';
 import { furAndKnitting } from './fur-and-knitting.js';
+import { furThatStandsUp } from './fur-that-stands-up.js';
 import { faceOf, plain } from './faces-that-shout.js';
 
 export const CLUB_COLORS = {
@@ -11,6 +12,8 @@ export const CLUB_COLORS = {
   gold: { main: '#ffcf0a', deep: '#c98f00', pale: '#fffbea' },
 };
 const HEAD_SIZE = 1.24;
+// Nearer than this, in metres, fur and wool stand up from the body.
+const STANDING_FUR = 9.5;
 const skins = new Map();
 const wool = new Map();
 
@@ -36,7 +39,8 @@ export function animalInHatAndScarf(kindName, side) {
   const onHead = new THREE.Group();
   onHead.position.copy(face.group.position);
   bones[BONE.head].add(onHead);
-  onHead.add(bobbleHat(colors, side));
+  const hat = bobbleHat(colors, side);
+  onHead.add(hat);
   if (kind.horns) onHead.add(...horns());
   if (kind.spines) onHead.add(spines());
   const scarf = new THREE.Mesh(scarfShape(colors, side), furry());
@@ -45,6 +49,9 @@ export function animalInHatAndScarf(kindName, side) {
   bones[BONE.chest].add(scarf);
   bones[BONE.head].scale.setScalar(HEAD_SIZE);
   strikePose(bones, {});
+  const dressed = [[body, skeleton], [scarf, null], ...hat.children.map((mesh) => [mesh, null])];
+  let coats = null;
+  let shown = 0;
   return {
     root, bones, side, kind: kindName, face: face.show, pose: (p) => strikePose(bones, p),
     // Far from the eye a plainer skin does, and nobody sees the difference.
@@ -53,6 +60,10 @@ export function animalInHatAndScarf(kindName, side) {
       const wanted = away > 11 ? plainer : geometry;
       if (body.geometry !== wanted) body.geometry = wanted;
       body.castShadow = away < 24;
+      if (away < STANDING_FUR) coats ??= dressed.map(([mesh, bonesOf]) => [mesh, furThatStandsUp(mesh, bonesOf)]);
+      const thick = away < STANDING_FUR * 0.6 ? 7 : away < STANDING_FUR ? 3 : 0;
+      if (coats && thick !== shown) for (const [mesh, coat] of coats) coat.show(thick, mesh.geometry);
+      shown = thick;
     },
   };
 }

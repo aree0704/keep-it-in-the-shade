@@ -13,7 +13,7 @@ const HOOK = 'SWEPT ICE STAYS FAST UNTIL THE SUN FINDS IT';
 
 export const coverShot = {
   play(seed, asked) {
-    const match = matchAtEnd({ loch: lochById(asked.get('loch') ?? 'longwood'), ends: 8, seed: seed + 4, hammer: 'red', end: Number(asked.get('end') ?? 6) });
+    const match = matchAtEnd({ loch: lochById(asked.get('loch') ?? 'longwood'), ends: 8, seed: seed + 3, hammer: 'red', end: Number(asked.get('end') ?? 6) });
     match.ice.polish.fill(0);
     match.hammer = 'red';
     playList(match, [

@@ -1,7 +1,10 @@
 // Plays a match on the stage: call, broom, push, sweep, rest, count, and the quiet minute while the shade moves on.
 import { situationFor, situationOf, sideToThrow, letGo, runOneStep, afterTheStone, countTheEnd, clearTheRings, letTheMinutePass, REST_PARTS, hourNow, layOutTheStones } from '../match/whole-match.js';
 import { STEP } from '../rules/stone-rests-where-friction-stops-it.js';
-import { polishAt } from '../rules/brush-trail-polishes-a-lane.js';
+import { whereOnTheSheet } from '../rules/sheet-house-and-hog-lines.js';
+import { isHammerStone } from '../rules/sixteen-stones-an-end.js';
+import { shouldBlank } from '../rules/blank-it-or-take-one.js';
+import { metresOfLane, polishAt } from '../rules/brush-trail-polishes-a-lane.js';
 import { weightOnTheGauge, GAUGE, nameOfWeight } from '../rules/weight-gauge-guard-draw-hit-peel.js';
 import { planTheShot } from '../rules/skip-plans-the-end-around-the-shade.js';
 import { trueOdds } from '../rules/take-out-or-draw-with-true-odds.js';
@@ -53,6 +56,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
   let newest = 0;
   let restPart = 0;
   let restHour = 0;
+  let lanesLeft = 0;
   let undo = null;
   let lastWord = '';
   let mapView = false;
@@ -164,7 +168,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     show.lines.lift('coming');
     const metres = match.sweepers[run.side].metres;
     const changed = metres > 0.5 && run.knocks === 0 && run.stone.inPlay ? whatTheBrushesChanged(twin, run.stone, run.path) : null;
-    run.said = run.ruleBroken ? 'FREE GUARD: PUT BACK' : run.stone.short ? 'SHORT OF THE HOG LINE' : changed ? `SWEPT ${metres.toFixed(0)}\u00a0m: ${changed.farther.toFixed(1)}\u00a0m FARTHER, ${changed.straighter.toFixed(1)}\u00a0m STRAIGHTER` : '';
+    run.said = run.ruleBroken ? 'FREE GUARD: PUT BACK' : run.stone.short ? 'SHORT OF THE HOG LINE' : changed ? `SWEPT ${metres.toFixed(0)}\u00a0m: ${changed.farther.toFixed(1)}\u00a0m FARTHER, ${changed.straighter.toFixed(1)}\u00a0m STRAIGHTER` : run.stone.inPlay && run.stone.y > -6.4 ? `RESTS: ${whereOnTheSheet(run.stone.x, run.stone.y).toUpperCase()}` : '';
     brushTag.hidden = !run.said;
     brushTag.textContent = run.said;
     match.cheer = null;
@@ -196,6 +200,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     clearTheRings(match);
     restPart = 0;
     restHour = hourNow(match);
+    lanesLeft = metresOfLane(match.ice);
     show.nextShade();
     change('rest');
   }
@@ -269,7 +274,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
       if (since > 2) release(thrown.speed);
     } else if (phase === 'run') runOn(dt);
     else if (phase === 'settle') { if (since > (run.said ? 2.1 : 1.1)) next(); } else if (phase === 'count') { if (since > 5.5) startRest(); } else if (phase === 'rest') {
-      while (restPart < REST_PARTS && since > (restPart + 1) * 0.55) { restPart++; restHour = letTheMinutePass(match, restPart); if (restPart % 2) sounds.crackle(); }
+      while (restPart < REST_PARTS && since > (restPart + 1) * 0.55) { restPart++; restHour = letTheMinutePass(match, restPart); lanesLeft = metresOfLane(match.ice); if (restPart % 2) sounds.crackle(); }
       if (since > REST_PARTS * 0.55 + 0.6) beginStone();
     }
   }
@@ -321,19 +326,19 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
       speed: phase === 'push' || phase === 'run' || phase === 'settle' || (phase === 'watch' && since > 1.1) ? speed : null,
       called: thrown && options.help > 0 ? (plan ? plan.thrown.speed : thrown.speed) : null,
       shot: phase === 'push' ? nameOfWeight(speed) : call ? nameOfCall(call) : `${who} TO THROW`,
-      note: phase === 'run' || phase === 'settle' ? `${speed.toFixed(2)}\u00a0m/s` : `STONE ${Math.min(16, match.stonesPlayed + 1)} OF 16`,
+      note: phase === 'run' || phase === 'settle' ? `${speed.toFixed(2)}\u00a0m/s` : isHammerStone(match.stonesPlayed) ? 'HAMMER STONE' : `STONE ${Math.min(16, match.stonesPlayed + 1)} OF 16`,
       sweepers,
       reading: reading && match.sweepers[run?.side ?? side].metres > 0.5 && run?.knocks === 0 ? brushReading(reading) : '',
     });
     if (mine) callPanel.show({ kind, turn, text: oddsText(odds) });
     const words = {
-      call: '<b>Point</b> where the stone should go, <b>click</b> to call it. Keys 1-6 the shot, Q the curl, M from above.',
+      call: `<b>Point</b> where the stone should go, <b>click</b> to call it. ${blankAdvice() || 'Keys 1-6 the shot, Q the curl, M from above.'}`,
       aim: 'Move the <b>broom</b> left or right, then <b>hold</b> to push out of the hack. Right click: call again.',
       push: 'Let go at the <b>red mark</b>: the weight you set is the weight you play.',
       run: mine ? '<b>Hold</b> to sweep: farther, straighter, and the lane stays while the shade keeps it. B: one brush or two. F: faster.' : `${who} sweep. F: faster.`,
       think: `${rival.name} looks at the ice and the clock\u2026`,
       watch: call ? `${rival.name} calls: ${nameOfCall(call)}${odds ? `, ${Math.round(odds.made * 100 / odds.trials)} in 100` : ''}` : '',
-      settle: '', count: endWords(), rest: 'The quiet minute: the shade moves on, and lanes in the sun cloud over.',
+      settle: '', count: endWords(), rest: `The quiet minute: the shade moves on, lanes in the sun cloud over. <b>${lanesLeft.toFixed(0)}\u00a0m</b> of lane are left.`,
     }[phase];
     helpLine.hidden = !words;
     if (words && helpLine.innerHTML !== words) helpLine.innerHTML = words;
@@ -342,6 +347,16 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
       brushTag.style.left = `${Math.max(180, Math.min(innerWidth - 180, at.x))}px`;
       brushTag.style.top = `${Math.min(innerHeight * 0.72, at.y + 34)}px`;
     }
+  }
+
+  // With the hammer stone in hand and nobody else to come: is one point worth giving the hammer away?
+  function blankAdvice() {
+    if (setup.oneStone || setup.practice || setup.oneEnd || !isHammerStone(match.stonesPlayed)) return '';
+    const side = sideToThrow(match);
+    const lead = match.score[side] - match.score[side === 'red' ? 'gold' : 'red'];
+    const endsLeft = match.ends + match.extra - match.end + 1;
+    if (endsLeft < 2) return 'Last stone of the last end.';
+    return shouldBlank(lead, endsLeft) ? 'Two or none: here a <b>blank</b> is worth more than one point.' : 'Here <b>one point</b> is worth more than keeping the hammer.';
   }
 
   function endWords() {
