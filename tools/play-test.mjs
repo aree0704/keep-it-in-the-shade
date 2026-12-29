@@ -109,11 +109,17 @@ async function keeping() {
   await page.run('keepItInTheShade.bonspiel.play(0)');
   await page.run('keepItInTheShade.options.rivalPace = 5');
   await page.run('player.play(9, 11)');
+  // The game saves before every stone: the page is closed on the player's turn.
+  await page.run(`player.until('call', 0.1)`);
   const left = await page.run(where);
   await open();
   say(await page.run(`player.press('carryOn')`), 'after the page is opened again the title offers to carry on');
   const found = await page.run(where);
   say(found === left, `the match goes on where it was left: ${left} and ${found}`);
+  // Closed while an end is counted, the match must come back as the next end finds it: score, hammer and the ice after the quiet minute.
+  say(await page.run(`player.until('count', 0.5)`), 'an end is counted');
+  const closed = await page.run('player.keptAndPlayedOn()');
+  say(closed.same, `a match closed during the count comes back at the next end: ${closed.said}`);
   await page.run('keepItInTheShade.restart()');
   say(await page.run(`keepItInTheShade.playing.match.end === 1 && keepItInTheShade.playing.match.loch.id === 'tower' && keepItInTheShade.playing.match.ends === 4`), 'a day of the Bonspiel starts again as that day');
   let state;
@@ -124,7 +130,7 @@ async function keeping() {
   say(await page.run('!keepItInTheShade.saver.recallMatch()'), 'a finished match is not offered again');
   for (const [help, level, detail] of [[0, 0, 0.5], [2, 2, 0.75], [1, 1, 1]]) {
     await page.run(`Object.assign(keepItInTheShade.options, { help: ${help}, level: ${level}, detail: ${detail} }); keepItInTheShade.optionsChanged(); keepItInTheShade.match({ rival: 'isla', loch: 'sisters', ends: 10, friend: 0 })`);
-    const played = await page.run('player.play(5, 2)');
+    const played = await page.run('player.play(12, 2)');
     say(played.stones === 2 && !played.stuck, `help ${help}, level ${level}, picture ${detail}: ${played.stones} stones played`);
     await page.run('keepItInTheShade.leave()');
   }
@@ -262,6 +268,15 @@ function PLAYER_CODE() {
         if (document.querySelector('#screens h1')) return false;
       }
       return false;
+    },
+    // Takes the match out of the browser's store as it is kept now, plays the real one on to its next stone, and compares the two.
+    keptAndPlayedOn() {
+      const kept = game.saver.recallMatch().match;
+      const p = game.playing;
+      for (let i = 0; i < 900 && !['call', 'think'].includes(p.phase); i++) game.tick(1 / 30);
+      const line = (m) => [m.end, m.stonesPlayed, m.hammer, m.score.red, m.score.gold].join();
+      const off = kept.ice.polish.reduce((most, v, i) => Math.max(most, Math.abs(v - p.match.ice.polish[i])), 0);
+      return { same: line(kept) === line(p.match) && off < 0.05, said: `${line(kept)} and ${line(p.match)}, polish ${off.toFixed(3)} off` };
     },
     takeBack() {
       const p = game.playing;

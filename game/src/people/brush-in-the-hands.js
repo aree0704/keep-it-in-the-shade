@@ -6,7 +6,7 @@ import { CLUB_COLORS } from './animal-in-hat-and-scarf.js';
 export function brushInTheHands(side) {
   const colors = CLUB_COLORS[side];
   const brush = new THREE.Group();
-  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.0155, 0.0155, 1.2, 12).translate(0, 0.62, 0), plain('#e9e2d4', 0.35));
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.0175, 0.0175, 1.2, 12).translate(0, 0.62, 0), plain('#a35a22', 0.5));
   const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.0185, 0.0185, 0.32, 12).translate(0, 1.05, 0), plain(colors.main, 0.6));
   const head = new THREE.Group();
   const block = new THREE.Mesh(roundedBlock(0.23, 0.036, 0.09, 0.016), plain('#16323b', 0.4));

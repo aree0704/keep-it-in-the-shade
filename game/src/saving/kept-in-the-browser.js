@@ -1,5 +1,5 @@
 // Keeps options, the match in hand, the Bonspiel and solved problems in this browser, and nowhere else.
-import { newMatch } from '../match/whole-match.js';
+import { goToTheNextEnd, newMatch } from '../match/whole-match.js';
 import { lochById } from '../lochs/twelve-lochs.js';
 import { rivalById } from '../skips/eight-rival-skips.js';
 
@@ -21,7 +21,7 @@ export function keptInTheBrowser() {
 function packMatch({ match, rival, humans, mode, bonspiel }) {
   return {
     mode, humans, bonspiel, rival: rival.id, loch: match.loch.id, ends: match.ends, seed: match.seed,
-    end: match.end, extra: match.extra, stonesPlayed: match.stonesPlayed, hammer: match.hammer, score: match.score, card: match.card, told: match.told,
+    counted: Boolean(match.counted), end: match.end, extra: match.extra, stonesPlayed: match.stonesPlayed, hammer: match.hammer, score: match.score, card: match.card, told: match.told,
     dice: match.dice.state, breath: [match.sweepers.red.breath, match.sweepers.gold.breath],
     stones: match.stones.map((s) => [+s.x.toFixed(4), +s.y.toFixed(4), +s.angle.toFixed(2), s.inPlay ? 1 : 0]),
     polish: packPolish(match.ice.polish), sweptBy: packPolish(match.sweptBy),
@@ -38,6 +38,8 @@ function unpackMatch(kept) {
   unpackPolish(kept.polish, match.ice.polish);
   match.lanesAsSwept.set(match.ice.polish);
   if (kept.sweptBy) unpackPolish(kept.sweptBy, match.sweptBy);
+  // Closed while an end was being counted: the rings are cleared and the quiet minute passes, as they would have.
+  if (kept.counted) goToTheNextEnd(match);
   return { mode: kept.mode, humans: kept.humans, bonspiel: kept.bonspiel, rival: rivalById(kept.rival), match, keep: true };
 }
 

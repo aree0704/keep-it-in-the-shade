@@ -290,7 +290,9 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     show.lines.lift('path'); liftTheTwin(show.lines); liftTheSweptWay(show.lines);
     count = countTheEnd(match);
     if (setup.oneEnd) match.over = true;
-    newest =match.card[match.card.length - 1].end;
+    match.counted = !match.over;
+    if (saver && setup.keep && match.counted) saver.keepMatch(setup);
+    newest = match.card[match.card.length - 1].end;
     match.cheer = count.side;
     liftTheStick = measureOverTheStones(stage.scene, count);
     sounds.card();
@@ -305,6 +307,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     newest = 0;
     match.cheer = null;
     clearTheRings(match);
+    match.counted = false;
     restPart = 0;
     restHour = hourNow(match);
     lanesLeft = metresOfLane(match.ice);
