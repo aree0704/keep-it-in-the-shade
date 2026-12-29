@@ -6,7 +6,7 @@ const COLORS = { LIGHT: '#9fb4bb', GUARD: '#3f7fc4', DRAW: '#0c7a72', HACK: '#c9
 export function weightGaugePanel(place) {
   place.innerHTML = `<div class="gauge-title"><small></small><span class="shot"></span></div>
     <div class="scale"><div class="mark">CALL</div><div class="zones">${Object.keys(COLORS).map((name) => `<div class="zone"><i style="background:${COLORS[name]}"></i><span style="color:${COLORS[name]}"></span></div>`).join('')}</div><div class="needle"></div></div>
-    <div class="brushes"><span class="count">2 BRUSHES</span><div class="breath"><i></i></div><div class="reading"></div></div>`;
+    <div class="brushes"><span class="count">BREATH USED 0%</span><div class="breath"><i></i></div><div class="reading"></div></div>`;
   const find = (q) => place.querySelector(q);
   const parts = { shot: find('.shot'), small: find('small'), mark: find('.mark'), needle: find('.needle'), count: find('.count'), breath: find('.breath i'), reading: find('.reading') };
   const zones = [...place.querySelectorAll('.zone')];
@@ -38,7 +38,7 @@ export function weightGaugePanel(place) {
       if (sweepers) {
         // Metres cost breath: the bar fills as the sweepers spend it, and turns red when little is left.
         const used = Math.round((1 - sweepers.breath) * 100);
-        say(parts.count, `${sweepers.brushes === 2 ? '2 BRUSHES' : '1 BRUSH'}, BREATH USED ${used}%`);
+        say(parts.count, `${sweepers.brushes === 2 ? '' : '1 BRUSH, '}BREATH USED ${used}%`);
         parts.breath.style.width = `${used}%`;
         parts.breath.classList.toggle('spent', sweepers.breath < 0.25);
       }
