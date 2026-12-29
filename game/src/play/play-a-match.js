@@ -345,7 +345,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     if (!brushTag.hidden && run) {
       const at = onTheScreen(stage.camera, run.stone.x, 0.1, Math.min(1.8, run.stone.y), ...canvasSize());
       brushTag.style.left = `${Math.max(180, Math.min(innerWidth - 180, at.x))}px`;
-      brushTag.style.top = `${Math.min(innerHeight * 0.72, at.y + 34)}px`;
+      brushTag.style.top = `${Math.max(innerHeight * 0.3, Math.min(innerHeight * 0.66, at.y - innerHeight * 0.13))}px`;
     }
   }
 

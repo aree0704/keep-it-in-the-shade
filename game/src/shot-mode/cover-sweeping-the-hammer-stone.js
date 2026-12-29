@@ -19,7 +19,9 @@ export const coverShot = {
     playList(match, [
       { kind: 'draw', x: 0.38, y: 0.4, turn: 1 }, { kind: 'draw', x: 1.2, y: 0.2, turn: 1 },
       { kind: 'draw', x: -0.38, y: 0.95, turn: 1 }, { kind: 'guard', x: -0.38, y: -4.5, turn: -1 },
-      { kind: 'draw', x: -1.35, y: 0.1, turn: 1, swept: true, brush: [-24, 0.4] }, { kind: 'draw', x: 0.9, y: 0.95, turn: 1 },
+      { kind: 'draw', x: 0.9, y: 0.95, turn: 1, skip: 1 },
+      // The last stone before the hammer: its lane runs on into the sun, which is taking that part of it now.
+      { kind: 'draw', x: -1.35, y: 0.1, turn: 1, swept: true, brush: [-24, 0.4] },
     ]);
     match.stonesPlayed = 15;
     const call = { kind: 'draw', x: 0.02, y: -0.12, turn: -1, swept: true };
@@ -35,12 +37,16 @@ export const coverShot = {
       view: { side: 'red', broom: thrown.broom, stone: run.stone, sweeping: true, offset: 0, brushes: 2, phase: 'running', time: 0.37, seconds: run.seconds, skipAt: [2.3, 0.85, -1.85], otherSkipAt: [2.2, 3.4] },
       dress({ show, stage }) {
         whereItWouldHaveStopped(show.lines, twin, -9);
-        const at_ = onTheScreen(stage.camera, twin.rest.x - 0.24, 0, twin.rest.y, innerWidth, innerHeight);
-        const tag = document.createElement('div');
-        tag.className = 'unswept';
-        tag.textContent = 'STOPS HERE UNSWEPT';
-        tag.style.cssText = `left:${at_.x}px;top:${at_.y}px`;
-        document.getElementById('skip-shouts').append(tag);
+        const tag = (kind, words, x, y) => {
+          const place = onTheScreen(stage.camera, x, 0, y, innerWidth, innerHeight);
+          const one = document.createElement('div');
+          one.className = kind;
+          one.textContent = words;
+          one.style.cssText = `left:${place.x}px;top:${place.y}px`;
+          document.getElementById('skip-shouts').append(one);
+        };
+        tag('unswept', 'STOPS HERE UNSWEPT', twin.rest.x - 0.24, twin.rest.y);
+        tag('sun', 'THE SUN TAKES IT', -2.62, -1.35);
         // The rime the brushes throw up, seen a tenth of a second after the stroke.
         const dice = diceOfTheDay(match.seed);
         for (const side of [-0.16, 0.16]) show.life.breath.dust(run.stone.x + side, run.stone.y + 0.36, 26, 0.55, dice.roll);
