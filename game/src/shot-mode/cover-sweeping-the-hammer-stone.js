@@ -32,7 +32,7 @@ export const coverShot = {
     const coming = restFromHere(run.stone, match.ice, path);
     const changed = whatTheBrushesChanged(twin, coming, [...run.path, ...path]);
     return {
-      match, rival: rivalById('bracken'), hour: hourNow(match), hook: HOOK, counts: true, nextShade: false,
+      match, rival: rivalById('bracken'), hour: hourNow(match), hook: HOOK, counts: true, nextShade: false, panels: { board: true, gauge: true, map: false },
       camera: (asked.get('camera') ?? '0.75,7.0,4.2,-0.1,0,-1.95,41').split(',').map(Number),
       view: { side: 'red', broom: thrown.broom, stone: run.stone, sweeping: true, offset: 0, brushes: 2, phase: 'running', time: 0.37, seconds: run.seconds, skipAt: [2.3, 0.85, -1.85], otherSkipAt: [2.2, 3.4] },
       dress({ show, stage }) {
@@ -47,6 +47,7 @@ export const coverShot = {
         };
         tag('unswept', 'STOPS HERE UNSWEPT', twin.rest.x - 0.24, twin.rest.y);
         tag('sun', 'THE SUN TAKES IT', -2.62, -1.35);
+        tag('shade', 'THE SHADE KEEPS IT', 1.62, -3.55);
         // The rime the brushes throw up, seen a tenth of a second after the stroke.
         const dice = diceOfTheDay(match.seed);
         for (const side of [-0.16, 0.16]) show.life.breath.dust(run.stone.x + side, run.stone.y + 0.36, 26, 0.55, dice.roll);

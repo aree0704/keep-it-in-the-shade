@@ -200,7 +200,7 @@ Ice lookAtTheIce( vec2 p ) {
   frosted = mix( frosted, vec3( 1.0 ) * ( 0.99 - 0.13 * clamp( slope_, -0.4, 1.0 ) ), heap * 0.9 );
 
   // Shade on white ice is luminous blue; the paint and the stones keep their own colours.
-  frosted *= mix( mix( vec3( 0.61, 0.82, 1.08 ), vec3( 0.86, 0.94, 1.05 ), paint.a ), vec3( 1.06, 0.975, 0.82 ), sun );
+  frosted *= mix( mix( vec3( 0.61, 0.82, 1.08 ), vec3( 0.86, 0.94, 1.05 ), paint.a ), vec3( 1.12, 0.965, 0.79 ), sun );
   // The brushes push the rime aside: a thin white ridge of powder lies along both edges of a lane.
   float powder = smoothstep( 0.02, 0.12, polish.r ) * ( 1.0 - smoothstep( 0.16, 0.40, polish.r ) ) * ( 0.45 + 0.9 * grain.r ) * onSheet;
   frosted = mix( frosted, vec3( 1.02 ) * mix( vec3( 0.86, 0.95, 1.08 ), vec3( 1.05, 1.0, 0.94 ), sun ), clamp( powder, 0.0, 0.85 ) );
