@@ -47,12 +47,14 @@ export const planShot = {
         const knock = hit.after.path.findIndex((p) => Math.hypot(p[0] - goldsBest.x, p[1] - goldsBest.y) < 0.33);
         show.lines.lay('other', thin(hit.after.path.slice(0, knock + 1)), { color: '#ff7a1a', wide: 0.11, dash: [0.24, 0.15], strength: 1 });
         show.lines.lay('other-ring', ringAround(goldsBest.x, goldsBest.y, 0.25), { color: '#ff7a1a', wide: 0.08 });
-        // Bracken's stone comes down the same glass, up to ours.
-        const met = reply.path.findIndex((p) => Math.hypot(p[0] - rest.x, p[1] - rest.y) < 0.36);
-        show.lines.lay('reply', thin(reply.path.slice(0, met + 1)), { color: '#ffd21a', wide: 0.09, dash: [0.2, 0.16], strength: 1 });
-        tag('hit', `HIT FOR ${hit.points}: ${hit.often} IN 100`, -0.36, -5.6);
-        tag('draw', `DRAW FOR ${draw.points}: ${draw.often} IN 100`, 1.86, -5.6);
-        tag('reply', `THEN BRACKEN HITS<br>DOWN OUR LANE: ${reply.made} IN ${reply.trials}`, 3.42, -5.75);
+        tag('hit', `HIT FOR ${hit.points}: ${hit.often} IN 100`, -1.5, -5.6);
+        tag('draw', `DRAW FOR ${draw.points}: ${draw.often} IN 100`, 0.2, -5.6);
+        // What Bracken says to it hangs below the lane and points into the glass that both of us may use.
+        const below = -5.6;
+        const lane = draw.after.path.find((p) => p[1] > below)[0];
+        show.lines.lay('reply', [[2.5, below], [lane + 0.42, below]], { color: '#ffd21a', wide: 0.1, strength: 1 });
+        show.lines.lay('reply-tip', [[lane + 0.5, below - 0.2], [lane + 0.3, below], [lane + 0.5, below + 0.2]], { color: '#ffd21a', wide: 0.1, strength: 1 });
+        tag('reply', `THEN BRACKEN HITS<br>DOWN OUR LANE: ${reply.made} IN ${reply.trials}`, 3.0, -5.6);
         show.posts.visible = false;
         const sunFrom = whereTheSunBegins(shadeAtEnd(match.day, match.end + 1), -2.2);
         tag('sunny', `${SUN} SUN HERE AT END ${match.end + 1}`, -2.75, sunFrom + 1.6);

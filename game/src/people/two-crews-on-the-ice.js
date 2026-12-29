@@ -59,12 +59,12 @@ export function twoCrews(scene, rivalKind) {
     const gold = view.side === 'red' ? other : mine;
     const [won, lost] = view.winner === 'gold' ? [gold, red] : [red, gold];
     const far = view.far ?? -1;
-    const facingTee = (x, y) => Math.atan2(-x, -y);
-    const round = (one, x, y, pose, face) => put(one, far * x, y, facingTee(far * x, y), pose, face);
+    // They look at the tee, or at a place in front of it, so that the camera sees a face and not the back of a hat.
+    const round = (one, x, y, pose, face, [tx, ty] = [0, 0]) => put(one, far * x, y, Math.atan2(far * (tx - x), ty - y), pose, face);
     // The rings stay free: one kneels behind the tee with the stick, everybody else stands outside the painted house.
     round(lost.skip, 0.05, 1.5, POSES.measure(t), 'grit');
-    round(won.skip, -2.3, 0.75, POSES.point(t), 'smile');
-    round(won.sweeperB, 2.3, -1.45,POSES.cheer(t + 0.25), 'shout');
+    round(won.skip, -2.3, 0.75, POSES.point(t), 'smile', [-0.9, -2.2]);
+    round(won.sweeperB, 2.3, -1.45, POSES.cheer(t + 0.25), 'shout', [0.2, -4]);
     round(lost.sweeperA, -0.95, 2.6, POSES.groan(t), 'groan');
     round(lost.sweeperB, -1.9, 2.75, POSES.watch(t), 'groan');
     // The one who hung the card steps aside after a moment and turns round: nobody stands in front of the numbers.
