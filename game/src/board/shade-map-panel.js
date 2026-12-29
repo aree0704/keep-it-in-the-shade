@@ -24,9 +24,13 @@ export function shadeMapPanel(place) {
     const sun = shade.sunAt(x, y);
     out[0] = 122 + 133 * sun; out[1] = 176 + 72 * sun; out[2] = 230 + 2 * sun; out[3] = 255;
   });
-  const lanesPainted = smallPicture((ice, x, y, out) => {
+  // A lane that the shade will still keep at the next end is dark glass; one that the sun will find is amber.
+  const lanesPainted = smallPicture(({ ice, coming }, x, y, out) => {
     const polish = polishAt(ice, x, y);
-    out[0] = 4; out[1] = 74; out[2] = 74; out[3] = polish < 0.22 ? 0 : Math.min(255, polish * 330);
+    out[3] = polish < 0.22 ? 0 : Math.min(255, polish * 330);
+    if (!out[3]) return;
+    const dies = coming && coming.sunAt(x, y) >= 0.5;
+    out[0] = dies ? 214 : 4; out[1] = dies ? 112 : 74; out[2] = dies ? 14 : 74;
   });
   return {
     show(match, shade, hour) {
@@ -34,14 +38,14 @@ export function shadeMapPanel(place) {
       const place_ = `${match.end}/${match.stonesPlayed}/${Math.round(hour * 30)}/${match.running ? Math.floor(match.running.seconds * 3) : 'still'}/${match.stones.filter((s) => s.inPlay).length}`;
       if (place_ === last) return;
       last = place_;
-      title.innerHTML = `SHADE ${clockText(hour)}${next > match.end ? `<small>dotted: at end ${next}</small>` : ''}`;
+      title.innerHTML = `SHADE ${clockText(hour)}${next > match.end ? `<small>dotted: at end ${next}</small><small class="dies">amber: lanes lost</small>` : ''}`;
       pen.fillStyle = '#f3e9d2';
       pen.fillRect(0, 0, w, h);
       const sheet = [px(2.5), py(FROM), px(-2.5) - px(2.5), py(TO) - py(FROM)];
       pen.drawImage(shadePainted(shade), ...sheet);
       house(pen, px, py, unit);
-      pen.drawImage(lanesPainted(match.ice), ...sheet);
       const coming = shadeAtEnd(match.day, next);
+      pen.drawImage(lanesPainted({ ice: match.ice, coming: next > match.end ? coming : null }), ...sheet);
       if (coming !== dottedFor) { dottedFor = coming; dots = edgeOf(coming); }
       pen.fillStyle = '#d14a1c';
       pen.beginPath();

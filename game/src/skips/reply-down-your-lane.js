@@ -6,7 +6,15 @@ import { trueOdds } from '../rules/take-out-or-draw-with-true-odds.js';
 import { diceOfTheDay } from './dice-of-the-day.js';
 
 // `stones` is the ice as it would lie before the reply: with a guard on the lane, or without one.
-export function rivalsReplyDownTheLane(situation, stones, hand, seed, { trials = 100, turns = [1, -1], thick = [-0.08, 0, 0.08], whose = null } = {}) {
+export function rivalsReplyDownTheLane(situation, stones, hand, seed, options) {
+  const thinking = thinkOfTheReply(situation, stones, hand, seed, options);
+  let step = thinking.next();
+  while (!step.done) step = thinking.next();
+  return step.value;
+}
+
+// The same thought in small steps of `atOnce` trials, for a game that must not stand still meanwhile.
+export function* thinkOfTheReply(situation, stones, hand, seed, { trials = 100, turns = [1, -1], thick = [-0.08, 0, 0.08], whose = null, atOnce = 25 } = {}) {
   const target = bestStoneOf(stones, situation.side);
   if (!target) return null;
   const next = { ...situation, side: situation.side === 'red' ? 'gold' : 'red', stones, stonesPlayed: situation.stonesPlayed + 1 };
@@ -14,7 +22,14 @@ export function rivalsReplyDownTheLane(situation, stones, hand, seed, { trials =
   for (const turn of turns) for (const off of thick) {
     const call = { kind: 'hit', x: target.x + off, y: target.y - 0.27, turn, target: target.id };
     const thrown = broomAndWeight(call, next);
-    const odds = trueOdds(call, thrown, next, hand, (s, a, sweep) => playInTheHead(s, a, { sweep, dt: 1 / 24 }), diceOfTheDay(seed * 31 + 7), trials);
+    const dice = diceOfTheDay(seed * 31 + 7);
+    const odds = { made: 0, trials: 0 };
+    while (odds.trials < trials) {
+      const part = trueOdds(call, thrown, next, hand, (s, a, sweep) => playInTheHead(s, a, { sweep, dt: 1 / 24 }), dice, Math.min(atOnce, trials - odds.trials));
+      odds.made += part.made;
+      odds.trials += part.trials;
+      yield;
+    }
     if (!best || odds.made > best.made) best = { ...odds, call, thrown, target };
   }
   best.path = playInTheHead(next, best.thrown, { dt: 1 / 30, keepPath: true }).path;

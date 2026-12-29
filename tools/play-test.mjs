@@ -14,7 +14,7 @@ const say = (ok, what) => { if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAI
 try {
   await page.go(`http://127.0.0.1:${server.port}/`);
   say(await page.until('Boolean(globalThis.keepItInTheShade)', 30), 'the title opens');
-  await page.run(`(${PLAYER_CODE.toString()})()`);
+  await takeOver();
   if (parts.includes('menus')) await menus();
   if (parts.includes('match')) await match();
   if (parts.includes('modes')) await modes();
@@ -76,12 +76,18 @@ async function modes() {
   }
 }
 
+// The title draws whole frames by itself, slowly without a graphics card: it gets a minute to finish one and let go.
+async function takeOver() {
+  await page.send('Runtime.evaluate', { expression: 'keepItInTheShade.byHand = true' }, 60);
+  await page.run(`(${PLAYER_CODE.toString()})()`);
+}
+
 // The page is closed in the middle of a Bonspiel day and opened again; then every setting of the options is played.
 async function keeping() {
   const open = async () => {
     await page.go(`http://127.0.0.1:${server.port}/`);
     await page.until('Boolean(globalThis.keepItInTheShade)', 30);
-    await page.run(`(${PLAYER_CODE.toString()})()`);
+    await takeOver();
   };
   const where = `(() => { const { match } = keepItInTheShade.playing; return [match.loch.id, match.end, match.stonesPlayed, match.hammer, match.score.red, match.score.gold].join(); })()`;
   await page.run('keepItInTheShade.bonspiel.play(0)');
