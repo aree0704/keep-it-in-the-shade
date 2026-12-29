@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { closestCall } from '../rules/score-the-end-nearest-stones-count.js';
 import { plain } from '../people/faces-that-shout.js';
 
-export function measureOverTheStones(scene, count) {
+export function measureOverTheStones(scene, count, inWords = true) {
   const group = new THREE.Group();
   count.counting.forEach((s, i) => {
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.19, 0.235, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
@@ -19,7 +19,7 @@ export function measureOverTheStones(scene, count) {
     group.add(stick);
   }
   // What the stick found stands beside the farther of the two stones: so much is it from beating the other.
-  if (close && close.by < 0.3) group.add(foundBeside(close.far.stone, `${Math.max(1, Math.round(close.by * 100))}\u00a0cm TOO FAR`));
+  if (inWords && close && close.by < 0.3) group.add(foundBeside(close.far.stone, `${Math.max(1, Math.round(close.by * 100))}\u00a0cm TOO FAR`));
   const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.24, 12), plain('#d9a441', 0.3));
   pin.position.y = 0.12;
   group.add(pin);

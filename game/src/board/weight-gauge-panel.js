@@ -36,8 +36,10 @@ export function weightGaugePanel(place) {
       parts.mark.hidden = called === null;
       if (called !== null) parts.mark.style.left = `${(placeOnGauge(called) * 100).toFixed(1)}%`;
       if (sweepers) {
-        say(parts.count, `${sweepers.brushes === 2 ? '2 BRUSHES' : '1 BRUSH'} · STRENGTH LEFT`);
-        parts.breath.style.width = `${Math.round(sweepers.breath * 100)}%`;
+        // Metres cost breath: the bar fills as the sweepers spend it, and turns red when little is left.
+        const used = Math.round((1 - sweepers.breath) * 100);
+        say(parts.count, `${sweepers.brushes === 2 ? '2 BRUSHES' : '1 BRUSH'}, BREATH USED ${used}%`);
+        parts.breath.style.width = `${used}%`;
         parts.breath.classList.toggle('spent', sweepers.breath < 0.25);
       }
       say(parts.reading, reading);

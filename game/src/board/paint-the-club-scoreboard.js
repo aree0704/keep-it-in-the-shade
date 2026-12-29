@@ -3,6 +3,13 @@ import { hangTheCards, pointsAlongTheMiddle } from '../rules/club-scoreboard-han
 
 export const BOARD_SIZE = [1200, 500];
 
+// While an end is played its number; once it is counted, that the score is the one after it.
+export function whichEnd(match) {
+  const counted = match.card.length > 0 && match.card[match.card.length - 1].end === match.end;
+  const end = match.end > match.ends ? 'EXTRA END' : `END ${match.end} OF ${match.ends}`;
+  return counted ? `AFTER ${end}` : end;
+}
+
 export function paintTheClubScoreboard(pen, match, names, newest = 0) {
   const [wide, high] = BOARD_SIZE;
   const board = hangTheCards(match.card);
@@ -14,8 +21,7 @@ export function paintTheClubScoreboard(pen, match, names, newest = 0) {
   // On top, on dark wood: which end is being played.
   pen.fillStyle = INK;
   pen.fillRect(0, 0, wide, HEAD);
-  const extra = match.end > match.ends;
-  write(pen, extra ? 'EXTRA END' : `END ${match.end} OF ${match.ends}`, SLOTS / 2, HEAD / 2 + 4, 58, '#fbf5e6');
+  write(pen, whichEnd(match), SLOTS / 2, HEAD / 2 + 4, 58, '#fbf5e6', SLOTS - 30);
   write(pen, 'TOTAL', (TOTAL + wide) / 2, HEAD / 2 + 4, 50, '#fbf5e6');
   // The rail of points: whoever reaches a total hangs the tag of that end on the nail above or below it.
   pen.fillRect(0, RAIL, TOTAL, RAIL_HIGH);

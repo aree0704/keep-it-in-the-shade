@@ -38,7 +38,9 @@ for (const w of WEIGHTS) {
 const draw = deliver(2.05);
 check('a draw takes 13 to 16 s hog to hog', draw.hogToHog > 13 && draw.hogToHog < 16, draw.hogToHog.toFixed(1));
 check('a draw stops in the house', Math.abs(draw.stone.y) < 1.83, draw.stone.y.toFixed(2));
-check('a draw curls 0.9 to 1.6 m', draw.stone.x > 0.9 && draw.stone.x < 1.6, draw.stone.x.toFixed(2));
+check('a draw curls 1.2 to 1.8 m, as four to six feet on real ice', draw.stone.x > 1.2 && draw.stone.x < 1.8, draw.stone.x.toFixed(2));
+const slopeAt = (y) => { const i = draw.path.findIndex((p) => p[1] > y); const [a, b] = [draw.path[i - 2], draw.path[i]]; return (b[0] - a[0]) / (b[1] - a[1]); };
+check('it hooks as it dies: the way turns twice as much in the last 6 m as in the 6 m before', slopeAt(draw.stone.y - 0.3) - slopeAt(draw.stone.y - 6) > 2 * (slopeAt(draw.stone.y - 6) - slopeAt(draw.stone.y - 12)), `${(Math.atan(slopeAt(draw.stone.y - 0.3)) * 57.3).toFixed(1)} degrees at the end, ${(Math.atan(slopeAt(draw.stone.y - 6)) * 57.3).toFixed(1)} six metres before`);
 const half = draw.path.find((p) => p[1] > LINES.throwingHog + (draw.stone.y - LINES.throwingHog) * 0.6);
 check('more than half of the curl comes in the last 40%', half[0] < draw.stone.x * 0.5, `${half[0].toFixed(2)} of ${draw.stone.x.toFixed(2)}`);
 check('the other handle curls left', deliver(2.03, -0.75).stone.x < -0.9, deliver(2.03, -0.75).stone.x.toFixed(2));
@@ -52,7 +54,9 @@ const rider = deliver(2.05, 0.75, { ice });
 check('the next stone rides the lane', rider.stone.y > draw.stone.y + 0.3, `${(rider.stone.y - draw.stone.y).toFixed(2)} m farther, x ${rider.stone.x.toFixed(2)}`);
 
 const target = { x: 0, y: 0, vx: 0, vy: 0, spin: 0, angle: 0, inPlay: true, side: 'gold' };
-const hit = deliver(2.7, 0.75, { others: [target], x: -0.62 });
+// The aim allows for what a hit curls on its way to the tee, a little less than its whole curl.
+const aside = deliver(2.7).path.find((p) => p[1] > -0.28)[0];
+const hit = deliver(2.7, 0.75, { others: [target], x: -aside });
 check('a hit takes the stone out and stays', !target.inPlay && hit.stone.inPlay, `shooter ${hit.stone.x.toFixed(2)}, ${hit.stone.y.toFixed(2)}; target out ${!target.inPlay}; ${hit.hogToHog.toFixed(1)} s`);
 
 const loch = { heading: 120 };

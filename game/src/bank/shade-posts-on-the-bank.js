@@ -16,14 +16,14 @@ export function shadePostsOnTheBank(day) {
     let at = y;
     while (placed.some((p) => Math.abs(p - at) < 0.42)) at += 0.42;
     placed.push(at);
-    const sign = post(wood, [1.12, 0.56], inWords(end));
+    const sign = post(wood, [1.62, 0.7], inWords());
     const plate = post(wood, [0.42, 0.36], inShort(end));
     const both = new THREE.Group();
     both.add(sign, plate);
     both.position.set(x, 0, -at);
     both.rotation.y = Math.PI;
     // Seen from the house the sign must not hang over the ice: it stands a little farther out than the plates.
-    sign.position.x = -Math.sign(x) * 0.42;
+    sign.position.x = -Math.sign(x) * 0.62;
     both.userData = { end, y, sign, plate };
     group.add(both);
   }
@@ -60,11 +60,11 @@ function post(wood, [wide, high], face) {
   return one;
 }
 
-const inWords = (end) => (pen, wide, high) => {
-  pen.font = '400 62px Slab';
-  pen.fillText('SHADE ENDS', wide / 2, 70, wide - 36);
+const inWords = () => (pen, wide, high) => {
+  pen.font = '400 84px Slab';
+  pen.fillText('NEXT END THE', wide / 2, 88, wide - 36);
   pen.fillStyle = '#c8461b';
-  pen.fillText(`HERE IN END ${end}`, wide / 2, high - 62, wide - 36);
+  pen.fillText('SHADE ENDS HERE', wide / 2, high - 78, wide - 36);
 };
 
 const inShort = (end) => (pen, wide, high) => {

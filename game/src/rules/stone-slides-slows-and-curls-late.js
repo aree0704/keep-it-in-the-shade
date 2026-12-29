@@ -10,7 +10,8 @@ export function slideTheStone(stone, polish, dt, swept = 0) {
   const next = speed - slowing * dt;
   if (next <= 0) return comeToRest(stone);
   const turn = Math.max(-1, Math.min(1, stone.spin / SLIDE.handle));
-  const bend = SLIDE.curl * turn / (speed * speed + 0.32) * (1 - SLIDE.laneStraightens * glass);
+  // A quick stone hardly bends; a dying one hooks: the curl per metre grows as the cube of its speed falls.
+  const bend = SLIDE.curl * turn / (speed * speed * speed + SLIDE.hook) * (1 - SLIDE.laneStraightens * glass);
   const angle = -bend * speed * dt;
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);
@@ -31,7 +32,8 @@ export const SLIDE = {
   friction: 0.0842,
   laneSpares: 0.15,
   laneStraightens: 0.78,
-  curl: 0.0113,
+  curl: 0.0162,
+  hook: 0.1,
   handle: 0.75,
   spinFades: 0.012,
   restSpeed: 0.012,

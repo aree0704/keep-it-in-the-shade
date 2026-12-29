@@ -61,8 +61,8 @@ export function twoCrews(scene, rivalKind) {
     const far = view.far ?? -1;
     // They look at the tee, or at a place in front of it, so that the camera sees a face and not the back of a hat.
     const round = (one, x, y, pose, face, [tx, ty] = [0, 0]) => put(one, far * x, y, Math.atan2(far * (tx - x), ty - y), pose, face);
-    // The rings stay free: one kneels behind the tee with the stick, everybody else stands outside the painted house.
-    round(lost.skip, 0.05, 1.5, POSES.measure(t), 'grit');
+    // The rings stay free, so that no stone is hidden: one kneels at their far edge to read the stick, the others stand around.
+    round(lost.skip, 0.62, 2.3, POSES.measure(t), 'grit');
     round(won.skip, -2.3, 0.75, POSES.point(t), 'smile', [-0.9, -2.2]);
     round(won.sweeperB, 2.3, -1.45, POSES.cheer(t + 0.25), 'shout', [0.2, -4]);
     round(lost.sweeperA, -0.95, 2.6, POSES.groan(t), 'groan');
@@ -74,9 +74,10 @@ export function twoCrews(scene, rivalKind) {
   }
 
   function sweeperAt(one, stone, view, wing, t, speed) {
-    const ahead = 0.34;
-    const bx = stone.x + stone.vx / speed * ahead + (view.offset ?? 0) + wing * 0.105;
-    const by = stone.y + stone.vy / speed * (ahead + (wing > 0 ? 0.1 : -0.02));
+    // One brush works well ahead of the other and to its own side: two heads that never meet, and a stone behind them.
+    const ahead = wing > 0 ? 0.56 : 0.34;
+    const bx = stone.x + stone.vx / speed * ahead + (view.offset ?? 0) + wing * 0.14;
+    const by = stone.y + stone.vy / speed * ahead;
     // They keep well off the line and reach in with long arms, so that the stone and its road lie open between them.
     const angle = -wing * (view.sweepersTurn ?? 1.25);
     const far = 0.86;

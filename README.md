@@ -41,14 +41,15 @@ Node 22, no install, no build step, no network. `node main.ts` hands in the entr
 | **What the rival is up to** | Before its stone the rival calls its shot, with the odds, and says what it does to the lanes: "to shut your lane", "to guard its own lane", "9 m of it down your lane", "swept: a lane the shade keeps for the hammer". |
 | **The price of a lane** | The ice remembers whose brushes made each lane. When a rival's stone comes up yours, the tag says "RODE 8 m OF YOUR LANE", and the end of the match adds it up for both sides. |
 | **Throw** | Move the broom, hold the mouse or `Space` to push out of the hack, let go at the red mark. The gauge is marked GUARD, DRAW, HACK, HIT, PEEL, and its fields shift with the ice: on a lane a draw needs less. The weight you set is the weight you play. |
-| **Sweep** | Hold while the stone runs. The bright solid line is the way your brushes made; the dark dashes and the ghost stone are the way and the end without them. When the stone rests a tag says how much farther and straighter it came. `B`: one brush or two. Sweepers tire: the bar on the panel shows the strength they have left. |
-| **Plan** | The signs on the bank ("SHADE ENDS HERE IN END 7") and the dotted red line show where the shade will end. `M` looks down from above. |
+| **Sweep** | Hold while the stone runs. The bright solid line is the way your brushes made; the dark dashes and the ghost stone are the way and the end without them. When the stone rests a tag says how much farther and straighter it came. `B`: one brush or two. Sweepers tire: the bar on the panel fills with the breath they have used, and only part of it comes back before their next stone. |
+| **Plan** | The sign on the bank ("NEXT END THE SHADE ENDS HERE"), the numbered plates for the ends after it and the dotted red line show where the shade will end. `M` looks down from above. |
 | **Score** | The club board: POINTS run along the middle, and at the total it has reached each club hangs a paper tag, END 4, for the end that brought it. The score itself is written big under TOTAL, and the wooden hammer hangs beside the club that throws last. Whoever wants only the bare score chooses the short board in the options. |
 | **First time?** | Four small signs lie on the ice once, at the moment they are true: "YOUR LANE STAYS FAST IN THE SHADE", "THE SUN TAKES YOUR LANE BACK", "IN THE LANE: FASTER, STRAIGHTER", "THE HAMMER: NOBODY CAN ANSWER THIS STONE". |
 | **Other** | `F` faster; a click goes on while the rival gets ready, while an end is counted and in the quiet minute. `P` pause, `U` take back in practice, `Esc` back. |
 
 The curling is the real sport's: eight stones a side, one side scores in an end, the side that scored throws first next, a blank end keeps the
-hammer, and until the sixth stone no rival guard may be knocked out. A draw takes 13 to 14 seconds from hog line to hog line and curls late.
+hammer, and until the sixth stone no rival guard may be knocked out. A draw takes 13 to 14 seconds from hog line to hog line and curls late: 1.7 m on wild frost, most of it as the stone dies,
+so that it comes to rest at an angle of about 15 degrees. In a lane, or behind the brushes, it runs much straighter.
 
 ## Ways to play
 
@@ -65,11 +66,12 @@ Matches are kept in the browser and can be carried on.
 
 They are four moments of one match on Long Wood against Bracken's badgers, run by the real game with a scripted player.
 
-1. **End 6, the hammer stone**, 2:3 down. Swept from hog line to rings it comes round the guard to the button; the same throw without brushes
-   stops 3.5 m short.
-2. **End 6, the otters' sixth stone.** The skip's choice: a draw down our own lane lies one 91 times in 100, a hit on the frost lies two 62 times.
+1. **End 6, the hammer stone**, 2:3 down, for two points. Swept from y = -24 m to the rings it runs almost straight to the button; the same
+   throw without brushes curls away and stops 3.0 m short. Both ways come from the same physics, nothing is drawn by hand.
+2. **End 6, four stones before.** The skip's choice: a draw that curls in on the frost lies one 87 times in 100, but Bracken's best answer hits
+   that stone 56 times in 100. A hit lies two, 62 times in 100. The otters drew, and Bracken's answer missed.
 3. **End 7, a take-out.** The lane mirrors the wood while it lies in the shade; the end that lies in the sun breaks into grains.
-4. **End 6 is counted.** The otters score two; for a third point their next stone lies 3 cm too far out. The card goes under the 4, the hammer goes to Bracken.
+4. **End 6 is counted.** The stone they drew and the hammer stone count: the otters score two and lead 4:3. The card goes under the 4, the hammer goes to Bracken.
 
 ## Proofs
 
@@ -77,10 +79,10 @@ All of these run without drawing and print the same figures every time.
 
 | | |
 |---|---|
-| `node tools/prove.mjs 400 8` | 400 matches of 8 ends, a skip against its own twin with the same hand. One looks at the shade, the other forgets the sun and plays every lane as it was swept. **The one that looks at the shade wins 238 of 400 (59.5%).** The hammer side scores in 64.5% of the ends, 17.8% are blank, 17.7% are stolen. 76% of all stones rode an older lane for five metres or more. |
+| `node tools/prove.mjs 400 8` | 400 matches of 8 ends, a skip against its own twin with the same hand. One looks at the shade, the other forgets the sun and plays every lane as it was swept. **The one that looks at the shade wins 236 of 400 (59.0%).** The hammer side scores in 67.2% of the ends, 11.2% are blank, 21.7% are stolen. 77% of all stones rode an older lane for five metres or more. |
 | `node tools/compare-skips.mjs 12 6` | All eight skips meet each other, 336 matches; the table is below. |
-| `node tools/solve-problems.mjs` | The game's own solver finds an answer to **36 of 36** last-stone problems. In 27 of them the answer works only because of an older lane. |
-| `node tools/test-physics.mjs` | Eleven checks of stopping distances, late curl, sweeping, lanes, knocks and the edge of the shade. |
+| `node tools/solve-problems.mjs` | The game's own solver finds an answer to **36 of 36** last-stone problems. In 26 of them the answer works only because of an older lane. |
+| `node tools/test-physics.mjs` | Twelve checks of stopping distances, late curl, sweeping, lanes, knocks and the edge of the shade. |
 | `CHROME=<path> node tools/test-sounds.mjs` | Renders every sound off line: none is silent, none clips, a lane is far quieter than frost, a hard knock stands out. |
 | `CHROME=<path> node tools/play-test.mjs match` | Plays a whole match with real mouse events and every kind of call; `pace` times a first end and says where the time goes, `menus` and `modes` open everything else (run `modes` alone), `rivals` meets every club and every loch once, `keeping` closes the page in the middle of a match and carries on, `anything` presses anything at any time in every mode. |
 | `CHROME=<path> node tools/shoot.mjs` | Takes the four screenshots: `?shot=<name>&seed=<n>` runs the real game with a scripted player to one fixed step. |

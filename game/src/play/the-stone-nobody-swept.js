@@ -24,6 +24,6 @@ export function ringAround(x, y, radius, corners = 40) {
 
 const ghosts = {};
 const LOOK = {
-  way: { color: '#0b2545', wide: 0.05, dash: [0.17, 0.13], strength: 0.95, fade: 0.12 },
+  way: { color: '#0b2545', wide: 0.068, dash: [0.22, 0.13], strength: 1, fade: 0.12 },
   ring: { color: '#0b2545', wide: 0.045, dash: [0.1, 0.07], strength: 0.95 },
 };

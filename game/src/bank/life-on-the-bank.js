@@ -30,7 +30,7 @@ export function bankLife(loch, rivalKind) {
   set(hut(), far * 8.6, -9.5, towardsRings(far * 8.6, -9.5));
   const kettle = kettleOnTheFire();
   set(kettle, far * 4.65, -5.95);
-  set(sledge(), far * 4.7, -9.4, 0.4);
+  const sled = set(sledge(), far * 4.7, -9.4, 0.4);
   const dog = waitingDog();
   set(dog.group, far * 3.95, -0.4, towardsRings(far * 3.95, -0.3));
   // Three are enough, far enough apart that each one is seen whole.
@@ -50,7 +50,7 @@ export function bankLife(loch, rivalKind) {
   group.add(breath.points);
   const feet = [];
   return {
-    group, board, watchers, dog, kettle, reeds, feet, breath,
+    group, board, watchers, dog, kettle, sled, reeds, feet, breath,
     breathe(time, match, newest, names) {
       board.show(match, newest, names);
       dog.wag(time);

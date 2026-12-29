@@ -19,11 +19,11 @@ section { position: fixed; }
 #club-scoreboard.short { width: calc(var(--u) * 26); }
 body.cover #club-scoreboard { width: calc(var(--u) * 44); } body.cover.poster #club-scoreboard { top: calc(var(--u) * 7.2); }
 body.knock #club-scoreboard.short { width: calc(var(--u) * 42); }
-body.cover .brushes .count, body.cover .brushes .breath { display: none; } body.cover #help-line { font-size: calc(var(--u) * 2.5); }
+body.cover .brushes .breath { height: calc(var(--u) * 1.9); border-radius: calc(var(--u) * 1); } body.cover .brushes .count { font-size: calc(var(--u) * 2.4); } body.cover #help-line { font-size: calc(var(--u) * 2.5); }
 body.cover #shade-map-next-end { top: calc(var(--u) * 24.6); }
 body.cover #weight-gauge-and-brushes { bottom: calc(var(--u) * 5); left: auto; right: calc(var(--u) * 1.6); width: calc(var(--u) * 40); }
 body.cover .zone { font-size: calc(var(--u) * 2.35); } body.cover .mark, body.cover .brushes { font-size: calc(var(--u) * 2.5); } body.cover .mark { top: calc(var(--u) * -0.5); width: calc(var(--u) * 8); margin-left: calc(var(--u) * -4); } body.cover .gauge-title { font-size: calc(var(--u) * 2.7); } body.cover .gauge-title small { font-size: calc(var(--u) * 2.3); } body.cover .scale { height: calc(var(--u) * 7.2); margin-top: calc(var(--u) * 0.6); } body.cover .reading { font-size: calc(var(--u) * 2.6); }
-body.plan #skip-shouts div.draw, body.plan #skip-shouts div.hit { transform: translate(-50%, -50%); font-size: calc(var(--u) * 6.2); line-height: 1.08; text-align: center; padding: calc(var(--u) * 0.9) calc(var(--u) * 1.6) calc(var(--u) * 1.1); border-radius: calc(var(--u) * 1.1); } body.plan #skip-shouts div small { font-size: 0.86em; }
+body.plan #skip-shouts div.draw, body.plan #skip-shouts div.hit { transform: translate(-50%, -50%); font-size: calc(var(--u) * 5.7); line-height: 1.08; text-align: center; padding: calc(var(--u) * 0.9) calc(var(--u) * 1.6) calc(var(--u) * 1.1); border-radius: calc(var(--u) * 1.1); } body.plan #skip-shouts div small { font-size: 0.86em; } body.plan #skip-shouts div em { font: 700 0.84em/1.15 Narrow; color: #ffe066; } body.plan #club-scoreboard.short { width: calc(var(--u) * 31); }
 body.plan #skip-shouts div.hit { background: #ff7a1a; color: #1d0d00; } body.plan #skip-shouts div.draw::after { display: none; }
 body.cover #hook { font-size: calc(var(--u) * 4.25); } body.cover.small #hook { left: auto; right: calc(var(--u) * 2); transform: none; font-size: calc(var(--u) * 3.1); }
 body.cover.poster::before { content: ''; position: fixed; inset: 0 0 auto 0; height: calc(var(--u) * 10); background: linear-gradient(#0d3f5fd9, #14568299 45%, #14568200); }

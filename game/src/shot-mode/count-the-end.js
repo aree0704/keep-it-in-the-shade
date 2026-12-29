@@ -14,7 +14,8 @@ export const countShot = {
       camera: asked.has('camera') ? asked.get('camera').split(',').map(Number) : PLACES.count(-1), reach: 6.5, focus: [-1.2, 0, 0],
       view: { side: 'red', broom: 0, stone: null, sweeping: false, phase: 'count', time: 0.9, seconds: 1, counting: closestCall(count), onlyNextPost: true },
       dress({ stage, show }) {
-        measureOverTheStones(stage.scene, count);
+        // The numbers on the stones say enough in a small picture; the words of the measure are for the player.
+        measureOverTheStones(stage.scene, count, false);
         show.posts.visible = false;
         // Whoever would be cut by the frame or stand hidden behind another waits outside the picture.
         for (const { one, n } of show.life.watchers) if (n === 0) one.root.visible = false;
