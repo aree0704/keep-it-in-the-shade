@@ -73,18 +73,26 @@ async function match() {
 
 async function modes() {
   await page.run('player.hurry(false); keepItInTheShade.quick()');
-  const quick = await page.run('player.play(9)');
+  // Both ends are played until they are over, however long the computer needs for them; what counts is the time on the game's own clock.
+  const playUntil = async (some, done) => {
+    let state;
+    for (let i = 0; i < 20; i++) { state = await page.run(some); if (done(state) || state.stuck) break; }
+    return state;
+  };
+  const quick = await playUntil('player.play(9)', (state) => state.over);
   say(quick.over && !quick.stuck && quick.minutes < 2, `a quick end is scored within two minutes: ${quick.said}, ${quick.stones} stones, ${quick.minutes.toFixed(1)} minutes of play`);
   await page.run('keepItInTheShade.leave()');
   // A player in a hurry clicks on whenever a click goes on.
   await page.run(`keepItInTheShade.match({ rival: 'morag', loch: 'longwood', ends: 4, friend: 0 }); player.hurry(true)`);
-  const brisk = await page.run('player.play(20, 9)');
+  const brisk = await playUntil('player.play(9)', (state) => state.firstEnd > 0);
   say(!brisk.stuck && brisk.firstEnd > 0, `a full first end in a hurry: ${(brisk.firstEnd / 60).toFixed(1)} minutes of play`);
   await page.run('player.hurry(false); keepItInTheShade.leave()');
   for (const [what, start] of [['practice', 'keepItInTheShade.practice()'], ['the first problem', 'keepItInTheShade.problem(0)'], ['the last problem', 'keepItInTheShade.problem(35)'], ['a Bonspiel day', 'keepItInTheShade.bonspiel.play(0)'], ['a friend at the keyboard', `keepItInTheShade.match({ rival: 'isla', loch: 'clockhand', ends: 4, friend: 1 })`]]) {
     await page.run(start);
     const state = await page.run('player.play(5, 3)');
     say(!state.stuck && (state.stones > 0 || state.over), `${what}: ${state.stones} stones, ${state.over ? state.said : `phase ${state.phase}`}`);
+    // A stone is taken back when the next one may be called, not while one is running.
+    if (what === 'practice') await page.run(`player.until('call', 0.1)`);
     if (what === 'practice') say(await page.run('player.takeBack()'), 'practice: a stone is taken back');
     say(await page.run('player.pause()'), `${what}: pause and carry on`);
     await page.run('keepItInTheShade.leave()');
