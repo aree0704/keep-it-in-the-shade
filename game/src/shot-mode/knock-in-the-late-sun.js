@@ -19,7 +19,7 @@ export const knockShot = {
     const { thrown, run } = playCall(match, call, { brush: [-24, target.y - 0.4], until: (r) => knocked && r.seconds > knocked.at + Number(asked.get('after') ?? 0.42) });
     return {
       match, rival: RIVAL, hour: hourNow(match), panels: { board: true, gauge: false, map: false }, nextShade: false,
-      camera: (asked.get('camera') ?? '-1.35,1.3,2.1,0.08,0.3,-1.15,46').split(',').map(Number), focus: [0, 0, 1], reach: 7,
+      camera: (asked.get('camera') ?? '-1.35,1.3,2.1,0.12,0.35,-1.15,48.5').split(',').map(Number), focus: [0, 0, 1], reach: 7,
       view: { side: 'red', broom: thrown.broom, stone: run.stone, sweeping: false, phase: 'running', time: 0.2, seconds: run.seconds, chase: true, onlyNextPost: true },
       shortBoard: true,
       dress({ show }) {
