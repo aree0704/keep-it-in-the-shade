@@ -86,10 +86,11 @@ export function titleAndMenus(game) {
         <div class="line"><b>Help on the ice</b>${choice('help', 2, o.help, 'long path')}${choice('help', 1, o.help, 'last third')}${choice('help', 0, o.help, 'broom only')}</div>
         <div class="line"><b>Your hand</b>${choice('level', 0, o.level, 'steady')}${choice('level', 1, o.level, 'human')}</div>
         <div class="line"><b>Rival\u2019s stones run</b>${choice('rivalPace', 1, o.rivalPace, 'true speed')}${choice('rivalPace', 3, o.rivalPace, 'three times')}${choice('rivalPace', 5, o.rivalPace, 'five times')}</div>
+        <div class="line"><b>Scoreboard</b>${choice('board', 0, o.board, 'the club\u2019s, end by end')}${choice('board', 1, o.board, 'the bare score')}</div>
         <div class="line"><b>Sound</b>${[0, 40, 80, 100].map((n) => choice('sound', n, o.sound, n || 'off')).join('')}</div>
         <div class="line"><b>Music</b>${[0, 30, 60, 100].map((n) => choice('music', n, o.music, n || 'off')).join('')}</div>
         <div class="line"><b>Picture</b>${choice('detail', 1, o.detail, 'full')}${choice('detail', 0.75, o.detail, 'lighter')}${choice('detail', 0.5, o.detail, 'lightest')}</div>
-        <div class="menu">${button('back', 'BACK')}</div></div>`, { help: set('help'), level: set('level'), rivalPace: set('rivalPace'), sound: set('sound'), music: set('music'), detail: set('detail'), back });
+        <div class="menu">${button('back', 'BACK')}</div></div>`, { help: set('help'), level: set('level'), rivalPace: set('rivalPace'), board: set('board'), sound: set('sound'), music: set('music'), detail: set('detail'), back });
     },
     pause(carryOn) {
       open(`<h1>PAUSED</h1><div class="menu">${button('on', 'CARRY ON')}${button('help', 'HOW IT WORKS')}${button('options', 'OPTIONS')}${button('restart', 'START THIS AGAIN')}${button('leave', 'LEAVE', game.keepsThis() ? 'the match is kept' : '')}</div>`, {

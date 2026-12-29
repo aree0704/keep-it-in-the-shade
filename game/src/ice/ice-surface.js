@@ -83,7 +83,7 @@ export function iceSurface(ice, look = ICE_LOOK) {
 
 export const ICE_LOOK = {
   frost: '#f3f7f9', glassDeep: '#022d38', glassPale: '#0a6570',
-  ringOuter: '#123c9b', ringInner: '#123c9b', button: '#bf4a1c', mirror: 0.9,
+  ringOuter: '#123c9b', ringInner: '#123c9b', button: '#f3f7f9', mirror: 0.9,
 };
 
 const MOST_FOOTPRINTS = 48;
@@ -152,7 +152,9 @@ vec4 paintedHouse( vec2 p, float blur ) {
   float inner = band( d, ${HOUSE.fourFoot.toFixed(2)}, blur ) - band( d, ${HOUSE.button.toFixed(2)}, blur );
   paint = mix( paint, vec4( ringOuter, 1.0 ), outer );
   paint = mix( paint, vec4( ringInner, 1.0 ), inner );
-  paint = mix( paint, vec4( buttonPaint, 1.0 ), band( d, ${HOUSE.button.toFixed(2)}, blur ) );
+  // The button is white paint with the two centre lines crossing in it: nobody takes it for a stone.
+  float cross_ = max( stripe( p.x, 0.012, blur ), stripe( p.y, 0.012, blur ) );
+  paint = mix( paint, vec4( mix( buttonPaint, ringOuter, cross_ * 0.85 ), 1.0 ), band( d, ${HOUSE.button.toFixed(2)}, blur ) );
   return paint;
 }
 

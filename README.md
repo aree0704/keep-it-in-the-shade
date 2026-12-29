@@ -41,9 +41,9 @@ Node 22, no install, no build step, no network. `node main.ts` hands in the entr
 | **What the rival is up to** | Before its stone the rival calls its shot, with the odds, and says what it does to the lanes: "to shut your lane", "to guard its own lane", "9 m of it down your lane", "swept: a lane the shade keeps for the hammer". |
 | **The price of a lane** | The ice remembers whose brushes made each lane. When a rival's stone comes up yours, the tag says "RODE 8 m OF YOUR LANE", and the end of the match adds it up for both sides. |
 | **Throw** | Move the broom, hold the mouse or `Space` to push out of the hack, let go at the red mark. The gauge is marked GUARD, DRAW, HACK, HIT, PEEL, and its fields shift with the ice: on a lane a draw needs less. The weight you set is the weight you play. |
-| **Sweep** | Hold while the stone runs. The bright solid line is the way your brushes made; the dark dashes and the ghost stone are the way and the end without them, and a bracket measures the distance between. `B`: one brush or two. Sweepers tire. |
+| **Sweep** | Hold while the stone runs. The bright solid line is the way your brushes made; the dark dashes and the ghost stone are the way and the end without them. When the stone rests a tag says how much farther and straighter it came. `B`: one brush or two. Sweepers tire: the bar on the panel shows the strength they have left. |
 | **Plan** | The signs on the bank ("SUN HERE AT END 7") and the dotted red line show where the shade will end. `M` looks down from above. |
-| **Score** | The club board: POINTS run along the middle, and at the total it has reached each club hangs a paper tag, END 4, for the end that brought it. The score itself is written big under TOTAL, and the wooden hammer hangs beside the club that throws last. |
+| **Score** | The club board: POINTS run along the middle, and at the total it has reached each club hangs a paper tag, END 4, for the end that brought it. The score itself is written big under TOTAL, and the wooden hammer hangs beside the club that throws last. Whoever wants only the bare score chooses the short board in the options. |
 | **First time?** | Four small signs lie on the ice once, at the moment they are true: "YOUR LANE STAYS FAST IN THE SHADE", "THE SUN TAKES YOUR LANE BACK", "IN THE LANE: FASTER, STRAIGHTER", "THE HAMMER: NOBODY CAN ANSWER THIS STONE". |
 | **Other** | `F` faster; a click goes on while the rival gets ready, while an end is counted and in the quiet minute. `P` pause, `U` take back in practice, `Esc` back. |
 
@@ -67,9 +67,9 @@ They are four moments of one match on Long Wood against Bracken's badgers, run b
 
 1. **End 6, the hammer stone**, 2:3 down. Swept from hog line to rings it comes round the guard to the button; the same throw without brushes
    stops 3.5 m short.
-2. **End 6, two stones earlier.** Down our own lane Bracken takes out our best stone 73 times in 100; with a guard on it, 13 times.
+2. **End 6, the otters' sixth stone.** The skip's choice: a draw down our own lane lies one 91 times in 100, a hit on the frost lies two 62 times.
 3. **End 7, a take-out.** The lane mirrors the wood while it lies in the shade; the end that lies in the sun breaks into grains.
-4. **End 6 is counted.** The otters score two, the second stone by 2 cm. The card goes under the 4, the hammer goes to Bracken.
+4. **End 6 is counted.** The otters score two; for a third point their next stone lies 3 cm too far out. The card goes under the 4, the hammer goes to Bracken.
 
 ## Proofs
 

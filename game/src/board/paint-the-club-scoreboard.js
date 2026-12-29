@@ -48,10 +48,10 @@ const RAIL_HIGH = 86;
 const NAMES = 316;
 const SLOTS = 466;
 const TOTAL = 990;
-const INK = '#16323b';
-const CLUB = { red: { paint: '#c9141f', on: '#ffffff' }, gold: { paint: '#ffcc00', on: '#2a2100' } };
+export const INK = '#16323b';
+export const CLUB = { red: { paint: '#c9141f', on: '#ffffff' }, gold: { paint: '#ffcc00', on: '#2a2100' } };
 
-function write(pen, text, x, y, size, color, most) {
+export function write(pen, text, x, y, size, color, most) {
   pen.save();
   pen.font = `400 ${size}px Slab`;
   pen.textAlign = 'center';
@@ -109,7 +109,7 @@ function paperTag(pen, x, top, wide, nailBelow, end, paint, isNew) {
 }
 
 // The hammer hangs on a plate of its own, between the name and the points of the side that throws last.
-function hammerPlate(pen, x, top, wide) {
+export function hammerPlate(pen, x, top, wide) {
   pen.fillStyle = '#8a5a30';
   pen.fillRect(x, top, wide, ROW);
   pen.fillStyle = '#e9c48b';

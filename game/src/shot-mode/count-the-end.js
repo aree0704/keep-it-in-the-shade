@@ -25,8 +25,9 @@ export const countShot = {
         const close = closestCall(count);
         const name = (side) => (side === 'red' ? 'THE OTTERS' : RIVAL.name.toUpperCase());
         const cm = `${(close.by * 100).toFixed(0)}\u00a0cm`;
+        const measured = close.missed ? `A ${ORDER[close.missed]} POINT: ${cm} SHORT` : `THE LAST POINT: BY ${cm}`;
         place.hidden = false;
-        place.innerHTML = `OTTERS SCORE ${count.points}<br><small>${close.missed ? `THE ${ORDER[close.missed]} MISSES BY` : 'IT COUNTS BY'} ${cm}</small><br><small>HAMMER TO ${name(match.hammer)}</small>`;
+        place.innerHTML = `OTTERS SCORE ${count.points}<br><small>${measured}</small><br><small>HAMMER TO ${name(match.hammer)}</small>`;
         place.className = 'count';
       },
     };

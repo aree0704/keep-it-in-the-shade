@@ -21,11 +21,12 @@ import { aGameOnTheTitle } from '../screens/a-game-on-the-title.js';
 
 export function openTheRink() {
   const saver = keptInTheBrowser();
-  const options = { help: 1, level: 1, rivalPace: 3, sound: 80, music: 60, detail: 1, ...(saver.recall('options') ?? {}) };
+  const options = { help: 1, level: 1, rivalPace: 3, sound: 80, music: 60, detail: 1, board: 0, ...(saver.recall('options') ?? {}) };
   const canvas = document.getElementById('rink');
   const first = newMatch({ loch: lochById('tower'), ends: 8, seed: 11 });
   const stage = rinkStage(canvas, first.ice);
   const show = showTheMatch(stage);
+  show.panels.board.short = options.board === 1;
   const sounds = soundsOfTheIce(options);
   const tune = tuneOnPluckedStrings(sounds, options);
   const input = mouseAndKeys(canvas);
@@ -41,6 +42,7 @@ export function openTheRink() {
     saver, options, sounds, tune, stage, byHand: false, problems: LAST_STONE_PROBLEMS,
     optionsChanged() {
       if (options.detail !== chosen) { chosen = options.detail; lighter = 1; }
+      show.panels.board.short = options.board === 1;
       saver.keep('options', options);
       sounds.loudness();
       fit();

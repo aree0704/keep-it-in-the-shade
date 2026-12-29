@@ -23,10 +23,11 @@ import { metresOnTheLane, thinkOfTheReply } from '../skips/reply-down-your-lane.
 import { howLongTheLaneWillLast, laneInWords } from '../skips/how-long-the-lane-will-last.js';
 import { whyTheRivalCallsIt } from '../skips/why-the-rival-calls-it.js';
 import { liftTheTwin, ringAround, whereItWouldHaveStopped } from './the-stone-nobody-swept.js';
-import { bracketBetween, liftTheSweptWay, theWayTheBrushesMade } from './the-way-the-brushes-made.js';
+import { liftTheSweptWay, theWayTheBrushesMade } from './the-way-the-brushes-made.js';
 import { shoutOver } from './shouts-over-heads.js';
 import { yourHand } from './your-own-hand.js';
 import { measureOverTheStones } from './measure-the-stones.js';
+import { WHILE_YOUR_STONE_RUNS } from './what-to-do-while-it-runs.js';
 import { signsForANewcomer } from './signs-for-a-newcomer.js';
 
 const SAFE = { trials: 60 };
@@ -272,11 +273,6 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     const metres = match.sweepers[run.side].metres;
     const changed = metres > 0.5 && run.knocks === 0 && run.stone.inPlay ? whatTheBrushesChanged(twin, run.stone, run.path) : null;
     run.said = run.ruleBroken ? 'FREE GUARD: PUT BACK' : run.stone.short ? 'SHORT OF THE HOG LINE' : borrowedLane() ? borrowedLane() : changed ? `SWEPT ${metres.toFixed(0)}\u00a0m: ${changed.farther.toFixed(1)}\u00a0m FARTHER, ${changed.straighter.toFixed(1)}\u00a0m STRAIGHTER` : run.stone.inPlay && run.stone.y > -6.4 ? `RESTS: ${whereOnTheSheet(run.stone.x, run.stone.y).toUpperCase()}` : '';
-    // Now the distance can be seen on the ice: from the ghost to the stone, beside the lane.
-    if (changed && changed.farther > 0.4 && twin.rest.y > -6.4) {
-      const side = Math.sign(twin.rest.x - run.stone.x) || 1;
-      bracketBetween(show.lines, twin.rest, run.stone, Math.max(-2.3, Math.min(2.3, twin.rest.x + side * 0.6)));
-    }
     brushTag.hidden = !run.said;
     brushTag.textContent = run.said;
     match.cheer = null;
@@ -462,7 +458,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
       call: `<b>Point</b> where the stone should go, <b>click</b> to call it. ${(odds && advice) || blankAdvice() || 'Keys 1-6 the shot, Q the curl, M from above.'}`,
       aim: 'Move the <b>broom</b> left or right, then <b>hold</b> to push out of the hack. Right click: call again.',
       push: 'Let go at the <b>red mark</b>: the weight you set is the weight you play.',
-      run: mine ? '<b>Hold</b> to sweep: farther, straighter, and the lane stays while the shade keeps it. B: one brush or two. F: faster.' : `${rival.name}: ${call ? nameOfCall(call) : 'on its way'}${danger}. F: faster.`,
+      run: mine ? WHILE_YOUR_STONE_RUNS : `${rival.name}: ${call ? nameOfCall(call) : 'on its way'}${danger}. F: faster.`,
       think: `${rival.name} looks at the ice and the clock\u2026`,
       watch: call ? `${rival.name} calls: ${nameOfCall(call)}${odds ? `, ${Math.round(odds.made * 100 / odds.trials)} in 100` : ''}${danger}` : '',
       settle: '', count: endWords(), rest: `The quiet minute: the shade moves on, lanes in the sun cloud over. <b>${lanesLeft.toFixed(0)}\u00a0m</b> of lane are left. Click: go on.`,

@@ -21,6 +21,7 @@ export const knockShot = {
       match, rival: RIVAL, hour: hourNow(match), panels: { board: true, gauge: false, map: false }, nextShade: false,
       camera: (asked.get('camera') ?? '-1.35,1.3,2.1,0.08,0.3,-1.15,46').split(',').map(Number), focus: [0, 0, 1], reach: 7,
       view: { side: 'red', broom: thrown.broom, stone: run.stone, sweeping: false, phase: 'running', time: 0.2, seconds: run.seconds, chase: true, onlyNextPost: true },
+      shortBoard: true,
       dress({ show }) {
         const dice = diceOfTheDay(seed + 5);
         show.life.breath.dust(knocked.x, knocked.y, 330, 1.9, dice.roll);

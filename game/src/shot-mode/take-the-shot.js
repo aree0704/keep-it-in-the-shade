@@ -29,6 +29,7 @@ export async function takeTheShot(name, asked) {
   stage.camera.updateMatrixWorld();
   if (scene.nextShade !== false) show.nextShade();
   show.panelsVisible(scene.panels ?? { board: true, gauge: true, map: true });
+  show.panels.board.short = Boolean(scene.shortBoard);
   show.frame(scene.view, scene.hour, scene.newest ?? 0);
   scene.dress({ stage, show, asked });
   show.life.breath.setHeight(innerHeight);
@@ -36,6 +37,10 @@ export async function takeTheShot(name, asked) {
   stage.focus.set(...(scene.focus ?? [0, 0, 1.5]));
   stage.reach = scene.reach ?? 8.5;
   document.body.classList.add(name);
+  if (scene.look) document.body.classList.add(scene.look);
+  const help = document.getElementById('help-line');
+  help.hidden = !scene.help;
+  help.innerHTML = scene.help ?? '';
   const hook = document.getElementById('hook');
   hook.hidden = !scene.hook;
   hook.innerHTML = scene.hook ?? '';
