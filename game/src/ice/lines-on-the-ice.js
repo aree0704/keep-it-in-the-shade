@@ -5,8 +5,8 @@ export function linesOnTheIce(scene) {
   const lines = new Map();
   const chalked = new Map();
   return {
-    // points: [[x, y], ...]; dash: metres of line and gap; fade: share at the start that fades in
-    lay(name, points, { color = '#ffffff', wide = 0.035, dash = [0, 0], strength = 1, height = 0.006, fade = 0 } = {}) {
+    // points: [[x, y], ...]; dash: metres of line and gap; fade: share at the start that fades in; grow: how wide it is at its end, as a share of its start
+    lay(name, points, { color = '#ffffff', wide = 0.035, dash = [0, 0], strength = 1, height = 0.006, fade = 0, grow = 1 } = {}) {
       this.lift(name);
       if (!points || points.length < 2) return;
       // A line that is laid again takes up its old chalk: a new one would have to be compiled at every move of the mouse.
@@ -17,7 +17,7 @@ export function linesOnTheIce(scene) {
       uniforms.dash.value.set(dash[0], dash[0] + dash[1]);
       uniforms.strength.value = strength;
       uniforms.fade.value = fade;
-      mesh.geometry = ribbon(points, wide);
+      mesh.geometry = ribbon(points, wide, grow);
       mesh.position.y = height;
       mesh.renderOrder = 3;
       mesh.userData.notMirrored = true;
@@ -40,7 +40,7 @@ export function linesOnTheIce(scene) {
   };
 }
 
-function ribbon(points, wide) {
+function ribbon(points, wide, grow) {
   const positions = [];
   const along = [];
   const faces = [];
@@ -50,9 +50,10 @@ function ribbon(points, wide) {
     const a = points[Math.max(0, i - 1)];
     const b = points[Math.min(points.length - 1, i + 1)];
     const length = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-    const nx = -(b[1] - a[1]) / length * wide / 2;
-    const ny = (b[0] - a[0]) / length * wide / 2;
     if (i) run += Math.hypot(p[0] - points[i - 1][0], p[1] - points[i - 1][1]);
+    const half = wide / 2 * (1 + (grow - 1) * (run / total) ** 2);
+    const nx = -(b[1] - a[1]) / length * half;
+    const ny = (b[0] - a[0]) / length * half;
     positions.push(p[0] + nx, 0, -(p[1] + ny), p[0] - nx, 0, -(p[1] - ny));
     along.push(run, -1, run / total, run, 1, run / total);
     if (i) { const n = i * 2; faces.push(n - 2, n - 1, n, n - 1, n + 1, n); }

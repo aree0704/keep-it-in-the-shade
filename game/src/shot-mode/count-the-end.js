@@ -20,7 +20,7 @@ export const countShot = {
         const close = closestCall(count);
         const name = (side) => (side === 'red' ? 'THE OTTERS' : RIVAL.name.toUpperCase());
         place.hidden = false;
-        place.innerHTML = `RED COUNTS ${count.points}${close ? ` \u00b7 BY ${(close.by * 100).toFixed(0)}\u00a0cm` : ''}<br>HAMMER TO ${name(match.hammer)}`;
+        place.innerHTML = `OTTERS SCORE ${count.points}${close ? ` \u00b7 BY ${(close.by * 100).toFixed(0)}\u00a0cm` : ''}<br>HAMMER TO ${name(match.hammer)}`;
         place.style.cssText = 'left:50%;top:auto;bottom:2.5%;text-align:center;font-size:calc(var(--u) * 3.4)';
       },
     };

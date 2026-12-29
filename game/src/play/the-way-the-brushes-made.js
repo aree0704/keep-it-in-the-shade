@@ -24,8 +24,9 @@ export function liftTheSweptWay(lines) {
 }
 
 const LOOK = {
-  edge: { color: '#04282c', wide: 0.13, strength: 0.6, height: 0.005, fade: 0.1 },
-  way: { color: '#ffffff', wide: 0.075, strength: 1, height: 0.0065, fade: 0.1 },
+  // The way grows towards the stone, like the tail of a comet: a still picture shows where it is going.
+  edge: { color: '#04282c', wide: 0.09, strength: 0.6, height: 0.005, fade: 0.25, grow: 2.6 },
+  way: { color: '#ffffff', wide: 0.05, strength: 1, height: 0.0065, fade: 0.25, grow: 3.4 },
   ring: { color: '#ffffff', wide: 0.06, strength: 1, height: 0.0068 },
   bracketEdge: { color: '#0b2545', wide: 0.13, strength: 1, height: 0.005 },
   bracket: { color: '#ffffff', wide: 0.055, strength: 1, height: 0.0065 },

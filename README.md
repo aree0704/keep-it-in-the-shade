@@ -66,7 +66,7 @@ They are four moments of one match on Long Wood against Bracken's badgers, run b
    stops 3.5 m short.
 2. **End 6, two stones earlier.** Down our own lane Bracken takes out our best stone 73 times in 100; with a guard on it, 13 times.
 3. **End 7, a take-out.** The lane mirrors the wood while it lies in the shade; the end that lies in the sun breaks into grains.
-4. **End 6 is counted.** Red counts two, the second by 2 cm. The card goes under the 4, the hammer goes to Bracken.
+4. **End 6 is counted.** The otters score two, the second stone by 2 cm. The card goes under the 4, the hammer goes to Bracken.
 
 ## Proofs
 

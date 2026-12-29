@@ -202,7 +202,7 @@ Ice lookAtTheIce( vec2 p ) {
   float hog = stripe( p.y - ( ${LINES.hog.toFixed(2)} ), 0.05, blur ) + stripe( p.y - ( ${LINES.throwingHog.toFixed(2)} ), 0.05, blur );
   paint = mix( paint, vec4( linePaint, 0.8 ), clamp( lines, 0.0, 1.0 ) * ( 1.0 - paint.a ) * onSheet );
   paint = mix( paint, vec4( ringOuter, 1.0 ), clamp( hog, 0.0, 1.0 ) * onSheet );
-  frosted = mix( frosted, mix( paint.rgb, frost, 0.03 + 0.13 * fine.b * feather.g ), paint.a );
+  frosted = mix( frosted, mix( paint.rgb, frost, 0.02 + 0.10 * smoothstep( 0.3, 0.8, wide.g * 0.6 + feather.g * 0.4 ) ) * ( 0.96 + 0.08 * fine.r ), paint.a );
 
   // Clear ice is deep: what lies in it is seen farther down the line of sight, so it shifts as the eye moves.
   float depth = wide.g * 0.6 + fine.b * 0.4;
