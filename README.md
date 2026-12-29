@@ -1,5 +1,9 @@
 # KEEP IT IN THE SHADE: swept ice stays fast until the sun finds it | 85,000 ice cells remember the brush, 12 lochs, 8 skips, 36 last-stone problems
 
+[![make.fun · best-curling-game-20261228-2125](https://make.fun/badge/best-curling-game-20261228-2125.svg)](https://make.fun/bounty/best-curling-game-20261228-2125?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125)
+[![rank](https://make.fun/badge/best-curling-game-20261228-2125/aree0704/keep-it-in-the-shade/rank.svg)](https://make.fun/bounty/best-curling-game-20261228-2125/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125)
+[![reward](https://make.fun/badge/best-curling-game-20261228-2125/aree0704/keep-it-in-the-shade/reward.svg)](https://make.fun/bounty/best-curling-game-20261228-2125?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125)
+
 Real curling with real scoring, played outdoors on a frozen loch on one clear winter day.
 
 ![The hammer stone comes in behind the brushes](screenshots/1-sweep-the-hammer-stone.jpg)
