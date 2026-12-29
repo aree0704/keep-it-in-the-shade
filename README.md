@@ -1,0 +1,78 @@
+# KEEP IT IN THE SHADE: swept ice stays fast until the sun finds it | 85,000 ice cells remember the brush, 12 lochs, 8 skips, 36 last-stone problems
+
+Real curling with real scoring, played outdoors on a frozen loch on one clear winter day.
+
+![The hammer stone comes in behind the brushes](screenshots/1-sweep-the-hammer-stone.jpg)
+
+## The one rule
+
+**Swept ice stays fast until the sun finds it.**
+
+Every stroke of the brushes polishes matt white frost into a dark, glassy lane. The lane stays for the rest of the match and
+serves both teams: any stone, yours or theirs, runs farther and straighter in it. But it lasts only in the shade. The shadow of the
+pines and the old tower on the bank crawls over the sheet from end to end, and where the sun lies the lane clouds over, grain by
+grain, back to slow, curly frost.
+
+So you sweep where the shade will still be when the hammer comes. A lane into the sun is a gift for one shot. A lane in the shade is a
+road for the whole end, for your rival too: put a guard on it, or draw them off it.
+
+Physics, drawing, the small map, the odds, the computer skips and the saved match all read the same grid of 5 cm ice cells. The edge of the
+shade in the rules and the edge you see on the ice come from the same sun and the same silhouettes on the bank.
+
+## Run it
+
+```
+node serve.ts --port 8080      # then open http://localhost:8080
+```
+
+Node 22, no install, no build step, no network. `node main.ts` hands in the entry the way the kit asks.
+
+## How to play
+
+| | |
+|---|---|
+| **Call** | Point at the ice and click. `1` guard, `2` draw, `3` freeze, `4` tap, `5` hit, `6` peel. `Q` or the wheel turns the handle. The game plays your call a hundred times with your own hand's error and tells you the odds. |
+| **Throw** | Move the broom, hold the mouse or `Space` to push out of the hack, let go at the red mark. The gauge is marked GUARD, DRAW, HACK, HIT, PEEL: the weight you set is the weight you play. |
+| **Sweep** | Hold while the stone runs. The white line shows where it stops if nobody sweeps from now on; the dark dashes show where it would have stopped without your brushes. `B`: one brush or two. Sweepers tire. |
+| **Plan** | The numbered posts and the dotted red line show where the shade will reach at each end. `M` looks down from above. |
+| **Other** | `F` faster, `P` pause, `U` take back in practice, `Esc` back. |
+
+The curling is the real sport's: eight stones a side, one side scores in an end, the side that scored throws first next, a blank end keeps the
+hammer, and until the sixth stone no rival guard may be knocked out. A draw takes 13 to 14 seconds from hog line to hog line and curls late.
+
+## Ways to play
+
+- **Quick end**: the last four stones of one end, about two minutes.
+- **A match** of 4, 6, 8 or 10 ends against one of eight skips, or against a friend at the same keyboard. Each skip has a way of its own: Bracken
+  guards every lane, Pip only knows take-outs and never looks at the sun, Morag draws down the lanes *you* swept.
+- **The Bonspiel**: twelve winter days on twelve lochs, each with other silhouettes and so another timetable of shade.
+- **Last stone**: 36 problems with one stone left. The ice, the lanes and the shade are set.
+- **Practice**: throw, look, take it back.
+
+Matches are kept in the browser and can be carried on.
+
+## Proofs
+
+All of these run without drawing and print the same figures every time.
+
+| | |
+|---|---|
+| `node tools/prove.mjs 400 8` | 400 matches of 8 ends, a skip against its own twin with the same hand. One looks at the shade, the other forgets the sun and plays every lane as it was swept. **The one that looks at the shade wins 252 of 400 (63%).** The hammer side scores in 66.1% of the ends, 16.1% are blank, 17.9% are stolen. 78% of all stones rode an older lane for five metres or more. |
+| `node tools/solve-problems.mjs` | The game's own solver finds an answer to **36 of 36** last-stone problems. In 27 of them the answer works only because of an older lane. |
+| `node tools/test-physics.mjs` | Eleven checks of stopping distances, late curl, sweeping, lanes, knocks and the edge of the shade. |
+| `CHROME=<path> node tools/play-test.mjs match` | Plays a whole match with real mouse events; `menus` and `modes` open everything else. |
+| `CHROME=<path> node tools/shoot.mjs` | Takes the four screenshots: `?shot=<name>&seed=<n>` runs the real game with a scripted player to one fixed step. |
+
+## Where things are
+
+`game/src/start-game.js` loads the seventeen rules first, one file each, in `game/src/rules/`. The rest is in folders by job: `ice/`, `stones/`,
+`sun-and-shade/`, `match/`, `skips/`, `people/`, `bank/`, `board/`, `camera/`, `play/`, `problems/`, `bonspiel/`, `lochs/`, `audio/`, `input/`,
+`saving/`, `screens/`, `shot-mode/`.
+
+## Libraries and fonts
+
+- [three.js](https://threejs.org) 0.185.0, MIT licence: `game/vendor/three.module.min.js` and `three.core.min.js`, unchanged.
+- [Alfa Slab One](https://fontsource.org/fonts/alfa-slab-one) and [Barlow Condensed](https://fontsource.org/fonts/barlow-condensed), SIL Open Font
+  License 1.1: latin subsets, with their licences in `game/vendor/fonts/`.
+
+Everything else, all models, textures, sounds and music included, is made by the code in this repository.

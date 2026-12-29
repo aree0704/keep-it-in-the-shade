@@ -2,7 +2,7 @@
 import { RIVAL_SKIPS } from '../skips/eight-rival-skips.js';
 import { LOCHS } from '../lochs/twelve-lochs.js';
 import { plainScore } from '../rules/club-scoreboard-hangs-the-end-number.js';
-import { trueCounts } from './true-counts.js';
+import { titleLine, trueCounts } from './true-counts.js';
 
 export function titleAndMenus(game) {
   const place = document.getElementById('screens');
@@ -36,6 +36,7 @@ export function titleAndMenus(game) {
       place.firstChild.className = 'front';
       counts.hidden = false;
       counts.innerHTML = trueCounts();
+      document.title = titleLine();
       game.tune.play();
     },
     match(pick = { rival: RIVAL_SKIPS[0].id, loch: LOCHS[0].id, ends: 4, friend: 0 }) {
