@@ -36,8 +36,9 @@ export function weightGaugePanel(place) {
       parts.mark.hidden = called === null;
       if (called !== null) parts.mark.style.left = `${(placeOnGauge(called) * 100).toFixed(1)}%`;
       if (sweepers) {
-        say(parts.count, sweepers.brushes === 2 ? '2 BRUSHES' : '1 BRUSH');
+        say(parts.count, `${sweepers.brushes === 2 ? '2 BRUSHES' : '1 BRUSH'} · BREATH`);
         parts.breath.style.width = `${Math.round(sweepers.breath * 100)}%`;
+        parts.breath.classList.toggle('spent', sweepers.breath < 0.25);
       }
       say(parts.reading, reading);
     },
