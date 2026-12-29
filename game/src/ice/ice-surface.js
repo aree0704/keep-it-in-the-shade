@@ -40,6 +40,8 @@ export function iceSurface(ice, look = ICE_LOOK) {
         // A bright low sky must not wash the lane out: glass stays darker than frost from every side.
         mirrored /= 1.0 + 1.5 * max( mirrored.r, max( mirrored.g, mirrored.b ) );
         float facing = clamp( dot( normalize( vViewPosition ), normal ), 0.0, 1.0 );
+        // Seen from low down the lane mirrors more, but its own deep colour stays: glass over dark water, never a grey stripe.
+        mirrored *= mix( vec3( 1.0 ), vec3( 0.42, 0.72, 0.74 ), smoothstep( 0.45, 0.9, 1.0 - facing ) );
         float sheen = ice.glass * mirrorStrength * ( 0.5 + 0.5 * pow( 1.0 - facing, 3.0 ) );
         outgoingLight = mix( outgoingLight, mirrored, clamp( sheen, 0.0, 0.92 ) );
         outgoingLight += ice.sparkle * directLight.color * 0.35;

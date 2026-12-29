@@ -13,9 +13,9 @@ export const countShot = {
     match.ice.polish.fill(0);
     match.hammer = 'red';
     playList(match, [
-      { kind: 'draw', x: 0.95, y: -0.35, turn: 1 }, { kind: 'draw', x: -0.32, y: 0.22, turn: -1, brush: [-22, -2] },
+      { kind: 'draw', x: 0.95, y: -0.35, turn: 1 }, { kind: 'draw', x: -0.32, y: 0.22, turn: -1, swept: true, brush: [-22, -1.1] },
       { kind: 'draw', x: 0.62, y: 0.72, turn: 1 }, { kind: 'draw', x: 0.42, y: -0.5, turn: 1 },
-      { kind: 'draw', x: -1.25, y: 0.7, turn: -1 }, { kind: 'draw', x: -0.6, y: -0.62, turn: -1, brush: [-22, -3] },
+      { kind: 'draw', x: -1.25, y: 0.7, turn: -1 }, { kind: 'draw', x: -0.6, y: -0.62, turn: -1, swept: true, brush: [-22, -1.3] },
     ]);
     match.stonesPlayed = 16;
     const hour = hourNow(match);
