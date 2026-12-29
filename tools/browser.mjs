@@ -112,9 +112,9 @@ async function openPage(address, width, height) {
       }
       return false;
     },
-    async jpeg(quality, scale = 1) {
+    async jpeg(quality, scale = 1, part = { x: 0, y: 0, width, height }) {
       const { data } = await send('Page.captureScreenshot', {
-        format: 'jpeg', quality, clip: { x: 0, y: 0, width, height, scale }, captureBeyondViewport: false,
+        format: 'jpeg', quality, clip: { ...part, scale }, captureBeyondViewport: false,
       });
       return Buffer.from(data, 'base64');
     },

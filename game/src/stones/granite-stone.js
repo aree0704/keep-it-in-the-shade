@@ -30,8 +30,9 @@ function makeParts() {
   const body = new THREE.LatheGeometry(curve.getPoints(60).map((p) => new THREE.Vector2(Math.max(0.0001, p.x), p.y)), 56);
   // The collar covers the shoulder of the stone, so that the owner is plain from far above.
   const collar = new THREE.LatheGeometry([
-    [0.128, 0.1], [0.129, 0.1045], [0.122, 0.114], [0.108, 0.1215], [0.09, 0.1255], [0.058, 0.1275], [0.05, 0.1265], [0.0001, 0.126],
-  ].map(([x, y]) => new THREE.Vector2(x, y)), 48);
+    [0.111, 0.108], [0.1125, 0.1125], [0.110, 0.1175], [0.103, 0.1215], [0.094, 0.1225], [0.090, 0.1200], [0.086, 0.1200], [0.082, 0.1235],
+    [0.060, 0.1275], [0.046, 0.1285], [0.040, 0.1315], [0.030, 0.1330], [0.0001, 0.1335],
+  ].map(([x, y]) => new THREE.Vector2(x, y)), 64);
   const bend = new THREE.CatmullRomCurve3([[-0.006, 0, -0.052], [-0.004, 0.034, -0.05], [0, 0.05, -0.03], [0, 0.055, 0.02], [0, 0.054, 0.082]].map((p) => new THREE.Vector3(...p)));
   const handle = new THREE.TubeGeometry(bend, 30, 0.0175, 14);
   roundTheEnd(handle, bend, 30, 14);
@@ -54,11 +55,11 @@ function roundTheEnd(tube, curve, along, around) {
 }
 
 function paint(color) {
-  return litByTheSameSun(new THREE.MeshPhysicalMaterial({ color, roughness: 0.36, clearcoat: 0.7, clearcoatRoughness: 0.18 }), undefined, 0.78);
+  return litByTheSameSun(new THREE.MeshPhysicalMaterial({ color, emissive: color, emissiveIntensity: 0.13, roughness: 0.36, clearcoat: 0.7, clearcoatRoughness: 0.18 }), undefined, 0.78);
 }
 
 function granite() {
-  const material = new THREE.MeshStandardMaterial({ color: '#8f959b', roughness: 0.34 });
+  const material = new THREE.MeshStandardMaterial({ color: '#6b737c', roughness: 0.26 });
   return litByTheSameSun(material, function speckle(shader) {
     shader.uniforms.stoneNoise = { value: cloudyNoise() };
     shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest;')
@@ -66,13 +67,18 @@ function granite() {
     shader.fragmentShader = shader.fragmentShader
       .replace(SHADE_GLSL, `${SHADE_GLSL}\nvarying vec3 vRest; uniform sampler2D stoneNoise;`)
       .replace('#include <color_fragment>', `
-        float a = atan( vRest.x, vRest.z ) * 0.6;
-        vec4 g = texture2D( stoneNoise, vec2( a, vRest.y * 4.0 + length( vRest.xz ) * 3.0 ) * 3.0 );
-        vec4 h = texture2D( stoneNoise, vec2( a, vRest.y * 4.0 + length( vRest.xz ) * 3.0 ) * 7.0 );
-        diffuseColor.rgb *= 0.72 + 0.55 * g.r;
-        diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.07, 0.08, 0.09 ), smoothstep( 0.6, 0.68, h.g ) * 0.75 );
-        diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.80, 0.72, 0.68 ), smoothstep( 0.62, 0.7, h.b ) * 0.8 );
-        float worn = smoothstep( 0.052, 0.058, vRest.y ) * smoothstep( 0.076, 0.07, vRest.y );
-        diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.66, 0.69, 0.71 ) * ( 0.85 + 0.3 * g.g ), worn * 0.85 );`);
+        // Seen from above the speckle runs with the plan of the stone, seen from the side around its belly.
+        vec2 around = vec2( atan( vRest.x, vRest.z ) * 0.145, vRest.y );
+        vec2 where_ = vRest.y > 0.092 ? vRest.xz : around + 0.31;
+        vec4 g = texture2D( stoneNoise, where_ * 5.0 );
+        vec4 h = texture2D( stoneNoise, where_ * 21.0 + 0.17 );
+        diffuseColor.rgb *= 0.78 + 0.45 * g.r;
+        diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.035, 0.045, 0.06 ), smoothstep( 0.55, 0.68, h.g ) * 0.62 );
+        diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.62, 0.56, 0.54 ), smoothstep( 0.62, 0.72, h.b ) * 0.5 );
+        float worn = smoothstep( 0.050, 0.055, vRest.y ) * smoothstep( 0.078, 0.073, vRest.y );
+        diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.50, 0.54, 0.58 ) * ( 0.8 + 0.4 * h.g ), worn * 0.8 );
+        roughnessFactor = mix( roughnessFactor, 0.75, worn );`)
+      .replace('#include <roughnessmap_fragment>', '')
+      .replace('#include <map_fragment>', '#include <map_fragment>\nfloat roughnessFactor = roughness;');
   }, 0.62);
 }

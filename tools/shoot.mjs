@@ -9,7 +9,8 @@ const at = (flag) => { const i = args.indexOf(flag); return i < 0 ? null : args[
 mkdirSync('.work/look', { recursive: true });
 mkdirSync('screenshots', { recursive: true });
 
-const picked = args.filter((a, i) => !a.startsWith('--') && !['--size', '--wait', '--query', '--out'].includes(args[i - 1]));
+const picked = args.filter((a, i) => !a.startsWith('--') && !['--size', '--wait', '--query', '--out', '--crop'].includes(args[i - 1]));
+const crops = args.flatMap((a, i) => (a === '--crop' ? [args[i + 1]] : []));
 const free = args.flatMap((a, i) => (a === '--query' ? [{ query: args[i + 1] }] : []));
 const names = args.flatMap((a, i) => (a === '--out' ? [args[i + 1]] : []));
 const jobs = free.length
@@ -59,6 +60,11 @@ async function take(job) {
     let look = await page.jpeg(lookQuality, lookScale);
     while (look.length > 88000) look = await page.jpeg(lookQuality -= 12, lookScale);
     writeFileSync(`.work/look/${job.name}`, look);
+    // --crop 400,120 also saves 640x400 real pixels from that corner, to judge materials by.
+    for (const [i, corner] of crops.entries()) {
+      const [x, y] = corner.split(',').map(Number);
+      writeFileSync(`.work/look/${job.name.replace('.jpg', '')}-crop${i}.jpg`, await page.jpeg(76, 1, { x, y, width: 640, height: 400 }));
+    }
     if (!ready) bad++;
     const size = draft ? 'draft' : `${full.length} bytes at q${quality}`;
     console.log(`${job.name} ${ready ? 'ready' : 'NOT READY'} ${size}, look ${look.length}, ${((Date.now() - started) / 1000).toFixed(1)} s`);

@@ -61,6 +61,8 @@ export function showTheMatch(stage) {
       const stamp = Math.floor(view.time * 20);
       if (stamp !== polishShown) { polishShown = stamp; stage.surface.showPolish(); }
       stage.showStones(match.stones);
+      // The posts of the ends that are over have been pulled out: only the shade to come is of use.
+      for (const post of posts.children) post.visible = post.userData.end >= match.end;
       crews.stand({ far: show.far, winner: match.cheer, ...view });
       life.breathe(view.time, match, newest);
       for (const crew of Object.values(crews.crews)) for (const one of Object.values(crew)) one.seenFrom(stage.camera.position);

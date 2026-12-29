@@ -33,7 +33,7 @@ export const planShot = {
     const calls = [draw, hit];
     return {
       match, calls, rival: rivalById('morag'), hour: hourNow(match), panels: { board: true, map: false, gauge: false },
-      camera: [0.25, 13.2, -3.3, 0.25, 0, -3.3, 35], up: [-1, 0, 0], focus: [0, 0, 3.5], reach: 10,
+      camera: [0.25, 13.2, -2.95, 0.25, 0, -2.95, 35], up: [-1, 0, 0], focus: [0, 0, 3.5], reach: 10,
       view: { side: 'red', broom: draw.thrown.broom, stone: null, sweeping: false, phase: 'call', time: 0.6, seconds: 0, skipAt: [0.6, 2.75, Math.PI], otherSkipAt: [-0.8, 2.75], waitFartherBack: 3 },
       dress({ stage, show }) {
         const place = document.getElementById('skip-shouts');
@@ -53,14 +53,14 @@ export const planShot = {
           show.lines.lay(`call-${i}`, way.filter((p, n) => (n % 3 === 0 || n === way.length - 1) && p[1] > -11), { color, wide: 0.085, dash: i ? [0.16, 0.12] : [0, 0], strength: 0.97 });
           const [x, y] = i ? [best.x, best.y] : path[path.length - 1];
           show.lines.lay(`ring-${i}`, ringAround(x, y, i ? 0.24 : 0.17), { color, wide: 0.05 });
-          const from = path.find((p) => p[1] > -6.6);
+          const from = path.find((p) => p[1] > -5.6);
           tag(i ? 'hit' : 'draw', `${i ? nameOfCall(call) : 'DRAW DOWN THE LANE'} FOR ${lies}: ${odds.made} IN ${odds.trials}`, from[0] - (i ? -0.45 : 0.42), from[1]);
         });
         // Seen from straight above the posts show their numbers as flat plates; close neighbours stand one behind the other.
         show.posts.visible = false;
         let last = -Infinity;
         let row = 0;
-        for (const post of [...shadePosts(match.day)].sort((a, b) => a.y - b.y)) {
+        for (const post of shadePosts(match.day).filter((p) => p.end >= match.end).sort((a, b) => a.y - b.y)) {
           row = post.y - last < 0.6 ? row + 1 : 0;
           last = post.y;
           const next = post.end === match.end + 1;
