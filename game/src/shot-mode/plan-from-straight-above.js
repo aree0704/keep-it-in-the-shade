@@ -23,10 +23,10 @@ export const planShot = {
     const shut = rivalsReplyDownTheLane(situation, guarded.stones.filter((s) => s.inPlay), RIVAL.hand, seed, downTheLane);
     return {
       match, open, shut, path: guarded.path, rival: RIVAL, hour: hourNow(match), panels: { board: true, map: false, gauge: false },
-      camera: (asked.get('camera') ?? '0.62,10.9,-2.75,0.62,0,-2.75,35').split(',').map(Number), up: [-1, 0, 0], focus: [0, 0, 3.5], reach: 10,
+      camera: (asked.get('camera') ?? '0.55,10.9,-3.6,0.55,0,-2.0,35').split(',').map(Number), up: [-1, 0, 0], focus: [0, 0, 3.5], reach: 10,
       view: {
         side: 'red', broom: thrown.broom, stone: null, sweeping: false, phase: 'call', time: 0.6, seconds: 0,
-        skipAt: [0.75, 2.75, Math.PI], otherSkipAt: [-0.75, 2.75], waitFartherBack: 3,
+        skipAt: [0.62, 2.5, Math.PI], otherSkipAt: [-0.62, 2.5], waitFartherBack: 3,
       },
       dress({ stage, show }) {
         const place = document.getElementById('skip-shouts');
@@ -46,7 +46,7 @@ export const planShot = {
         const knock = open.path.findIndex((p) => Math.hypot(p[0] - open.target.x, p[1] - open.target.y) < 0.33);
         show.lines.lay('reply', thin(open.path.slice(0, knock + 1)).filter((p) => p[1] > guard.y + 0.3), { color: '#ffd21a', wide: 0.1, dash: [0.22, 0.14], strength: 1 });
         show.lines.lay('reply-ring', ringAround(open.target.x, open.target.y, 0.25), { color: '#ffd21a', wide: 0.07 });
-        tag('hit', `DOWN OUR LANE BRACKEN HITS ${open.made} IN ${open.trials}`, guard.x - 0.55, guard.y - 1.05);
+        tag('hit', `DOWN OUR LANE BRACKEN HITS ${open.made} IN ${open.trials}`, guard.x - 0.6, guard.y - 0.5);
         tag('draw', `WITH OUR GUARD: ${shut.made} IN ${shut.trials}`, guard.x + 0.95, guard.y - 1.5);
         show.posts.visible = false;
         const sunFrom = whereTheSunBegins(shadeAtEnd(match.day, match.end + 1), -2.2);
