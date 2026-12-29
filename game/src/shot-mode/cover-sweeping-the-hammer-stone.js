@@ -60,7 +60,7 @@ export const coverShot = {
         for (const side of [-0.16, 0.16]) show.life.breath.dust(run.stone.x + side, run.stone.y + 0.36, 22, 0.5, dice.roll);
         show.life.breath.move(0.11);
         show.panels.gauge.show({
-          speed: run.thrown.speed, called: thrown.speed, call: HAMMER_CALL, shot: nameOfCall(HAMMER_CALL), note: `LAST STONE, FOR ${worth} POINTS`,
+          speed: run.thrown.speed, called: thrown.speed, call: HAMMER_CALL, shot: nameOfCall(HAMMER_CALL), note: `STONE ${match.stonesPlayed + 1}, THE LAST: FOR ${worth} POINTS`, // picture 2 is stone 14 of the same end
           sweepers: match.sweepers.red, reading: brushReading(changed),
         });
       },

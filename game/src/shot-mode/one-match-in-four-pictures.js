@@ -7,22 +7,23 @@ import { matchAtEnd, playCall, playList } from './scripted-player.js';
 
 export const RIVAL = rivalById('bracken');
 
-// End 6, RED 2 GOLD 3, the otters hold the hammer: gold throws first, red last. Gold lies shot, and red's sixth stone is to come.
+// End 6, RED 2 GOLD 3, the otters hold the hammer: gold throws first, red last. Thirteen stones are thrown, both sides have a
+// guard up, gold lies shot, and red's last but one is to come: stone 14 of 16.
 export function endSixUntilTheChoice(seed) {
   const match = matchAtEnd({ loch: lochById('longwood'), ends: 8, seed: seed + 40, hammer: 'red', end: 6 });
   match.ice.polish.fill(0);
   playList(match, BEFORE_THE_CHOICE);
+  playCall(match, RED_GUARD);
+  playCall(match, GOLD_GUARD, { throwNow: GOLD_GUARD_THROW });
   return match;
 }
 
-// Red draws for one, gold's answer misses and goes through the rings and out, red guards its stone, gold puts its last one
-// up as a guard, and the hammer stone is all that is left: with it the otters lie two.
+// Stone 14: red draws for one. Stone 15: gold's answer is the hit that the plan foretold, and it goes wide,
+// round the stone and out over the back line. So nothing else has moved when the hammer stone is thrown, and with it the otters lie two.
 export function endSixUntilTheHammerStone(seed) {
   const match = endSixUntilTheChoice(seed);
   playCall(match, DRAW_FOR_ONE);
-  match.stonesPlayed = 13;
-  playCall(match, GUARD_THE_DRAW);
-  playCall(match, { kind: 'guard', x: -0.95, y: -5.3, turn: 1 });
+  playCall(match, GOLD_HITS_BACK, { throwNow: GOLD_MISSES });
   return match;
 }
 
@@ -54,7 +55,11 @@ export function endSevenUntilTheTakeOut(seed) {
 // The draw comes in on the centre line and hooks a good stone's way out of it: on frost a slow stone curls.
 export const DRAW_FOR_ONE = { kind: 'draw', x: 0.8, y: 0.2, turn: 1 };
 export const HIT_FOR_TWO = { kind: 'hit', x: -0.65, y: 0.71, turn: 1 };
-export const GUARD_THE_DRAW = { kind: 'guard', x: 1.1, y: -5.0, turn: -1 };
+export const RED_GUARD = { kind: 'guard', x: 1.1, y: -5.0, turn: -1 };
+export const GOLD_GUARD = { kind: 'guard', x: -1.02, y: -5.3, turn: -1 };
+export const GOLD_GUARD_THROW = { broom: 0.42, speed: 1.87, turn: -1 };
+export const GOLD_HITS_BACK = { kind: 'hit', x: 0.79, y: -0.07, turn: -1 };
+export const GOLD_MISSES = { broom: 1.72, speed: 2.7, turn: -1 };
 export const HAMMER_CALL = { kind: 'draw', x: 0, y: 0, turn: -1, swept: true };
 export const HAMMER_THROW = { broom: 0.865, speed: 1.945, turn: -1 };
 const SWEPT_FROM = -24;

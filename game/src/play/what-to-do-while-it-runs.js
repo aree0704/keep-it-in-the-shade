@@ -1,2 +1,2 @@
-// The one line at the foot of the screen while your stone runs: what the brushes do, and how long the lane will last.
-export const WHILE_YOUR_STONE_RUNS = '<b>Hold</b> to sweep. Swept ice stays fast until the <b>sun</b> finds it. B: one brush or two. F: faster.';
+// The one line at the foot of the screen while your stone runs: one short sentence for what your hand does. The keys stand in the help.
+export const WHILE_YOUR_STONE_RUNS = '<b>Hold</b> to sweep: the lane lasts until the <b>sun</b> finds it.';

@@ -74,9 +74,9 @@ export function twoCrews(scene, rivalKind) {
   }
 
   function sweeperAt(one, stone, view, wing, t, speed) {
-    // One brush works well ahead of the other and to its own side: two heads that never meet, and a stone behind them.
-    const ahead = wing > 0 ? 0.56 : 0.34;
-    const bx = stone.x + stone.vx / speed * ahead + (view.offset ?? 0) + wing * 0.14;
+    // One brush works well ahead of the other and to its own side: two heads that never meet, and open ice between them and the stone.
+    const ahead = wing > 0 ? 0.8 : 0.52;
+    const bx = stone.x + stone.vx / speed * ahead + (view.offset ?? 0) + wing * 0.17;
     const by = stone.y + stone.vy / speed * ahead;
     // They keep well off the line and reach in with long arms, so that the stone and its road lie open between them.
     const angle = -wing * (view.sweepersTurn ?? 1.25);

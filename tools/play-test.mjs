@@ -15,6 +15,9 @@ try {
   await page.go(`http://127.0.0.1:${server.port}/`);
   say(await page.until('Boolean(globalThis.keepItInTheShade)', 30), 'the title opens');
   await takeOver();
+  // --slow=4 lets the browser compute at a quarter of its speed, like a busy computer.
+  const slow = process.argv.find((a) => a.startsWith('--slow='));
+  if (slow) await page.send('Emulation.setCPUThrottlingRate', { rate: Number(slow.slice(7)) });
   if (parts.includes('menus')) await menus();
   if (parts.includes('match')) await match();
   if (parts.includes('pace')) await pace();
@@ -94,7 +97,7 @@ async function pace() {
   let state;
   for (let i = 0; i < 8; i++) { state = await page.run('player.play(4, 8)'); if (state.firstEnd || state.stuck || state.stones >= 8) break; }
   if (!state.firstEnd) await page.run(`player.until('count', 0.1)`);
-  state = await page.run('player.play(0.1, 8)');
+  state = await page.run('player.play(0.1)');
   const spent = Object.entries(state.spent).sort((a, b) => b[1] - a[1]).map(([part, s]) => `${part} ${s.toFixed(0)}`).join(', ');
   say(state.firstEnd > 0 && state.firstEnd < 255, `a first end takes less than four and a quarter minutes: ${(state.firstEnd / 60).toFixed(1)}; seconds in ${spent}`);
 }
@@ -284,14 +287,18 @@ function PLAYER_CODE() {
       const back = click('back');
       return there && back && buttons().some((b) => b.dataset.do === 'match');
     },
-    // Plays for some seconds of computing; `most` stops after so many stones of the test player.
+    // Plays for some seconds of computing; `most` stops after so many stones of the test player, and then at least one is waited for.
+    // The clock stands still while the odds of a call are counted: a busy computer needs longer for them, and the player waits.
     play(seconds, most = Infinity) {
       game.stage.curtain = true;
       const start = performance.now();
       const before = totals.stones;
       let stuck = '';
-      while (performance.now() - start < seconds * 1000 && !stuck) {
+      let spent = 0;
+      while (!stuck && (spent < seconds * 1000 || (most !== Infinity && totals.stones === before))) {
+        const from = performance.now();
         stuck = turnTheClock(1 / 30);
+        if (game.playing.phase !== 'call' || game.playing.odds) spent += performance.now() - from;
         if (document.querySelector('#screens h1')) break;
         if (totals.stones - before >= most && game.playing.phase === 'call') break;
       }

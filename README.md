@@ -66,10 +66,11 @@ Matches are kept in the browser and can be carried on.
 
 They are four moments of one match on Long Wood against Bracken's badgers, run by the real game with a scripted player.
 
-1. **End 6, the hammer stone**, 2:3 down, for two points. Swept from y = -24 m to the rings it runs almost straight to the button; the same
+1. **End 6, stone 16, the hammer**, 2:3 down, for two points. Swept from y = -24 m to the rings it runs almost straight to the button; the same
    throw without brushes curls away and stops 3.0 m short. Both ways come from the same physics, nothing is drawn by hand.
-2. **End 6, four stones before.** The skip's choice: a draw that curls in on the frost lies one 87 times in 100, but Bracken's best answer hits
-   that stone 56 times in 100. A hit lies two, 62 times in 100. The otters drew, and Bracken's answer missed.
+2. **End 6, stone 14 of 16.** The skip's choice: a draw that curls in on the frost lies one 87 times in 100, but Bracken's best answer hits
+   that stone 55 times in 100. A hit lies two, 60 times in 100. The otters drew. Stone 15, Bracken's answer, went wide and out, so every
+   stone of this picture and the drawn one lie at the same places on the cover.
 3. **End 7, a take-out.** The lane mirrors the wood while it lies in the shade; the end that lies in the sun breaks into grains.
 4. **End 6 is counted.** The stone they drew and the hammer stone count: the otters score two and lead 4:3. The card goes under the 4, the hammer goes to Bracken.
 

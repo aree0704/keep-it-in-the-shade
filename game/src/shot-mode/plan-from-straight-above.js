@@ -1,4 +1,4 @@
-// Shot 2, the skip's choice in end 6, straight from above: a draw for one that the rival can answer, or a hit for two at a risk.
+// Shot 2, the skip's choice at stone 14 of end 6, straight from above: a draw for one that the rival can answer, or a hit for two at a risk.
 import { hourNow, situationOf } from '../match/whole-match.js';
 import { DRAW_FOR_ONE, HIT_FOR_TWO, RIVAL, endSixUntilTheChoice } from './one-match-in-four-pictures.js';
 import { rivalsReplyDownTheLane } from '../skips/reply-down-your-lane.js';
@@ -21,7 +21,7 @@ export const planShot = {
     const reply = rivalsReplyDownTheLane(situation, draw.after.stones.filter((s) => s.inPlay), RIVAL.hand, seed);
     return {
       match, rival: RIVAL, hour: hourNow(match), panels: { board: true, map: false, gauge: false }, shortBoard: true, nextShade: false,
-      camera: (asked.get('camera') ?? '0.05,8.2,-2.25,0.05,0,-2.05,36').split(',').map(Number), up: [-1, 0, 0], focus: [0, 0, 2], reach: 7,
+      camera: (asked.get('camera') ?? '0.15,8.2,-2.25,0.15,0,-2.05,36').split(',').map(Number), up: [-1, 0, 0], focus: [0, 0, 2], reach: 7,
       // Everybody waits outside the picture: the ice, the stones and two ways to play them.
       view: { side: 'red', broom: draw.thrown.broom, stone: null, sweeping: false, phase: 'call', time: 0.6, seconds: 0, skipAt: [0.62, 6], otherSkipAt: [-0.62, 6], waitFartherBack: 5 },
       dress({ stage, show }) {
@@ -49,8 +49,10 @@ export const planShot = {
         show.lines.lay('other', thin(hit.after.path.slice(0, knock + 1), goldsBest), { color: '#ff7a1a', wide: 0.1, dash: [0.24, 0.15], strength: 1 });
         show.lines.lay('other-ring', ringAround(goldsBest.x, goldsBest.y, 0.23), { color: '#ff7a1a', wide: 0.07 });
         const points = (n) => `${n} POINT${n === 1 ? '' : 'S'}`;
+        // Three labels: which stone of the end it is, and the two calls. The rival's answer stands under the call that it answers.
+        tag('stone', `STONE ${match.stonesPlayed + 1} OF 16`, -2.09, 0.9);
         tag('hit', `HIT: ${points(hit.points)}<br><small>${hit.often} IN 100</small>`, -1.96, -2.54);
-        tag('draw', `DRAW: ${points(draw.points)}<br><small>${draw.often} IN 100</small><br><em>THEN BRACKEN HITS IT ${reply.made} IN ${reply.trials}</em>`, 1.88, -4.24);
+        tag('draw', `DRAW: ${points(draw.points)}<br><small>${draw.often} IN 100</small><br><em>${RIVAL.name.toUpperCase()} HITS IT: ${reply.made} IN ${reply.trials}</em>`, 2.0, -3.86);
       },
     };
   },
