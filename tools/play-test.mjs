@@ -55,7 +55,7 @@ async function match() {
   say(!state.stuck, `never stuck (${state.stuck || 'all phases moved on'})`);
   say(state.over, `a match of four ends is played to its end: ${state.said}`);
   say(state.compared > 0 && !state.keptWrong.length, `a match kept in the browser comes back the same: ${state.compared} times compared ${state.keptWrong.slice(0, 3).join(' | ')}`);
-  console.log(`     ${state.stones} stones thrown, ${state.minutes.toFixed(1)} minutes of play, ${state.seconds.toFixed(0)} s of computing; first end after ${(state.firstEnd / 60).toFixed(1)} minutes; yours: ${state.yours}`);
+  console.log(`     ${state.stones} stones thrown, ${state.minutes.toFixed(1)} minutes of play, ${state.seconds.toFixed(0)} s of computing; first end after ${(state.firstEnd / 60).toFixed(1)} minutes; took the other curl ${state.advised} times; yours: ${state.yours}`);
 }
 
 async function modes() {
@@ -90,11 +90,12 @@ function PLAYER_CODE() {
   const press = (code) => { dispatchEvent(new KeyboardEvent('keydown', { code })); dispatchEvent(new KeyboardEvent('keyup', { code })); };
   const buttons = () => [...document.querySelectorAll('#screens button')];
   const click = (what) => { const b = buttons().find((o) => o.dataset.do === what || o.dataset.do.startsWith(`${what}:`)); b?.click(); return Boolean(b); };
-  const totals = { seconds: 0, minutes: 0, stones: 0, firstEnd: 0, yours: '', compared: 0, keptWrong: [] };
+  const totals = { seconds: 0, minutes: 0, stones: 0, firstEnd: 0, yours: '', advised: 0, compared: 0,keptWrong: [] };
   game.byHand = true;
   let phase = '';
   let held = 0;
   let spot = 0;
+  let turned = false;
   // Where the test player points, in shares of the window; over the rings and a little before them.
   const SPOTS = [[0.5, 0.6], [0.44, 0.35], [0.56, 0.66], [0.52, 0.55], [0.4, 0.62]];
   // Each time a stone is to be called, what the browser has kept must be the match on the ice.
@@ -116,19 +117,20 @@ function PLAYER_CODE() {
   }
   function turnTheClock(dt) {
     const p = game.playing;
-    if (p.phase !== phase) { phase = p.phase; held = 0; if (phase === 'call') compareWithTheKept(p); }
+    if (p.phase !== phase) { phase = p.phase; held = 0; turned = false; if (phase === 'call') compareWithTheKept(p); }
     held += dt;
     const [sx, sy] = SPOTS[spot % SPOTS.length];
     const x = sx * innerWidth;
     const y = sy * innerHeight;
     if (phase === 'call') {
       send('pointermove', x, y, window);
-      if (held > 0.6 && p.odds) { send('pointerdown', x, y); send('pointerup', x, y, window); }
+      // Like a new player it follows the advice of the help line once, and turns the curl.
+      if (held > 0.6 && p.odds && !turned && document.getElementById('help-line')?.textContent.includes('the other curl')) { press('KeyQ'); turned = true; totals.advised++; held = 0.2; } else if (held > 0.6 && p.odds) { send('pointerdown', x, y); send('pointerup', x, y, window); }
     } else if (phase === 'aim' && held > 0.3) send('pointerdown', x, y);
     else if (phase === 'push') {
       const needle = parseFloat(document.querySelector('.needle').style.left);
       const mark = parseFloat(document.querySelector('.mark').style.left);
-      if (needle >= mark - 0.4) { send('pointerup', x, y, window); spot++; totals.stones++; totals.yours += `${p.call.kind[0]}${p.odds?.made ?? '?'} `; }
+      if (needle >= mark - 0.4) { send('pointerup', x, y, window); spot++; totals.stones++; totals.yours += `${p.call.kind}(${p.call.x.toFixed(1)},${p.call.y.toFixed(1)})${p.odds?.made ?? '?'} `; }
     } else if (phase === 'run' && p.running?.side === 'red') {
       const wants = p.running.stone.y > -18 && p.running.stone.y < -8;
       if (wants !== p.sweepsNow) { send(wants ? 'pointerdown' : 'pointerup', x, y, wants ? canvas : window); p.sweepsNow = wants; }

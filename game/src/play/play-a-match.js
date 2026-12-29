@@ -54,6 +54,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
   let nextReading = 0;
   let steps = 0;
   let count = null;
+  let otherCurl = '';
   let newest = 0;
   let restPart = 0;
   let restHour = 0;
@@ -123,8 +124,16 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
   }
 
   function countOdds() {
-    const yours = human() ? hand.spread() : rival.hand;
-    odds = trueOdds(call, thrown, situationOf(match), yours, (s, attempt, sweep) => playInTheHead(s, attempt, { sweep, dt: 1 / 20 }), diceOfTheDay(match.seed + match.stonesPlayed * 17 + match.end), human() ? 100 : SAFE.trials);
+    const situation = situationOf(match);
+    const oddsOf = (what, throwIt, trials) => trueOdds(what, throwIt, situation, human() ? hand.spread() : rival.hand, (s, attempt, sweep) => playInTheHead(s, attempt, { sweep, dt: 1 / 20 }), diceOfTheDay(match.seed + match.stonesPlayed * 17 + match.end), trials);
+    odds = oddsOf(call, thrown, human() ? 100 : SAFE.trials);
+    otherCurl = '';
+    if (!human() || odds.made > 25 || setup.oneStone) return;
+    // A guard in the way is often no guard for the other curl: try it, and say so when it is much better.
+    const other = { ...call, turn: -call.turn };
+    const { made, trials } = oddsOf(other, broomAndWeight(other, situation), 50);
+    if (made / trials > odds.made / odds.trials + 0.2) otherCurl = `The road is blocked. <b>Q</b>, the other curl: <b>${Math.round(made * 100 / trials)}</b> in 100.`;
+    else if (odds.made <= 10 && STOPPING.has(call.kind) && match.stonesPlayed >= 5) otherCurl = 'Blocked both ways: draw elsewhere, or clear the road with <b>5</b> hit or <b>6</b> peel.';
   }
 
   function release(finalSpeed) {
@@ -337,7 +346,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     });
     if (mine) callPanel.show({ kind, turn, text: oddsText(odds) });
     const words = {
-      call: `<b>Point</b> where the stone should go, <b>click</b> to call it. ${blankAdvice() || 'Keys 1-6 the shot, Q the curl, M from above.'}`,
+      call: `<b>Point</b> where the stone should go, <b>click</b> to call it. ${(odds && otherCurl) || blankAdvice() || 'Keys 1-6 the shot, Q the curl, M from above.'}`,
       aim: 'Move the <b>broom</b> left or right, then <b>hold</b> to push out of the hack. Right click: call again.',
       push: 'Let go at the <b>red mark</b>: the weight you set is the weight you play.',
       run: mine ? '<b>Hold</b> to sweep: farther, straighter, and the lane stays while the shade keeps it. B: one brush or two. F: faster.' : `${who} sweep. F: faster.`,
