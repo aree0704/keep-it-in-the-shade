@@ -42,8 +42,22 @@ export function placeOnGauge(speed) {
   return 1;
 }
 
-export function nameOfWeight(speed) {
+export function nameOfWeight(speed, spared = 0) {
   let name = 'LIGHT';
-  for (const w of WEIGHTS) if (speed >= w.from) name = w.name;
+  for (const w of WEIGHTS) if (speed >= w.from - spared) name = w.name;
   return name;
+}
+
+// Brushes and lanes carry a stone, so a slow shot needs less weight than on bare frost. The slow fields of the gauge
+// move down by what this call spares: a mark in the middle of DRAW is the weight that draws on the ice as it is now.
+export function sparedByTheIce(calledSpeed, call) {
+  if (!call || !['draw', 'guard', 'freeze'].includes(call.kind)) return 0;
+  const onBareFrost = 2.03 + 0.029 * call.y;
+  return Math.min(0.2, Math.max(0, onBareFrost - calledSpeed));
+}
+
+// Where each field of the gauge begins, from 0 to 1. A field between two marks never closes.
+export function fieldsOfTheGauge(spared = 0) {
+  const slow = WEIGHTS.filter((w) => w.from < 2.2);
+  return WEIGHTS.map((w) => ({ name: w.name, at: placeOnGauge(slow.includes(w) ? w.from - spared : w.from) }));
 }

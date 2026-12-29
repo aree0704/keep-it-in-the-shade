@@ -44,8 +44,8 @@ export function bankLife(loch, rivalKind) {
   const feet = [];
   return {
     group, board, watchers, feet, breath,
-    breathe(time, match, newest) {
-      board.show(match, newest);
+    breathe(time, match, newest, names) {
+      board.show(match, newest, names);
       dog.wag(time);
       for (const { one, n } of watchers) {
         const happy = match.cheer === one.side;

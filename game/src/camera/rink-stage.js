@@ -25,7 +25,11 @@ export function rinkStage(canvas, ice) {
   const skyLight = new THREE.HemisphereLight('#c9def2', '#efe9dd', 2.7);
   scene.add(sunLight, sunLight.target, skyLight);
   const sky = winterSky();
-  scene.add(sky.dome, snowyLand());
+  const land = snowyLand();
+  sky.dome.userData.farAway = 'sky';
+  // The land runs on under the ice: seen from below it would hide the whole bank from the mirror.
+  land.userData.notMirrored = true;
+  scene.add(sky.dome, land);
   const surface = iceSurface(ice);
   scene.add(surface.mesh);
   const mirror = iceMirror();
@@ -49,6 +53,7 @@ export function rinkStage(canvas, ice) {
       if (bank) scene.remove(bank);
       bank = pinesAndTower(loch.casters);
       bank.add(...farWoods(loch));
+      bank.userData.farAway = 'woods';
       scene.add(bank);
       stage.loch = loch;
     },

@@ -1,24 +1,34 @@
 // The weight gauge on the screen, and the live reading of the brushes: what they have added so far.
-import { WEIGHTS, nameOfWeight, placeOnGauge } from '../rules/weight-gauge-guard-draw-hit-peel.js';
+import { fieldsOfTheGauge, nameOfWeight, placeOnGauge, sparedByTheIce } from '../rules/weight-gauge-guard-draw-hit-peel.js';
 
 const COLORS = { LIGHT: '#9fb4bb', GUARD: '#3f7fc4', DRAW: '#0c7a72', HACK: '#c98a10', HIT: '#d4571f', PEEL: '#a3141c' };
 
 export function weightGaugePanel(place) {
-  const stops = [{ name: 'LIGHT', at: 0 }, ...WEIGHTS.map((w) => ({ name: w.name, at: placeOnGauge(w.from) }))];
-  const zones = stops.map((s, i) => {
-    const wide = ((stops[i + 1]?.at ?? 1) - s.at) * 100;
-    return `<div class="zone" style="width:${wide.toFixed(2)}%;background:${COLORS[s.name]}">${wide > 9 ? s.name : ''}</div>`;
-  }).join('');
   place.innerHTML = `<div class="gauge-title"><small></small><span class="shot"></span></div>
-    <div class="scale"><div class="zones">${zones}</div><div class="mark">CALL</div><div class="needle"></div></div>
+    <div class="scale"><div class="zones">${Object.keys(COLORS).map((name) => `<div class="zone" style="background:${COLORS[name]}"></div>`).join('')}</div><div class="mark">CALL</div><div class="needle"></div></div>
     <div class="brushes"><span class="count">2 BRUSHES</span><div class="breath"><i></i></div><div class="reading"></div></div>`;
   const find = (q) => place.querySelector(q);
   const parts = { shot: find('.shot'), small: find('small'), mark: find('.mark'), needle: find('.needle'), count: find('.count'), breath: find('.breath i'), reading: find('.reading') };
+  const zones = [...place.querySelectorAll('.zone')];
   const say = (part, text) => { if (part.textContent !== text) part.textContent = text; };
+  let laid = -1;
+  function layTheFields(spared) {
+    if (Math.abs(spared - laid) < 0.002) return;
+    laid = spared;
+    const fields = [{ name: 'LIGHT', at: 0 }, ...fieldsOfTheGauge(spared)];
+    fields.forEach((f, i) => {
+      const wide = ((fields[i + 1]?.at ?? 1) - f.at) * 100;
+      zones[i].style.width = `${wide.toFixed(2)}%`;
+      say(zones[i], wide > 10 ? f.name : '');
+    });
+  }
+  layTheFields(0);
   return {
-    // reading: { speed, called, shot, sweepers, farther, straighter }
-    show({ speed = null, called = null, shot = '', note = '', sweepers = null, reading = '' }) {
-      say(parts.shot, shot || (speed ? nameOfWeight(speed) : 'WEIGHT'));
+    // reading: { speed, called, call, shot, sweepers, farther, straighter }
+    show({ speed = null, called = null, call = null, shot = '', note = '', sweepers = null, reading = '' }) {
+      const spared = called === null ? 0 : sparedByTheIce(called, call);
+      layTheFields(spared);
+      say(parts.shot, shot || (speed ? nameOfWeight(speed, spared) : 'WEIGHT'));
       say(parts.small, note);
       parts.needle.hidden = speed === null;
       if (speed !== null) parts.needle.style.left = `${(placeOnGauge(speed) * 100).toFixed(1)}%`;

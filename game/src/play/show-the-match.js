@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { hourNow, shadeNow } from '../match/whole-match.js';
 import { shadeAtEnd } from '../rules/where-the-shade-will-be-next-end.js';
 import { twoCrews } from '../people/two-crews-on-the-ice.js';
-import { shadePostsOnTheBank } from '../bank/shade-posts-on-the-bank.js';
+import { shadePostsOnTheBank, showThePosts } from '../bank/shade-posts-on-the-bank.js';
 import { edgesAcrossTheSheet } from '../sun-and-shade/edge-of-the-next-shade.js';
 import { linesOnTheIce } from '../ice/lines-on-the-ice.js';
 import { clubScoreboardPanel } from '../board/club-scoreboard-panel.js';
@@ -64,10 +64,9 @@ export function showTheMatch(stage) {
       const stamp = Math.floor(view.time * 20);
       if (stamp !== polishShown) { polishShown = stamp; stage.surface.showPolish(); }
       stage.showStones(match.stones);
-      // The posts of the ends that are over have been pulled out: only the shade to come is of use.
-      for (const post of posts.children) post.visible = post.userData.end >= match.end;
+      showThePosts(posts, match.end, view.onlyNextPost);
       crews.stand({ far: show.far, winner: match.cheer, ...view });
-      life.breathe(view.time, match, newest);
+      life.breathe(view.time, match, newest, names);
       const { camera } = stage;
       camera.updateMatrixWorld();
       window_.setFromProjectionMatrix(throughTheLens.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));

@@ -4,7 +4,9 @@ export const POSES = {
   sweep(t, { reachX = 0, reachZ = 0.62, effort = 1, stride = 0, gaze = 0 } = {}) {
     const rub = Math.sin(t * 19) * 0.055 * effort;
     const bob = Math.abs(Math.sin(t * 9.5)) * 0.02 * effort;
-    const low = [reachX + rub * 0.5, 0.36 + bob, reachZ - 0.2 + rub];
+    // The lower hand holds the handle where it passes 42 cm in front of the hips, however far the brush head is away.
+    const lowAt = Math.min(0.42, reachZ - 0.2);
+    const low = [reachX + rub * 0.5, 0.03 + 0.68 * (reachZ - lowAt) / (reachZ - 0.2) + bob, lowAt + rub];
     const high = [reachX * 0.35 - 0.05 + rub * 0.3, 0.71 + bob, 0.2 + rub * 0.6];
     const step = Math.sin(stride) * 0.12;
     return {

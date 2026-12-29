@@ -36,15 +36,17 @@ export function iceSurface(ice, look = ICE_LOOK) {
         outgoingLight *= ice.contact;
         vec4 seen = mirrorMatrix * vec4( world, 1.0 );
         vec2 at = seen.xy / seen.w + ice.bump * 0.05;
-        vec3 mirrored = texture2D( mirrorMap, at ).rgb * vec3( 0.52, 0.90, 0.92 );
-        // A bright low sky must not wash the lane out: glass stays darker than frost from every side.
-        mirrored /= 1.0 + 1.5 * max( mirrored.r, max( mirrored.g, mirrored.b ) );
+        vec3 mirrored = texture2D( mirrorMap, at ).rgb;
+        // Pines stand dark in the glass and the sky between them clear; but the lane stays darker than frost from every side.
+        mirrored *= vec3( 0.52, 0.98, 0.96 );
+        mirrored /= 1.0 + 0.9 * max( mirrored.r, max( mirrored.g, mirrored.b ) );
         float facing = clamp( dot( normalize( vViewPosition ), normal ), 0.0, 1.0 );
         // Seen from low down the lane mirrors more, but its own deep colour stays: glass over dark water, never a grey stripe.
         mirrored *= mix( vec3( 1.0 ), vec3( 0.42, 0.72, 0.74 ), smoothstep( 0.45, 0.9, 1.0 - facing ) );
-        float sheen = ice.glass * mirrorStrength * ( 0.5 + 0.5 * pow( 1.0 - facing, 3.0 ) );
+        float sheen = ice.glass * ice.glass * mirrorStrength * ( 0.52 + 0.44 * pow( 1.0 - facing, 3.0 ) );
         outgoingLight = mix( outgoingLight, mirrored, clamp( sheen, 0.0, 0.92 ) );
         outgoingLight += ice.sparkle * directLight.color * 0.35;
+        if ( mirrorStrength > 5.0 ) outgoingLight = texture2D( mirrorMap, seen.xy / seen.w ).rgb;
         #include <opaque_fragment>`);
   });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), material);
@@ -100,6 +102,16 @@ vec2 smoothIce( vec2 uv ) {
   return ( texture2D( iceMap, a ).rg * s0.x + texture2D( iceMap, vec2( b.x, a.y ) ).rg * s1.x ) * s0.y
        + ( texture2D( iceMap, vec2( a.x, b.y ) ).rg * s0.x + texture2D( iceMap, b ).rg * s1.x ) * s1.y;
 }
+float chance( float n ) { return fract( sin( n * 127.1 + 11.7 ) * 43758.5453 ); }
+
+// One layer of brush strokes laid slantwise across a lane: how far each one reaches out, how deep it polished, where it ends.
+vec3 brushStrokes( vec2 p, float slant, float salt ) {
+  float q = ( p.y + slant * p.x + 0.09 * sin( p.y * 2.3 + salt ) ) / 0.31 + salt;
+  float k = floor( q ), f = ( q - k ) * 2.0 - 1.0;
+  float seen = 1.0 - smoothstep( 0.35, 1.1, fwidth( q ) );
+  float roundEnd = sqrt( max( 0.0, 1.0 - f * f ) );
+  return vec3( mix( 0.4, chance( k + salt * 17.0 ) * roundEnd, seen ), ( chance( k * 1.7 + salt ) - 0.5 ) * seen, smoothstep( 0.72, 1.0, abs( f ) ) * seen );
+}
 float band( float d, float edge, float blur ) { return 1.0 - smoothstep( edge - blur, edge + blur, d ); }
 float stripe( float d, float half_, float blur ) { return 1.0 - smoothstep( half_ - blur, half_ + blur, abs( d ) ); }
 
@@ -135,11 +147,25 @@ Ice lookAtTheIce( vec2 p ) {
   vec2 polish = onSheet > 0.0 ? smoothIce( uv ) * onSheet : vec2( 0.0 );
   float sun = sunOnTheSheet( p, 0.0, sunPlan );
 
-  // In the shade the lane is one clean pane; in the sun it breaks up into grains of frost.
-  float grains = ( grain.r * 0.55 + fine.g * 0.45 - 0.5 ) * 1.5;
+  // A lane is made of strokes: two layers of them, slanted against each other, each one ending where its brush turned round.
+  vec3 there = brushStrokes( p, 0.95, 0.0 ), back = brushStrokes( p, -0.8, 5.3 );
+  if ( onSheet > 0.0 ) {
+    vec2 aside = vec2( 0.09 / ${SHEET.width.toFixed(1)}, 0.0 );
+    float slopeAcross = smoothIce( uv + aside ).r - smoothIce( uv - aside ).r;
+    float inwards = slopeAcross / ( abs( slopeAcross ) + 0.06 );
+    float reach = max( there.x, back.x ) * 0.085 - 0.03;
+    polish = smoothIce( uv + vec2( inwards * reach / ${SHEET.width.toFixed(1)}, 0.0 ) ) * onSheet;
+  }
+
+  // In the shade frost turns to glass softly, stroke by stroke; in the sun the glass breaks up into grains of frost.
+  float grains = ( grain.r * 0.6 + fine.g * 0.4 - 0.5 ) * 1.7;
+  float bristles = texture2D( noiseMap, vec2( ( p.x - 0.5 * p.y ) * 0.5, ( p.y + 0.95 * p.x ) * 5.0 ) ).b - 0.5;
   float wet = min( 1.0, polish.g * 1.4 );
-  float edge = polish.r + wet * 0.3 + grains * mix( 0.05, 0.62, sun * ( 1.0 - wet * 0.8 ) ) * ( 1.0 - polish.r * polish.r * 0.55 );
-  ice.glass = smoothstep( 0.2, mix( 0.42, 0.62, sun * ( 1.0 - wet ) ), edge );
+  float eaten = sun * ( 1.0 - wet * 0.85 );
+  float edge = polish.r + wet * 0.22 + mix( bristles * 0.16, grains * 0.85, eaten ) * ( 1.0 - polish.r * polish.r * 0.55 );
+  ice.glass = smoothstep( mix( 0.08, 0.26, eaten ), mix( 0.40, 0.46, eaten ), edge );
+  // From its rim inwards the lane clears: a milky skin first, then black water-clear glass.
+  float clear_ = smoothstep( 0.24, 0.60, edge );
 
   // Matt frost: soft clouds, the long marks of the scraper along the sheet, and small feathers of rime.
   vec4 scraped = texture2D( noiseMap, vec2( p.x * 1.9, p.y * 0.055 ) + 0.13 );
@@ -184,6 +210,11 @@ Ice lookAtTheIce( vec2 p ) {
     deep += fracture * vec3( 0.30, 0.50, 0.52 );
     deep += ( frozenBubbles( p + down * 0.03, 0.17, 0.035 ) * 0.42 + frozenBubbles( p + down * 0.12 + 7.3, 0.23, 0.045 ) * 0.22 + frozenBubbles( p + down * 0.24 + 3.1, 0.31, 0.06 ) * 0.10 ) * vec3( 0.52, 0.74, 0.76 );
   }
+  // Where strokes overlap the glass is a shade clearer or milkier; the turn of each stroke leaves a hair of rime.
+  float strokes = there.y * 0.6 + back.y * 0.5;
+  deep *= 1.0 + strokes * 0.5;
+  deep += max( there.z, back.z * 0.8 ) * 0.035 * vec3( 0.6, 0.9, 0.95 ) * fine.a;
+  deep = mix( vec3( 0.16, 0.40, 0.47 ) * ( 0.85 + 0.3 * fine.g ), deep, clear_ );
   deep = mix( deep, paint.rgb * 0.62, paint.a * 0.92 );
 
   // Off the sheet the loch keeps its own skin of wind-packed snow and old ice.
@@ -204,7 +235,7 @@ Ice lookAtTheIce( vec2 p ) {
   // Shade on white ice is luminous blue; the paint and the stones keep their own colours.
   frosted *= mix( mix( vec3( 0.61, 0.82, 1.08 ), vec3( 0.86, 0.94, 1.05 ), paint.a ), vec3( 1.12, 0.965, 0.79 ), sun );
   // The brushes push the rime aside: a thin white ridge of powder lies along both edges of a lane.
-  float powder = smoothstep( 0.02, 0.12, polish.r ) * ( 1.0 - smoothstep( 0.16, 0.40, polish.r ) ) * ( 0.45 + 0.9 * grain.r ) * onSheet;
+  float powder = smoothstep( 0.01, 0.10, polish.r ) * ( 1.0 - smoothstep( 0.12, 0.34, polish.r ) ) * smoothstep( 0.34, 0.72, grain.r * 0.5 + max( there.x, back.x ) * 0.5 ) * onSheet;
   frosted = mix( frosted, vec3( 1.02 ) * mix( vec3( 0.86, 0.95, 1.08 ), vec3( 1.05, 1.0, 0.94 ), sun ), clamp( powder, 0.0, 0.85 ) );
   // The lane lies a hair lower than the frost: the side next to the sun is in its own small shadow, the far side catches light.
   float towards = onSheet > 0.0 ? texture2D( iceMap, uv + sunPlan.xy * 0.055 / vec2( ${SHEET.width.toFixed(1)}, ${SHEET.length.toFixed(1)} ) ).r - polish.r : 0.0;
@@ -212,8 +243,13 @@ Ice lookAtTheIce( vec2 p ) {
   deep += vec3( 0.10, 0.20, 0.21 ) * clamp( towards * 2.0, 0.0, 1.0 );
   ice.color = mix( frosted, deep, ice.glass );
   ice.rough = mix( 0.88, 0.09, ice.glass );
-  ice.bump = ( fine.rg - 0.5 ) * mix( 0.10, 0.012, ice.glass ) + ( grain.rb - 0.5 ) * mix( 0.12, 0.0, ice.glass );
+  ice.bump = ( fine.rg - 0.5 ) * mix( 0.10, 0.03, ice.glass ) + ( grain.rb - 0.5 ) * mix( 0.12, 0.0, ice.glass );
+  // Each stroke lies at its own slight tilt, so that the mirrored pines break from stroke to stroke.
+  ice.bump += vec2( back.y * 0.06, strokes * 0.16 ) * ice.glass;
   ice.sparkle = ( 1.0 - ice.glass ) * smoothstep( 0.80, 0.9, texture2D( noiseMap, p * 9.3 ).b ) * 0.8;
+  // The sun is eating here: melt between the last grains of glass glitters.
+  float melting = sun * smoothstep( 0.03, 0.14, polish.r ) * ( 1.0 - smoothstep( 0.45, 0.8, polish.r ) );
+  ice.sparkle += melting * smoothstep( 0.74, 0.84, texture2D( noiseMap, p * 6.1 + 0.37 ).a ) * 7.0;
   float contact = 1.0;
   for ( int i = 0; i < footprintCount; i ++ ) {
     vec4 f = footprints[ i ];

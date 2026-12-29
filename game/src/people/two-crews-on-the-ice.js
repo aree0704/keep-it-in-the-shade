@@ -4,6 +4,7 @@ import { brushInTheHands } from './brush-in-the-hands.js';
 import { POSES } from './curling-poses.js';
 
 const SIZE = 1.24;
+const SWEEPER_SIZE = 1.0;
 // Sweepers brush across the path but look up the sheet, to where the stone is going.
 const GAZE = -0.75;
 
@@ -73,21 +74,22 @@ export function twoCrews(scene, rivalKind) {
     const ahead = 0.34;
     const bx = stone.x + stone.vx / speed * ahead + (view.offset ?? 0) + wing * 0.105;
     const by = stone.y + stone.vy / speed * (ahead + (wing > 0 ? 0.1 : -0.02));
-    const angle = -wing * 1.2;
-    const far = 0.66;
-    const x = bx - Math.sin(angle) * far * SIZE;
-    const y = by - Math.cos(angle) * far * SIZE;
+    // They keep well off the line and reach in with long arms, so that the stone and its road lie open between them.
+    const angle = -wing * (view.sweepersTurn ?? 1.25);
+    const far = 0.86;
+    const x = bx - Math.sin(angle) * far * SWEEPER_SIZE;
+    const y = by - Math.cos(angle) * far * SWEEPER_SIZE;
     const working = view.sweeping && (view.brushes !== 1 || wing > 0);
     const pose = POSES.sweep(t, { reachZ: far, effort: working ? 1 : 0.06, stride: stone.y * 5 + wing, gaze: wing * GAZE });
     if (!working) pose.brush.head[1] = 0.1;
-    put(one, x, y, angle, pose, working ? (wing > 0 ? 'shout' : 'grit') : 'smile');
+    put(one, x, y, angle, pose, working ? (wing > 0 ? 'shout' : 'grit') : 'smile', SWEEPER_SIZE);
   }
 
   // Facing 0 looks up the sheet towards the house (+y); positive turns to +x.
-  function put(one, x, y, facing, pose, face) {
+  function put(one, x, y, facing, pose, face, size = SIZE) {
     one.root.visible = true;
     one.root.position.set(x, 0, -y);
-    one.root.scale.setScalar(SIZE);
+    one.root.scale.setScalar(size);
     one.root.rotation.y = Math.atan2(Math.sin(facing), -Math.cos(facing));
     one.pose(pose);
     one.face(face);

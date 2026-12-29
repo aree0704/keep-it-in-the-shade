@@ -1,0 +1,28 @@
+// Draws what the brushes won: the stone's own way as a bright solid line in its lane, and a bracket from the ghost's rest to its own.
+export function theWayTheBrushesMade(lines, path, stone, from) {
+  const way = path.filter((p, i) => p[1] > from && (i % 2 === 0 || i === path.length - 1) && Math.hypot(p[0] - stone.x, p[1] - stone.y) > 0.15);
+  lines.lay('swept-edge', way, LOOK.edge);
+  lines.lay('swept', way, LOOK.way);
+}
+
+// The bracket stands beside the lane, from the place where the ghost lies to the place where the stone comes to rest.
+export function bracketBetween(lines, from, to, x, arm) {
+  const parts = [[[x, from], [x, to]], [[x - arm * 0.12, from], [x + arm, from]], [[x - arm * 0.12, to], [x + arm, to]]];
+  parts.forEach((part, i) => {
+    lines.lay(`bracket-edge-${i}`, part, LOOK.bracketEdge);
+    lines.lay(`bracket-${i}`, part, LOOK.bracket);
+  });
+}
+
+export function liftTheSweptWay(lines) {
+  lines.lift('swept');
+  lines.lift('swept-edge');
+  for (let i = 0; i < 3; i++) { lines.lift(`bracket-${i}`); lines.lift(`bracket-edge-${i}`); }
+}
+
+const LOOK = {
+  edge: { color: '#04282c', wide: 0.13, strength: 0.6, height: 0.005, fade: 0.1 },
+  way: { color: '#ffffff', wide: 0.075, strength: 1, height: 0.0065, fade: 0.1 },
+  bracketEdge: { color: '#0b2545', wide: 0.13, strength: 1, height: 0.005 },
+  bracket: { color: '#ffffff', wide: 0.055, strength: 1, height: 0.0065 },
+};

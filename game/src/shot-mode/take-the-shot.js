@@ -42,6 +42,7 @@ export async function takeTheShot(name, asked) {
   const counts = document.getElementById('true-counts');
   counts.hidden = !scene.counts;
   counts.innerHTML = scene.counts ? trueCounts() : '';
+  if (asked.has('mirror')) stage.surface.uniforms.mirrorStrength.value = Number(asked.get('mirror'));
   times.dressed = performance.now();
   stage.draw();
   await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));

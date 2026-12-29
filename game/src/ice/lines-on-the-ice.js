@@ -15,10 +15,16 @@ export function linesOnTheIce(scene) {
       lines.set(name, mesh);
       scene.add(mesh);
     },
+    // Something that stands on the ice as part of a drawing, such as a ghost stone; it is kept, not thrown away.
+    stand(name, object) {
+      lines.set(name, object);
+      scene.add(object);
+    },
     lift(name) {
       const mesh = lines.get(name);
       if (!mesh) return;
       scene.remove(mesh);
+      if (!mesh.isMesh) { lines.delete(name); return; }
       mesh.geometry.dispose();
       mesh.material.dispose();
       lines.delete(name);

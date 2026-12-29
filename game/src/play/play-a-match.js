@@ -7,7 +7,7 @@ import { isHammerStone } from '../rules/sixteen-stones-an-end.js';
 import { guardsUnderProtection } from '../rules/free-guard-zone.js';
 import { shouldBlank } from '../rules/blank-it-or-take-one.js';
 import { metresOfLane, polishAt } from '../rules/brush-trail-polishes-a-lane.js';
-import { weightOnTheGauge, GAUGE, nameOfWeight } from '../rules/weight-gauge-guard-draw-hit-peel.js';
+import { weightOnTheGauge, GAUGE, nameOfWeight, sparedByTheIce } from '../rules/weight-gauge-guard-draw-hit-peel.js';
 import { planTheShot } from '../rules/skip-plans-the-end-around-the-shade.js';
 import { trueOdds } from '../rules/take-out-or-draw-with-true-odds.js';
 import { broomAndWeight, STOPPING } from '../skips/broom-and-weight-for-a-call.js';
@@ -20,6 +20,7 @@ import { skipCallsOut } from '../audio/skip-calls-out.js';
 import { callFromTheMouse, nameOfCall } from './call-from-the-mouse.js';
 import { brushReading, restFromHere, twinWithoutBrushes, whatTheBrushesChanged } from './what-the-brushes-changed.js';
 import { liftTheTwin, whereItWouldHaveStopped } from './the-stone-nobody-swept.js';
+import { bracketBetween, liftTheSweptWay, theWayTheBrushesMade } from './the-way-the-brushes-made.js';
 import { shoutOver } from './shouts-over-heads.js';
 import { yourHand } from './your-own-hand.js';
 import { measureOverTheStones } from './measure-the-stones.js';
@@ -92,7 +93,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     call = null; thrown = null; odds = null; speed = null; run = null; twin = null; reading = null; plan = null; lastWord = ''; solvedAt = '';
     match.cheer = null;
     brushTag.hidden = true;
-    show.lines.lift('path'); show.lines.lift('coming'); show.lines.lift('broom'); liftTheTwin(show.lines);
+    show.lines.lift('path'); show.lines.lift('coming'); show.lines.lift('broom'); liftTheTwin(show.lines); liftTheSweptWay(show.lines);
     if (saver && setup.keep) saver.keepMatch(setup);
     if (human()) { change('call'); } else {
       change('think');
@@ -162,7 +163,8 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     reading = whatTheBrushesChanged(twin, coming, [...run.path, ...path]);
     if (run.stone.y > -20 && options.help > 0) show.lines.lay('coming', path.filter((_, i) => i % 3 === 0), { color: '#ffffff', wide: 0.04, strength: 0.7 });
     if (match.sweepers[run.side].metres > 1 && run.knocks === 0) {
-      whereItWouldHaveStopped(show.lines, twin, run.stone.y - 0.4);
+      whereItWouldHaveStopped(show.lines, twin, Math.max(-22, run.stone.y - 9), run.side);
+      theWayTheBrushesMade(show.lines, run.path, run.stone, Math.max(-22, run.stone.y - 9));
     }
     if (!STOPPING.has(call.kind) || run.knocks) return;
     const short = call.y - coming.y;
@@ -189,6 +191,11 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     const metres = match.sweepers[run.side].metres;
     const changed = metres > 0.5 && run.knocks === 0 && run.stone.inPlay ? whatTheBrushesChanged(twin, run.stone, run.path) : null;
     run.said = run.ruleBroken ? 'FREE GUARD: PUT BACK' : run.stone.short ? 'SHORT OF THE HOG LINE' : changed ? `SWEPT ${metres.toFixed(0)}\u00a0m: ${changed.farther.toFixed(1)}\u00a0m FARTHER, ${changed.straighter.toFixed(1)}\u00a0m STRAIGHTER` : run.stone.inPlay && run.stone.y > -6.4 ? `RESTS: ${whereOnTheSheet(run.stone.x, run.stone.y).toUpperCase()}` : '';
+    // Now the distance can be seen on the ice: from the ghost to the stone, beside the lane.
+    if (changed && changed.farther > 0.4 && twin.rest.y > -6.4) {
+      const side = Math.sign(twin.rest.x - run.stone.x) || 1;
+      bracketBetween(show.lines, twin.rest.y, run.stone.y, Math.max(-2.3, Math.min(2.3, twin.rest.x + side * 0.6)), -side * 0.3);
+    }
     brushTag.hidden = !run.said;
     brushTag.textContent = run.said;
     match.cheer = null;
@@ -200,7 +207,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     if (setup.oneStone) { count = countTheEnd(match); ended = true; brushTag.hidden = true; onOver?.(match, count); return; }
     if (more) { beginStone(); return; }
     brushTag.hidden = true;
-    show.lines.lift('path'); liftTheTwin(show.lines);
+    show.lines.lift('path'); liftTheTwin(show.lines); liftTheSweptWay(show.lines);
     count = countTheEnd(match);
     if (setup.oneEnd) match.over = true;
     newest =match.card[match.card.length - 1].end;
@@ -345,7 +352,8 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     show.panels.gauge.show({
       speed: phase === 'push' || phase === 'run' || phase === 'settle' || (phase === 'watch' && since > 1.1) ? speed : null,
       called: thrown && options.help > 0 ? (plan ? plan.thrown.speed : thrown.speed) : null,
-      shot: phase === 'push' ? nameOfWeight(speed) : call ? nameOfCall(call) : `${who} TO THROW`,
+      call,
+      shot: phase === 'push' ? nameOfWeight(speed, thrown && options.help > 0 ? sparedByTheIce(plan ? plan.thrown.speed : thrown.speed, call) : 0) : call ? nameOfCall(call) : `${who} TO THROW`,
       note: phase === 'run' || phase === 'settle' ? `${speed.toFixed(2)}\u00a0m/s` : isHammerStone(match.stonesPlayed) ? 'HAMMER STONE' : `STONE ${Math.min(16, match.stonesPlayed + 1)} OF 16`,
       sweepers,
       reading: reading && match.sweepers[run?.side ?? side].metres > 0.5 && run?.knocks === 0 ? brushReading(reading) : '',
