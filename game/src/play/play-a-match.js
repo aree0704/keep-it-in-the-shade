@@ -200,7 +200,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     if (!reply) return;
     const share = Math.round(reply.made * 100 / reply.trials);
     const who = humans[situation.side === 'red' ? 'gold' : 'red'] ? 'The other side' : rival.name;
-    danger = share < 40 ? `Then ${who} can hit your best stone only <b>${share}</b> in 100.`
+    danger = share === 0 ? `Then ${who} has <b>no way</b> to hit your best stone.` : share < 40 ? `Then ${who} can hit your best stone only <b>${share}</b> in 100.`
       : `Then ${who} hits your best stone <b>${share}</b> in 100${reply.onLane > 4 ? `, <b>${reply.onLane.toFixed(0)}\u00a0m</b> down your lane` : ''}.`;
     const color = situation.side === 'red' ? '#ffd21a' : '#e01522';
     // The way ends at the first stone it meets, whether that is the one it is meant for or not.

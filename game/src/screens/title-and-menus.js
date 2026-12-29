@@ -73,6 +73,7 @@ export function titleAndMenus(game) {
         <table><tr><td><b>Call</b></td><td>Point at the ice and click. 1 guard, 2 draw, 3 freeze, 4 tap, 5 hit, 6 peel. Q or the wheel turns the handle.</td></tr>
         <tr><td><b>Throw</b></td><td>Move the broom left or right, hold the mouse or Space, let go at the red mark on the gauge.</td></tr>
         <tr><td><b>Sweep</b></td><td>Hold while the stone runs. The white line shows where it stops if nobody sweeps from now on. B: one brush or two.</td></tr>
+        <tr><td><b>Lanes</b></td><td>They serve both sides. The call tells how much of a lane will last and what the rival can do down it; on the small map the amber ones are lost by the next end. Shut a lane with a guard, open it with a peel.</td></tr>
         <tr><td><b>Score</b></td><td>Eight stones a side. One side scores: a point for each stone nearer the tee than the rival\u2019s best. Who scores gives the hammer, the last stone, away; a blank end keeps it.</td></tr>
         <tr><td><b>Guards</b></td><td>Until the sixth stone of an end no rival guard may be knocked out; it would be put back.</td></tr>
         <tr><td><b>Other</b></td><td>M view from above, F faster, P pause, U take back in practice, Esc back.</td></tr></table>
