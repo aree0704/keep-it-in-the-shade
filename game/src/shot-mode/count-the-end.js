@@ -5,8 +5,6 @@ import { RIVAL, endSixCounted } from './one-match-in-four-pictures.js';
 import { PLACES } from '../camera/where-the-camera-stands.js';
 import { measureOverTheStones } from '../play/measure-the-stones.js';
 
-const ORDER = ['', 'FIRST', 'SECOND', 'THIRD', 'FOURTH', 'FIFTH', 'SIXTH', 'SEVENTH', 'EIGHTH'];
-
 export const countShot = {
   play(seed, asked) {
     const { match, count } = endSixCounted(seed);
@@ -22,12 +20,9 @@ export const countShot = {
         for (const { one, n } of show.life.watchers) if (n === 0 || n === 3) one.root.visible = false;
         show.crews.crews.gold.sweeperB.root.visible = false;
         const place = document.getElementById('what-the-brushes-did');
-        const close = closestCall(count);
         const name = (side) => (side === 'red' ? 'THE OTTERS' : RIVAL.name.toUpperCase());
-        const cm = `${(close.by * 100).toFixed(0)}\u00a0cm`;
-        const measured = close.missed ? `A ${ORDER[close.missed]} POINT: ${cm} SHORT` : `THE LAST POINT: BY ${cm}`;
         place.hidden = false;
-        place.innerHTML = `OTTERS SCORE ${count.points}<br><small>${measured}</small><br><small>HAMMER TO ${name(match.hammer)}</small>`;
+        place.innerHTML = `OTTERS SCORE ${count.points}<br><small>HAMMER TO ${name(match.hammer)}</small>`;
         place.className = 'count';
       },
     };
