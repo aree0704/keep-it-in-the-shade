@@ -24,7 +24,9 @@ export function bankLife(loch, rivalKind) {
   // Seen from behind the house the lit bank is the one across from the trees; people there look at the rings.
   const towardsRings = (x, y) => Math.atan2(-x, y + 1);
   const board = standingScoreboard();
-  set(board.group, far * 3.95, 1.75, -far * 1.02);
+  set(board.group, far * 4.05, 1.75, -far * 1.02);
+  // As large as a barn door: the count is read from the far hog line.
+  board.group.scale.setScalar(1.28);
   set(hut(), far * 8.6, -9.5, towardsRings(far * 8.6, -9.5));
   const kettle = kettleOnTheFire();
   set(kettle, far * 4.65, -5.95);

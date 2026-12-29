@@ -40,4 +40,4 @@ export function standingScoreboard() {
 }
 
 // The board hangs high enough for everybody who stands before it to be seen below the numbers.
-const HANGS = 1.74;
+const HANGS = 1.32;
