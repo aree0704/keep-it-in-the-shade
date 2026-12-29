@@ -1,5 +1,5 @@
 // Plays the real game in a browser with real mouse and key events: every menu, a whole match, a problem, practice, saving.
-// CHROME=<path> node tools/play-test.mjs [menus|match|modes|keeping|views|rivals ...]
+// CHROME=<path> node tools/play-test.mjs [menus|match|modes|keeping|views|rivals|anything ...]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { openBrowser, serveFolder } from './browser.mjs';
 
@@ -20,6 +20,7 @@ try {
   if (parts.includes('modes')) await modes();
   if (parts.includes('keeping')) await keeping();
   if (parts.includes('views')) await views();
+  if (parts.includes('anything')) await anything();
   if (parts.includes('rivals')) await rivals(0, 1);
   // The same in two halves, for two browsers side by side.
   if (parts.includes('rivals-odd')) await rivals(0, 2);
@@ -83,6 +84,19 @@ async function modes() {
     say(await page.run('player.pause()'), `${what}: pause and carry on`);
     await page.run('keepItInTheShade.leave()');
   }
+}
+
+// Somebody who presses anything at any time, in every mode: the ice must stay sound and the match must still be playable afterwards.
+async function anything() {
+  for (const [what, start] of [['a match', `keepItInTheShade.match({ rival: 'hazel', loch: 'crows', ends: 4, friend: 0 })`], ['a friend', `keepItInTheShade.match({ rival: 'pip', loch: 'sisters', ends: 4, friend: 1 })`], ['practice', 'keepItInTheShade.practice()'], ['a quick end', 'keepItInTheShade.quick()'], ['a problem', 'keepItInTheShade.problem(7)'], ['the title', 'keepItInTheShade.leave()']]) {
+    await page.run(start);
+    const { wrong, presses, seen } = await page.run('player.pressAnything(9)');
+    say(!wrong.length, `anything pressed in ${what}: ${presses} presses, ${seen} ${wrong.slice(0, 3).join(' | ')}`);
+    await page.run('keepItInTheShade.leave()');
+  }
+  await page.run(`keepItInTheShade.match({ rival: 'tam', loch: 'tower', ends: 4, friend: 0 })`);
+  const after = await page.run('player.play(9, 3)');
+  say(after.stones === 3 && !after.stuck, 'and after all that a match is played as ever');
 }
 
 // Every rival club and every loch once: some stones are played on it and one frame is really drawn.
@@ -277,6 +291,40 @@ function PLAYER_CODE() {
         if (document.querySelector('#screens h1')) return false;
       }
       return false;
+    },
+    pressAnything(seconds) {
+      game.stage.curtain = true;
+      const wrong = new Set();
+      const seen = new Set();
+      let presses = 0;
+      let state = 12345;
+      const roll = () => { state = (state * 1103515245 + 12345) % 2147483648; return state / 2147483648; };
+      const KEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'KeyQ', 'KeyM', 'KeyF', 'KeyB', 'KeyP', 'KeyU', 'Space', 'Escape', 'ArrowLeft', 'ArrowRight'];
+      const start = performance.now();
+      while (performance.now() - start < seconds * 1000) {
+        const x = roll() * innerWidth, y = roll() * innerHeight, dice = roll();
+        presses++;
+        if (dice < 0.3) send('pointermove', x, y, window);
+        else if (dice < 0.5) send('pointerdown', x, y);
+        else if (dice < 0.68) send('pointerup', x, y, window);
+        else if (dice < 0.72) canvas.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: roll() - 0.5 }));
+        else if (dice < 0.74) canvas.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2 }));
+        else if (dice < 0.9) dispatchEvent(new KeyboardEvent(roll() < 0.5 ? 'keydown' : 'keyup', { code: KEYS[Math.floor(roll() * KEYS.length)] }));
+        else if (buttons().length) { const list = buttons().filter((b) => !b.disabled); list[Math.floor(roll() * list.length)].click(); }
+        for (let i = Math.floor(roll() * 12); i >= 0; i--) game.tick(1 / 30);
+        const p = game.playing;
+        if (!p) { seen.add('title'); continue; }
+        seen.add(p.phase);
+        const { match } = p;
+        if (match.stones.some((s) => ![s.x, s.y, s.vx, s.vy].every(Number.isFinite))) wrong.add(`a stone is nowhere in ${p.phase}`);
+        if (!Number.isFinite(match.score.red + match.score.gold) || match.stonesPlayed > 16 || match.stonesPlayed < 0) wrong.add(`the count is off in ${p.phase}`);
+        if (/NaN|undefined|null/.test(document.body.innerText)) wrong.add(`words without sense in ${p.phase}: ${/.{0,30}(NaN|undefined|null).{0,20}/.exec(document.body.innerText)[0]}`);
+      }
+      for (const code of KEYS) dispatchEvent(new KeyboardEvent('keyup', { code }));
+      send('pointerup', 0, 0, window);
+      const ice = game.playing?.match.ice.polish;
+      if (ice?.some((v) => !(v >= 0 && v <= 1))) wrong.add('the ice holds polish that cannot be');
+      return { wrong: [...wrong], presses, seen: [...seen].join(' ') };
     },
     // Takes the match out of the browser's store as it is kept now, plays the real one on to its next stone, and compares the two.
     keptAndPlayedOn() {
