@@ -52,17 +52,20 @@ export function animalInHatAndScarf(kindName, side) {
   const dressed = [[body, skeleton], [scarf, null], ...hat.children.map((mesh) => [mesh, null])];
   let coats = null;
   let shown = 0;
+  const whole = new THREE.Sphere(new THREE.Vector3(), 1.1);
   return {
     root, bones, side, kind: kindName, face: face.show, pose: (p) => strikePose(bones, p),
     // Far from the eye a plainer skin does, and nobody sees the difference.
-    seenFrom(eye) {
+    seenFrom(eye, window_) {
       const away = root.position.distanceTo(eye);
       const wanted = away > 11 ? plainer : geometry;
       if (body.geometry !== wanted) body.geometry = wanted;
       body.castShadow = away < 24;
-      if (away < STANDING_FUR) coats ??= dressed.map(([mesh, bonesOf]) => [mesh, furThatStandsUp(mesh, bonesOf)]);
-      const thick = away < STANDING_FUR * 0.6 ? 7 : away < STANDING_FUR ? 3 : 0;
-      if (coats && thick !== shown) for (const [mesh, coat] of coats) coat.show(thick, mesh.geometry);
+      whole.center.copy(root.position).y += 0.75;
+      const near = window_.intersectsSphere(whole) && away < STANDING_FUR;
+      if (near) coats ??= dressed.map(([mesh, bonesOf]) => [mesh, furThatStandsUp(mesh, bonesOf)]);
+      const thick = !near ? 0 : away < STANDING_FUR * 0.6 ? 7 : 3;
+      if (coats && thick !== shown) for (const [mesh, coat] of coats) coat.show(thick, mesh === body ? plainer : mesh.geometry);
       shown = thick;
     },
   };

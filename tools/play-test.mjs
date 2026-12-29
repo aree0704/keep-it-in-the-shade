@@ -54,7 +54,7 @@ async function match() {
   }
   say(!state.stuck, `never stuck (${state.stuck || 'all phases moved on'})`);
   say(state.over, `a match of four ends is played to its end: ${state.said}`);
-  say(state.savedSame, 'a match kept in the browser comes back the same');
+  say(state.compared > 0 && !state.keptWrong.length, `a match kept in the browser comes back the same: ${state.compared} times compared ${state.keptWrong.slice(0, 3).join(' | ')}`);
   console.log(`     ${state.stones} stones thrown, ${state.minutes.toFixed(1)} minutes of play, ${state.seconds.toFixed(0)} s of computing; first end after ${(state.firstEnd / 60).toFixed(1)} minutes; yours: ${state.yours}`);
 }
 
@@ -90,16 +90,33 @@ function PLAYER_CODE() {
   const press = (code) => { dispatchEvent(new KeyboardEvent('keydown', { code })); dispatchEvent(new KeyboardEvent('keyup', { code })); };
   const buttons = () => [...document.querySelectorAll('#screens button')];
   const click = (what) => { const b = buttons().find((o) => o.dataset.do === what || o.dataset.do.startsWith(`${what}:`)); b?.click(); return Boolean(b); };
-  const totals = { seconds: 0, minutes: 0, stones: 0, firstEnd: 0, yours: '', savedSame: false };
+  const totals = { seconds: 0, minutes: 0, stones: 0, firstEnd: 0, yours: '', compared: 0, keptWrong: [] };
   game.byHand = true;
   let phase = '';
   let held = 0;
   let spot = 0;
   // Where the test player points, in shares of the window; over the rings and a little before them.
   const SPOTS = [[0.5, 0.6], [0.44, 0.35], [0.56, 0.66], [0.52, 0.55], [0.4, 0.62]];
+  // Each time a stone is to be called, what the browser has kept must be the match on the ice.
+  function compareWithTheKept(p) {
+    const kept = game.saver.recallMatch()?.match;
+    if (!kept) return;
+    totals.compared++;
+    const worst = kept.ice.polish.reduce((most, v, i) => Math.max(most, Math.abs(v - p.match.ice.polish[i])), 0);
+    const apart = kept.stones.length !== p.match.stones.length || kept.stones.some((s, i) => {
+      const o = p.match.stones[i];
+      return s.inPlay !== o.inPlay || (s.inPlay && Math.hypot(s.x - o.x, s.y - o.y) >= 0.01);
+    });
+    const wrong = [];
+    if (worst >= 0.05) wrong.push(`polish ${worst.toFixed(2)} off`);
+    if (kept.stonesPlayed !== p.match.stonesPlayed) wrong.push(`${kept.stonesPlayed} stones played, not ${p.match.stonesPlayed}`);
+    if (kept.score.red !== p.match.score.red || kept.score.gold !== p.match.score.gold) wrong.push('another score');
+    if (apart) wrong.push('stones moved');
+    if (wrong.length) totals.keptWrong.push(`end ${p.match.end}: ${wrong.join(', ')}`);
+  }
   function turnTheClock(dt) {
     const p = game.playing;
-    if (p.phase !== phase) { phase = p.phase; held = 0; }
+    if (p.phase !== phase) { phase = p.phase; held = 0; if (phase === 'call') compareWithTheKept(p); }
     held += dt;
     const [sx, sy] = SPOTS[spot % SPOTS.length];
     const x = sx * innerWidth;
@@ -155,11 +172,6 @@ function PLAYER_CODE() {
       }
       totals.seconds += (performance.now() - start) / 1000;
       const p = game.playing;
-      const kept = game.saver.recallMatch();
-      if (kept && p.phase === 'call') {
-        const same = kept.match.ice.polish.reduce((worst, v, i) => Math.max(worst, Math.abs(v - p.match.ice.polish[i])), 0);
-        totals.savedSame = same < 0.05 && kept.match.stonesPlayed === p.match.stonesPlayed && kept.match.score.red === p.match.score.red && kept.match.stones.every((s, i) => s.inPlay === p.match.stones[i].inPlay && (!s.inPlay || Math.hypot(s.x - p.match.stones[i].x, s.y - p.match.stones[i].y) < 0.01));
-      }
       return { ...totals, stones: most === Infinity ? totals.stones : totals.stones - before, phase: p.phase, stuck, over: Boolean(document.querySelector('#screens h1')), said: document.querySelector('#screens h1')?.innerText.replace(/\s+/g, ' ') ?? '' };
     },
     // Plays on until a phase has lasted so long, so that it can be looked at; `side` waits for a stone of that side.

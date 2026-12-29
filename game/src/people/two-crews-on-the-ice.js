@@ -33,10 +33,11 @@ export function twoCrews(scene, rivalKind) {
     }
     if (view.phase === 'count' || view.chase) { gather(view, mine, other, t); return; }
     const shout = view.sweeping ? 1 : 0;
-    const [skipX, skipY, skipTurn] = view.skipAt ?? [(view.broom ?? 0) - 0.05, 1.95, Math.PI];
+    // The skips stand beside the rings, on the side of the picture where no board hangs.
+    const [skipX, skipY, skipTurn] = view.skipAt ?? [-2.2, 0.3, Math.PI - 0.3];
     put(mine.skip, skipX, skipY, skipTurn, POSES.holdBroom(t, { shout, reach: 0.5 }), shout ? 'shout' : 'smile');
-    const [waitX, waitY] = view.otherSkipAt ?? [view.side === 'red' ? 2.2 : -2.2, 2.35];
-    put(other.skip, waitX, waitY, Math.PI + (view.side === 'red' ? 0.25 : -0.25), POSES.watch(t + 2, { lean: 0.2 }), view.sweeping ? 'groan' : 'smile');
+    const [waitX, waitY] = view.otherSkipAt ?? [-3.1, 1.0];
+    put(other.skip, waitX, waitY, Math.PI - 0.45,POSES.watch(t + 2, { lean: 0.2 }), view.sweeping ? 'groan' : 'smile');
     const wing = view.side === 'red' ? 1 : -1;
     const back = view.waitFartherBack ?? 0;
     put(other.sweeperA, wing * 3.0, -8.6 - back, -wing * 1.35, POSES.watch(t + 3, { lean: 0.2 }), 'smile');

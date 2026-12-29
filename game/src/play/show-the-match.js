@@ -1,4 +1,5 @@
 // Shows a match as it stands: ice, sun, stones, crews, posts, and the four boards at the edges of the screen.
+import * as THREE from 'three';
 import { hourNow, shadeNow } from '../match/whole-match.js';
 import { shadeAtEnd } from '../rules/where-the-shade-will-be-next-end.js';
 import { twoCrews } from '../people/two-crews-on-the-ice.js';
@@ -22,6 +23,8 @@ export function showTheMatch(stage) {
   let match = null;
   let names = { red: 'OTTERS', gold: 'RIVALS' };
   let polishShown = -1;
+  const window_ = new THREE.Frustum();
+  const throughTheLens = new THREE.Matrix4();
 
   const show = {
     lines, panels, places,
@@ -65,8 +68,11 @@ export function showTheMatch(stage) {
       for (const post of posts.children) post.visible = post.userData.end >= match.end;
       crews.stand({ far: show.far, winner: match.cheer, ...view });
       life.breathe(view.time, match, newest);
-      for (const crew of Object.values(crews.crews)) for (const one of Object.values(crew)) one.seenFrom(stage.camera.position);
-      for (const { one } of life.watchers) one.seenFrom(stage.camera.position);
+      const { camera } = stage;
+      camera.updateMatrixWorld();
+      window_.setFromProjectionMatrix(throughTheLens.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+      for (const crew of Object.values(crews.crews)) for (const one of Object.values(crew)) one.seenFrom(camera.position, window_);
+      for (const { one } of life.watchers) one.seenFrom(camera.position, window_);
       stage.footprints.push(...crews.feet, ...life.feet);
       panels.board.show(match, names, newest);
       panels.map.show(match, shadeNow(match), hour);

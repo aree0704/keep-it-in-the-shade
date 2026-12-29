@@ -147,6 +147,15 @@ Ice lookAtTheIce( vec2 p ) {
   frosted += 0.055 * smoothstep( 0.55, 0.85, feather.g );
   float crystals = smoothstep( 0.45, 0.85, grain.g ) * 0.05;
   frosted -= crystals * vec3( 0.9, 0.5, 0.28 );
+  // Old cracks that healed: pale seams under the frost, wandering across the loch.
+  vec2 bent = p + ( wide.gb - 0.5 ) * 1.6;
+  float seam = abs( texture2D( noiseMap, bent * 0.043 + 0.71 ).g - 0.5 );
+  float seamWide = 0.0035 + fwidth( seam );
+  float healed = ( 1.0 - smoothstep( 0.0, seamWide * 1.6, seam ) ) * smoothstep( 0.35, 0.6, wide.a );
+  frosted -= healed * vec3( 0.17, 0.10, 0.055 );
+  // Frost flowers: loose rosettes of rime, thickest where nobody has swept for days.
+  float rosette = smoothstep( 0.50, 0.72, texture2D( noiseMap, bent * 0.31 + 0.19 ).r ) * smoothstep( 0.42, 0.7, feather.r );
+  frosted -= ( 1.0 - rosette ) * 0.045 * vec3( 1.0, 0.72, 0.45 );
 
   vec4 paint = paintedHouse( p, blur ) + paintedHouse( p - vec2( 0.0, ${LINES.throwingTee.toFixed(2)} ), blur );
   vec3 linePaint = ringOuter * 0.8;
@@ -180,6 +189,15 @@ Ice lookAtTheIce( vec2 p ) {
   float drift = smoothstep( 0.25, 0.75, wide.r * 0.7 + fine.r * 0.3 );
   vec3 wild = mix( vec3( 0.66, 0.79, 0.85 ), vec3( 0.95, 0.965, 0.98 ), drift );
   frosted = mix( frosted, wild, away );
+  // Two painted side lines, and outside them the low bank of snow that the scraper pushed off the sheet.
+  float over = abs( p.x ) - ${SHEET.halfWidth.toFixed(2)};
+  float along = step( ${SHEET.start.toFixed(1)}, p.y ) * step( p.y, ${SHEET.end.toFixed(1)} );
+  frosted = mix( frosted, ringOuter, stripe( over + 0.035, 0.022, blur ) * along * 0.85 );
+  float lumps = ( fine.g - 0.5 ) * 0.34 + ( grain.r - 0.5 ) * 0.16;
+  float heap = smoothstep( 0.0, 0.16, over + lumps * 0.3 ) * ( 1.0 - smoothstep( 0.30, 0.52, over + lumps ) ) * along * away;
+  float litSide = sign( p.x ) * sunPlan.x > 0.0 ? 1.0 : -1.0;
+  float slope_ = ( 0.26 + lumps * 0.4 - over ) * 5.0 * litSide;
+  frosted = mix( frosted, vec3( 1.0 ) * ( 0.99 - 0.13 * clamp( slope_, -0.4, 1.0 ) ), heap * 0.9 );
 
   // Shade on white ice is luminous blue; the paint and the stones keep their own colours.
   frosted *= mix( mix( vec3( 0.61, 0.82, 1.08 ), vec3( 0.86, 0.94, 1.05 ), paint.a ), vec3( 1.06, 0.975, 0.82 ), sun );

@@ -32,7 +32,7 @@ export const coverShot = {
     return {
       match, rival: rivalById('bracken'), hour: hourNow(match), hook: HOOK, counts: true, nextShade: false,
       camera: (asked.get('camera') ?? '0.75,7.0,4.2,-0.1,0,-1.95,41').split(',').map(Number),
-      view: { side: 'red', broom: thrown.broom, stone: run.stone, sweeping: true, offset: 0, brushes: 2, phase: 'running', time: 0.37, seconds: run.seconds, skipAt: [2.3, 0.85, -1.85] },
+      view: { side: 'red', broom: thrown.broom, stone: run.stone, sweeping: true, offset: 0, brushes: 2, phase: 'running', time: 0.37, seconds: run.seconds, skipAt: [2.3, 0.85, -1.85], otherSkipAt: [2.2, 3.4] },
       dress({ show, stage }) {
         whereItWouldHaveStopped(show.lines, twin, -9);
         const at_ = onTheScreen(stage.camera, twin.rest.x - 0.24, 0, twin.rest.y, innerWidth, innerHeight);
