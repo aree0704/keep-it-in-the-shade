@@ -12,6 +12,27 @@ export function plain(color, roughness = 0.5, name = '') {
 const ball = new THREE.SphereGeometry(1, 24, 18);
 const half = new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2);
 
+// All six whiskers in one shape, drawn in one go and shared by every face that has them.
+let whiskers = null;
+function sixWhiskers() {
+  if (whiskers) return whiskers;
+  const hair = new THREE.CylinderGeometry(0.0022, 0.0012, 0.17, 5);
+  const positions = [];
+  const normals = [];
+  const faces = [];
+  for (const s of [1, -1]) for (let i = 0; i < 3; i++) {
+    const one = hair.clone().rotateZ(s * (1.45 + i * 0.17)).translate(s * 0.165, 0.985 - i * 0.022, 0.175);
+    faces.push(...Array.from(one.index.array, (n) => n + positions.length / 3));
+    positions.push(...one.attributes.position.array);
+    normals.push(...one.attributes.normal.array);
+  }
+  whiskers = new THREE.BufferGeometry();
+  whiskers.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  whiskers.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  whiskers.setIndex(faces);
+  return whiskers;
+}
+
 // Everything is placed in the resting animal's space and hung on the head bone, whose pivot is the neck.
 export function faceOf(kind, neck) {
   const face = new THREE.Group();
@@ -35,17 +56,13 @@ export function faceOf(kind, neck) {
     const r = big ? 0.054 : 0.05;
     add(ball, plain(big ? '#1a1718' : kind.eyes === 'gold' ? '#f4b521' : '#fffdf6', 0.22), [x, y, z], [r, r * 1.12, r * 0.72], [0, side * 0.28, 0]);
     if (!big) add(ball, plain('#17110f', 0.12), [x * 0.95, y - 0.002, z + 0.026], [0.029, 0.034, 0.016], [0, side * 0.28, 0]);
-    add(ball, plain('#ffffff', 0.05, 'spark'), [x * 0.95 + 0.011, y + 0.016, z + 0.041], [0.0095, 0.0095, 0.006]);
+    add(ball, plain('#ffffff', 0.05, 'spark'), [x * 0.95 + 0.011, y + 0.016, z + 0.041], [0.0095, 0.0095, 0.006]).userData.notMirrored = true;
     lids.push(add(new THREE.CapsuleGeometry(0.0125, 0.062, 4, 10), plain(kind.brow ?? '#2a1a14', 0.8), [x, y + 0.068, z + 0.022], [1, 1, 1], [0, 0, Math.PI / 2]));
   }
   if (kind.nose) add(ball, plain(kind.nose, 0.2), [0, 1.008, kind.noseAt ?? 0.215], [0.04, 0.029, 0.026]);
   if (kind.nostrils) for (const s of [1, -1]) add(ball, plain('#7a4a3a', 0.6), [s * 0.045, 0.965, 0.228], [0.018, 0.013, 0.01]);
   if (kind.beak) beakOf(kind.beak, add);
-  if (kind.whiskers) {
-    for (const s of [1, -1]) for (let i = 0; i < 3; i++) {
-      add(new THREE.CylinderGeometry(0.0022, 0.0012, 0.17, 5), plain('#fff8ea', 0.6), [s * 0.165, 0.985 - i * 0.022, 0.175], [1, 1, 1], [0, 0, s * (1.45 + i * 0.17)]);
-    }
-  }
+  if (kind.whiskers) add(sixWhiskers(), plain('#fff8ea', 0.6), [0, 0, 0], [1, 1, 1]).userData.notMirrored = true;
   const mouths = {};
   const beaked = Boolean(kind.beak);
   const [low, front] = kind.mouth ?? [0, 0.04];
