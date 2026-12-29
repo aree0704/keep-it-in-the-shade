@@ -128,6 +128,18 @@ float frozenBubbles( vec2 p, float cell, float most ) {
   return step( 0.36, h.z ) * ( 1.0 - smoothstep( radius - soft, radius + soft, d ) ) * ( 0.55 + 0.45 * smoothstep( 0.3, 1.0, d / max( radius, 0.001 ) ) );
 }
 
+// Pebble: the droplets that the ice maker sprinkles before a match. x: lit or shaded side of a drop, y: the drop itself, z: its luck.
+vec3 pebble( vec2 p, vec2 towardsSun, vec2 astray ) {
+  vec2 q = p / 0.052 + astray;
+  q.x += 0.5 * mod( floor( q.y ), 2.0 );
+  float seen = 1.0 - smoothstep( 0.35, 1.0, length( fwidth( p / 0.052 ) ) );
+  vec2 c = floor( q );
+  vec3 h = fract( sin( vec3( dot( c, vec2( 127.1, 311.7 ) ), dot( c, vec2( 269.5, 183.3 ) ), dot( c, vec2( 419.2, 371.9 ) ) ) ) * 43758.5453 );
+  vec2 d = ( q - c - 0.5 - ( h.xy - 0.5 ) * 0.34 ) / ( 0.20 + 0.18 * h.z );
+  float drop = 1.0 - smoothstep( 0.6, 1.15, length( d ) );
+  return vec3( drop * dot( d, normalize( towardsSun + 1e-4 ) ) * seen, ( 1.0 - smoothstep( 0.25, 0.7, length( d ) ) ) * seen, h.x );
+}
+
 vec4 paintedHouse( vec2 p, float blur ) {
   float d = length( p );
   vec4 paint = vec4( 0.0 );
@@ -242,7 +254,11 @@ Ice lookAtTheIce( vec2 p ) {
   frosted = mix( frosted, vec3( 1.0 ) * ( 0.99 - 0.13 * clamp( slope_, -0.4, 1.0 ) ), heap * 0.9 );
 
   // Shade on white ice is luminous blue; the paint and the stones keep their own colours.
-  frosted *= mix( mix( vec3( 0.61, 0.82, 1.08 ), vec3( 0.86, 0.94, 1.05 ), paint.a ), vec3( 1.12, 0.965, 0.79 ), sun );
+  frosted *= mix( mix( vec3( 0.61, 0.82, 1.08 ), vec3( 0.86, 0.94, 1.05 ), paint.a ), vec3( 1.13, 0.972, 0.80 ), sun );
+  // Where the wind took the rime, the blue of the loch comes up through the sunlit ice.
+  frosted *= mix( vec3( 1.0 ), vec3( 0.79, 0.94, 1.08 ), sun * smoothstep( 0.54, 0.36, drifts ) * ( 1.0 - paint.a ) * onSheet );
+  vec3 drops = pebble( p, sunPlan.xy, ( wide.ba - 0.5 ) * 9.0 ) * onSheet;
+  frosted *= 1.0 + drops.x * mix( 0.12, 0.34, sun ) * ( 1.0 - paint.a * 0.45 );
   // The brushes push the rime aside: a thin white ridge of powder lies along both edges of a lane.
   float powder = smoothstep( 0.01, 0.10, polish.r ) * ( 1.0 - smoothstep( 0.12, 0.34, polish.r ) ) * smoothstep( 0.34, 0.72, grain.r * 0.5 + max( there.x, back.x ) * 0.5 ) * onSheet;
   frosted = mix( frosted, vec3( 1.02 ) * mix( vec3( 0.86, 0.95, 1.08 ), vec3( 1.05, 1.0, 0.94 ), sun ), clamp( powder, 0.0, 0.85 ) );
@@ -258,6 +274,8 @@ Ice lookAtTheIce( vec2 p ) {
   float grainOfPolish = texture2D( noiseMap, vec2( p.x * 1.15 + 0.05 * wide.g, p.y * 0.034 ) + 0.61 ).r * 0.65 + texture2D( noiseMap, vec2( p.x * 3.1, p.y * 0.06 ) + 0.27 ).g * 0.35;
   ice.gleam = clear_ * ice.glass * smoothstep( 0.50, 0.72, grainOfPolish ) * ( 1.0 - paint.a * 0.6 ) * 0.42;
   ice.sparkle = ( 1.0 - ice.glass ) * smoothstep( 0.80, 0.9, texture2D( noiseMap, p * 9.3 ).b ) * 0.8;
+  // One drop in thirty stands just right and throws the sun back.
+  ice.sparkle += ( 1.0 - ice.glass ) * sun * drops.y * step( 0.975, drops.z ) * ( 4.0 - 2.6 * paint.a );
   // The sun is eating here: melt between the last grains of glass glitters.
   float melting = sun * smoothstep( 0.03, 0.14, polish.r ) * ( 1.0 - smoothstep( 0.45, 0.8, polish.r ) );
   ice.sparkle += melting * smoothstep( 0.74, 0.84, texture2D( noiseMap, p * 6.1 + 0.37 ).a ) * 7.0;

@@ -126,7 +126,7 @@ async function views() {
   await page.run('player.drawToTheTee()');
   // It needs a stone of ours as shot stone, which a tester's hand does not give in every end: up to three tries.
   let seen = false;
-  for (let tries = 0; tries < 3 && !seen; tries++) seen = await page.run(`player.until('call', 0.5, null, '.danger')`);
+  for (let tries = 0; tries < 3 && !seen; tries++) seen = await page.run(`player.until('call', 0.8, null, '.danger')`);
   say(seen, `view danger: ${await page.run(`document.querySelector('.danger')?.innerText ?? ''`)}`);
   await look('view-danger');
 }
@@ -182,7 +182,7 @@ function PLAYER_CODE() {
       send('pointermove', x, y, window);
       if (held > 0.6 && held < 0.65 && document.getElementById('help-line')?.textContent.includes('free guard')) totals.freeGuards++;
       // Like a new player it follows the advice of the help line once, and turns the curl.
-      if (held > 0.6 && p.odds && !turned && document.getElementById('help-line')?.textContent.includes('the other curl')) { press('KeyQ'); turned = true; totals.advised++; held = 0.2; } else if (held > 0.6 && p.odds) { send('pointerdown', x, y); send('pointerup', x, y, window); }
+      if (held > 0.6 && p.odds && !turned && document.getElementById('help-line')?.textContent.includes('the other curl')) { press('KeyQ'); turned = true; totals.advised++; held = 0.2; } else if (held > (teeOnly ? 1.4 : 0.6) && p.odds) { send('pointerdown', x, y); send('pointerup', x, y, window); }
     } else if (phase === 'aim' && held > 0.3) send('pointerdown', x, y);
     else if (phase === 'push') {
       const needle = parseFloat(document.querySelector('.needle').style.left);
