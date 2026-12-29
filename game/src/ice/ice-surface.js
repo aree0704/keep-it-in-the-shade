@@ -38,7 +38,7 @@ export function iceSurface(ice, look = ICE_LOOK) {
         vec2 at = seen.xy / seen.w + ice.bump * 0.05;
         vec3 mirrored = texture2D( mirrorMap, at ).rgb;
         // Pines stand dark in the glass and the sky between them clear; but the lane stays darker than frost from every side.
-        mirrored *= vec3( 0.52, 0.98, 0.96 );
+        mirrored *= vec3( 0.40, 0.92, 1.04 );
         mirrored /= 1.0 + 0.9 * max( mirrored.r, max( mirrored.g, mirrored.b ) );
         float facing = clamp( dot( normalize( vViewPosition ), normal ), 0.0, 1.0 );
         // Seen from low down the lane is almost all mirror. The dark of the pines stays, the pale sky is held back by the deep water.
@@ -46,6 +46,8 @@ export function iceSurface(ice, look = ICE_LOOK) {
         mirrored = mix( mirrored, mirrored * mirrored * vec3( 1.25, 1.55, 1.5 ), low_ );
         float sheen = ice.glass * ice.glass * mirrorStrength * ( 0.52 + 0.46 * low_ );
         outgoingLight = mix( outgoingLight, mirrored, clamp( sheen, 0.0, 0.92 ) );
+        // Polish has a grain: seen from above the bright sky is drawn out into long gleams along the way of the brushes.
+        outgoingLight += ice.gleam * vec3( 0.34, 0.62, 0.74 ) * ( 1.0 - low_ );
         outgoingLight += ice.sparkle * directLight.color * 0.35;
         if ( mirrorStrength > 5.0 ) outgoingLight = texture2D( mirrorMap, seen.xy / seen.w ).rgb;
         #include <opaque_fragment>`);
@@ -75,7 +77,7 @@ export function iceSurface(ice, look = ICE_LOOK) {
 }
 
 export const ICE_LOOK = {
-  frost: '#f3f7f9', glassDeep: '#02302f', glassPale: '#0a6460',
+  frost: '#f3f7f9', glassDeep: '#022d38', glassPale: '#0a6570',
   ringOuter: '#123c9b', ringInner: '#123c9b', button: '#bf4a1c', mirror: 0.9,
 };
 
@@ -89,7 +91,7 @@ uniform vec4 footprints[${MOST_FOOTPRINTS}];
 uniform int footprintCount;
 uniform vec3 glassDeep, glassPale, frost, ringOuter, ringInner, buttonPaint;
 uniform float mirrorStrength;
-struct Ice { vec3 color; float rough; float glass; vec2 bump; float contact; float sparkle; };
+struct Ice { vec3 color; float rough; float glass; vec2 bump; float contact; float sparkle; float gleam; };
 
 vec2 smoothIce( vec2 uv ) {
   vec2 p = uv * iceSize - 0.5;
@@ -253,6 +255,8 @@ Ice lookAtTheIce( vec2 p ) {
   ice.bump = ( fine.rg - 0.5 ) * mix( 0.10, 0.03, ice.glass ) + ( grain.rb - 0.5 ) * mix( 0.12, 0.0, ice.glass );
   // Each stroke lies at its own slight tilt, so that the mirrored pines break from stroke to stroke.
   ice.bump += vec2( back.y * 0.06, strokes * 0.16 ) * ice.glass;
+  float grainOfPolish = texture2D( noiseMap, vec2( p.x * 1.15 + 0.05 * wide.g, p.y * 0.034 ) + 0.61 ).r * 0.65 + texture2D( noiseMap, vec2( p.x * 3.1, p.y * 0.06 ) + 0.27 ).g * 0.35;
+  ice.gleam = clear_ * ice.glass * smoothstep( 0.50, 0.72, grainOfPolish ) * ( 1.0 - paint.a * 0.6 ) * 0.42;
   ice.sparkle = ( 1.0 - ice.glass ) * smoothstep( 0.80, 0.9, texture2D( noiseMap, p * 9.3 ).b ) * 0.8;
   // The sun is eating here: melt between the last grains of glass glitters.
   float melting = sun * smoothstep( 0.03, 0.14, polish.r ) * ( 1.0 - smoothstep( 0.45, 0.8, polish.r ) );

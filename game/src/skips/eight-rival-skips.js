@@ -15,7 +15,7 @@ export const RIVAL_SKIPS = [
   skip('tam', 'Tam', 'hedgehog', 'Blanks until it hurts', 'Keeps the hammer until it can take two.',
     { guards: 0.3, draws: 0.9, hits: 1.7, blanks: 5 }, 0.06, true, 0.85),
   skip('isla', 'Isla', 'owl', 'Champion of the lochs', 'Does all of it, and looks three ends ahead.',
-    { guards: 1.1, draws: 1.1, hits: 1.1 }, 0.2, true, 0.66),
+    { guards: 1.1, draws: 1.1, hits: 1.1 }, 0.2, true, 0.5),
 ];
 
 function skip(id, name, animal, way, says, taste, lanes, looksAtTheShade, shakes, habits = {}) {
