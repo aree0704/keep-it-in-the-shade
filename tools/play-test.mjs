@@ -116,7 +116,7 @@ async function views() {
     await look(`view-${name}`);
   }
   // One stone ahead: the rival's reply down our lane, drawn on the ice while a shot is called.
-  await page.run('player.aimAt(0.47, 0.5)');
+  await page.run('player.drawToTheTee()');
   say(await page.run(`player.until('call', 0.5, null, '.danger')`), `view danger: ${await page.run(`document.querySelector('.danger')?.innerText ?? ''`)}`);
   await look('view-danger');
 }
@@ -134,6 +134,7 @@ function PLAYER_CODE() {
   let held = 0;
   let spot = 0;
   let turned = false;
+  let teeOnly = false;
   // Where the test player points, in shares of the window; over the rings and a little before them.
   const SPOTS = [[0.5, 0.6], [0.44, 0.35], [0.56, 0.66], [0.52, 0.55], [0.4, 0.62]];
   // Guard, draw, hit, freeze, draw, peel, tap: every call of the card comes up again and again.
@@ -161,7 +162,8 @@ function PLAYER_CODE() {
     held += dt;
     const tag = document.getElementById('what-the-brushes-did');
     if (phase === 'settle' && held <= dt * 1.5 && !tag.hidden && tag.textContent.includes('LANE')) totals.borrowed = tag.textContent;
-    const [sx, sy] = SPOTS[spot % SPOTS.length];
+    const tee = teeOnly && game.stage.camera.position.clone().set(0, 0, 0).project(game.stage.camera);
+    const [sx, sy] = tee ? [0.5 + tee.x / 2, 0.5 - tee.y / 2] : SPOTS[spot % SPOTS.length];
     const x = sx * innerWidth;
     const y = sy * innerHeight;
     if (phase === 'call') {
@@ -185,8 +187,8 @@ function PLAYER_CODE() {
   }
   globalThis.player = {
     press: click,
-    // From now on every shot is pointed at one place of the window.
-    aimAt(x, y) { SPOTS.splice(0, SPOTS.length, [x, y]); },
+    // From now on every shot is a draw to the tee, wherever the camera shows it.
+    drawToTheTee() { teeOnly = true; CALLS_IN_TURN.splice(0, CALLS_IN_TURN.length, 2); },
     // Draws one frame and waits until it is really there; the rest of the test plays behind the curtain.
     drawOne() {
       const { stage } = game;
