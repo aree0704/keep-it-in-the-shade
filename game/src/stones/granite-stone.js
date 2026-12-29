@@ -5,8 +5,10 @@ import { cloudyNoise } from '../ice/cloudy-noise.js';
 
 const PAINT = { red: '#d3141f', gold: '#ffcc00' };
 // The handle is a shade lighter than the collar and lies in a dark bed: from far above it still reads as a handle.
-const HANDLE = { red: '#f0343a', gold: '#ffdf4a' };
-const BED = { red: '#5c060c', gold: '#8a5a00' };
+const HANDLE = { red: '#ff4538', gold: '#ffe768' };
+const BED = { red: '#4a0408', gold: '#6e4600' };
+// Pale granite all round needs a broad collar in it, or the owner's colour gets lost from far above.
+const COLLAR_WIDER = 1.08;
 let parts = null;
 
 export function graniteStone(side) {
@@ -36,9 +38,9 @@ function makeParts() {
   const collar = new THREE.LatheGeometry([
     [0.111, 0.108], [0.1125, 0.1125], [0.110, 0.1175], [0.103, 0.1215], [0.094, 0.1225], [0.090, 0.1200], [0.086, 0.1200], [0.082, 0.1235],
     [0.060, 0.1275], [0.046, 0.1285], [0.040, 0.1315], [0.030, 0.1330], [0.0001, 0.1335],
-  ].map(([x, y]) => new THREE.Vector2(x, y)), 64);
+  ].map(([x, y]) => new THREE.Vector2(x * COLLAR_WIDER, y)), 64);
   const bend = new THREE.CatmullRomCurve3([[-0.006, 0, -0.052], [-0.004, 0.034, -0.05], [0, 0.05, -0.03], [0, 0.055, 0.02], [0, 0.054, 0.082]].map((p) => new THREE.Vector3(...p)));
-  const handle = new THREE.TubeGeometry(bend, 30, 0.0175, 14);
+  const handle = new THREE.TubeGeometry(bend, 30, 0.0195, 14);
   roundTheEnd(handle, bend, 30, 14);
   const both = (colors, make) => ({ red: make(colors.red), gold: make(colors.gold) });
   return { body, collar, handle, bed: bedOfTheHandle(), granite: granite(), paint: both(PAINT, paint), handles: both(HANDLE, paint), beds: both(BED, matt) };
@@ -46,7 +48,7 @@ function makeParts() {
 
 // A flat rounded bar on top of the collar, a finger wider than the handle all round.
 function bedOfTheHandle() {
-  const half = 0.031;
+  const half = 0.034;
   const shape = new THREE.Shape();
   shape.absarc(0, 0.062, half, 0, Math.PI, false);
   shape.absarc(0, -0.056, half, Math.PI, Math.PI * 2, false);
@@ -77,7 +79,7 @@ function paint(color) {
 }
 
 function granite() {
-  const material = new THREE.MeshStandardMaterial({ color: '#474f59', roughness: 0.3 });
+  const material = new THREE.MeshStandardMaterial({ color: '#828d98', roughness: 0.3 });
   return litByTheSameSun(material, function speckle(shader) {
     shader.uniforms.stoneNoise = { value: cloudyNoise() };
     shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest;')
