@@ -44,7 +44,7 @@ Node 22, no install, no build step, no network. `node main.ts` hands in the entr
 | **Sweep** | Hold while the stone runs. The bright solid line is the way your brushes made; the dark dashes and the ghost stone are the way and the end without them, and a bracket measures the distance between. `B`: one brush or two. Sweepers tire. |
 | **Plan** | The signs on the bank ("SUN HERE AT END 7") and the dotted red line show where the shade will end. `M` looks down from above. |
 | **Score** | The club board: points stand in the middle row, and under the total it has reached each club hangs a card with the number of the end. The score itself is written big at the right. |
-| **Other** | `F` faster, `P` pause, `U` take back in practice, `Esc` back. |
+| **Other** | `F` faster; a click goes on while the rival gets ready, while an end is counted and in the quiet minute. `P` pause, `U` take back in practice, `Esc` back. |
 
 The curling is the real sport's: eight stones a side, one side scores in an end, the side that scored throws first next, a blank end keeps the
 hammer, and until the sixth stone no rival guard may be knocked out. A draw takes 13 to 14 seconds from hog line to hog line and curls late.

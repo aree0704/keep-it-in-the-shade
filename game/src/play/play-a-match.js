@@ -329,6 +329,9 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
       if (phase === 'call' && call) { lockedX = input.x; change('aim'); sounds.tick(); } else if (phase === 'aim' && since > 0.12) change('push');
       else if (phase === 'settle' && since > 0.3) next();
       else if (phase === 'count' && since > 1) startRest();
+      // Whoever has seen enough goes on: the rival lets go at once, the rest of the quiet minute passes in one breath.
+      else if (phase === 'watch' && since > 0.5) release(thrown.speed);
+      else if (phase === 'rest' && since > 0.8) since = REST_PARTS * 0.55 + 0.7;
     }
     if (name === 'release' && phase === 'push') {
       if (since < 0.12) { change('aim'); return; }
@@ -452,7 +455,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
       run: mine ? '<b>Hold</b> to sweep: farther, straighter, and the lane stays while the shade keeps it. B: one brush or two. F: faster.' : `${rival.name}: ${call ? nameOfCall(call) : 'on its way'}${danger}. F: faster.`,
       think: `${rival.name} looks at the ice and the clock\u2026`,
       watch: call ? `${rival.name} calls: ${nameOfCall(call)}${odds ? `, ${Math.round(odds.made * 100 / odds.trials)} in 100` : ''}${danger}` : '',
-      settle: '', count: endWords(), rest: `The quiet minute: the shade moves on, lanes in the sun cloud over. <b>${lanesLeft.toFixed(0)}\u00a0m</b> of lane are left.`,
+      settle: '', count: endWords(), rest: `The quiet minute: the shade moves on, lanes in the sun cloud over. <b>${lanesLeft.toFixed(0)}\u00a0m</b> of lane are left. Click: go on.`,
     }[phase];
     helpLine.hidden = !words;
     if (words && helpLine.innerHTML !== words) helpLine.innerHTML = words;

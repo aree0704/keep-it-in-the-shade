@@ -76,7 +76,7 @@ export function titleAndMenus(game) {
         <tr><td><b>Lanes</b></td><td>They serve both sides. The call tells how much of a lane will last and what the rival can do down it; on the small map the amber ones are lost by the next end. Shut a lane with a guard, open it with a peel.</td></tr>
         <tr><td><b>Score</b></td><td>Eight stones a side. One side scores: a point for each stone nearer the tee than the rival\u2019s best. Who scores gives the hammer, the last stone, away; a blank end keeps it.</td></tr>
         <tr><td><b>Guards</b></td><td>Until the sixth stone of an end no rival guard may be knocked out; it would be put back.</td></tr>
-        <tr><td><b>Other</b></td><td>M view from above, F faster, P pause, U take back in practice, Esc back.</td></tr></table>
+        <tr><td><b>Other</b></td><td>M view from above, F faster, a click goes on when the rival throws or an end is counted, P pause, U take back in practice, Esc back.</td></tr></table>
         <div class="menu">${button('back', 'BACK')}</div></div>`, { back });
     },
     options(back) {
@@ -92,7 +92,7 @@ export function titleAndMenus(game) {
         <div class="menu">${button('back', 'BACK')}</div></div>`, { help: set('help'), level: set('level'), rivalPace: set('rivalPace'), sound: set('sound'), music: set('music'), detail: set('detail'), back });
     },
     pause(carryOn) {
-      open(`<h1>PAUSED</h1><div class="menu">${button('on', 'CARRY ON')}${button('help', 'HOW IT WORKS')}${button('options', 'OPTIONS')}${button('restart', 'START THIS AGAIN')}${button('leave', 'LEAVE', 'the match is kept')}</div>`, {
+      open(`<h1>PAUSED</h1><div class="menu">${button('on', 'CARRY ON')}${button('help', 'HOW IT WORKS')}${button('options', 'OPTIONS')}${button('restart', 'START THIS AGAIN')}${button('leave', 'LEAVE', game.keepsThis() ? 'the match is kept' : '')}</div>`, {
         on: carryOn, help: () => screens.help(() => screens.pause(carryOn)), options: () => screens.options(() => screens.pause(carryOn)), restart: () => game.restart(), leave: () => game.leave(),
       });
     },

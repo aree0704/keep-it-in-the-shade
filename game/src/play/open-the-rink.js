@@ -74,6 +74,7 @@ export function openTheRink() {
       document.getElementById('hook').hidden = true;
     },
     restart() { lastSetup.again ? lastSetup.again() : lastSetup.mode === 'bonspiel' ? game.bonspiel.play(lastSetup.bonspiel) : game.match({ rival: lastSetup.rival.id, loch: lastSetup.match.loch.id, ends: lastSetup.match.ends, friend: lastSetup.humans.gold ? 1 : 0 }); },
+    keepsThis: () => Boolean(lastSetup?.keep),
     leave() { playing?.stop(); playing = null; paused = false; toTitle(); },
   };
   game.bonspiel = bonspielOfTwelveDays(game);

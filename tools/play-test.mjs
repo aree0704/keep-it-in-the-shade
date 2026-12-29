@@ -66,10 +66,15 @@ async function match() {
 }
 
 async function modes() {
-  await page.run('keepItInTheShade.quick()');
+  await page.run('player.hurry(false); keepItInTheShade.quick()');
   const quick = await page.run('player.play(9)');
-  say(quick.over && !quick.stuck, `a quick end: ${quick.said}, ${quick.stones} stones, ${quick.minutes.toFixed(1)} minutes of play`);
+  say(quick.over && !quick.stuck && quick.minutes < 2, `a quick end is scored within two minutes: ${quick.said}, ${quick.stones} stones, ${quick.minutes.toFixed(1)} minutes of play`);
   await page.run('keepItInTheShade.leave()');
+  // A player in a hurry clicks on whenever a click goes on.
+  await page.run(`keepItInTheShade.match({ rival: 'morag', loch: 'longwood', ends: 4, friend: 0 }); player.hurry(true)`);
+  const brisk = await page.run('player.play(20, 9)');
+  say(!brisk.stuck && brisk.firstEnd > 0, `a full first end in a hurry: ${(brisk.firstEnd / 60).toFixed(1)} minutes of play`);
+  await page.run('player.hurry(false); keepItInTheShade.leave()');
   for (const [what, start] of [['practice', 'keepItInTheShade.practice()'], ['the first problem', 'keepItInTheShade.problem(0)'], ['the last problem', 'keepItInTheShade.problem(35)'], ['a Bonspiel day', 'keepItInTheShade.bonspiel.play(0)'], ['a friend at the keyboard', `keepItInTheShade.match({ rival: 'isla', loch: 'clockhand', ends: 4, friend: 1 })`]]) {
     await page.run(start);
     const state = await page.run('player.play(5, 3)');
@@ -168,6 +173,7 @@ function PLAYER_CODE() {
   let spot = 0;
   let turned = false;
   let teeOnly = false;
+  let hurried = false;
   // Where the test player points, in shares of the window; over the rings and a little before them.
   const SPOTS = [[0.5, 0.6], [0.44, 0.35], [0.56, 0.66], [0.52, 0.55], [0.4, 0.62]];
   // Guard, draw, hit, freeze, draw, peel, tap: every call of the card comes up again and again.
@@ -215,6 +221,7 @@ function PLAYER_CODE() {
       const wants = p.running.stone.y > -18 && p.running.stone.y < -8;
       if (wants !== p.sweepsNow) { send(wants ? 'pointerdown' : 'pointerup', x, y, wants ? canvas : window); p.sweepsNow = wants; }
     }
+    if (hurried && ((phase === 'watch' && held > 0.6) || (phase === 'settle' && held > 0.8) || (phase === 'count' && held > 1.5) || (phase === 'rest' && held > 1))) { send('pointerdown', x, y); send('pointerup', x, y, window); }
     game.tick(dt);
     totals.minutes += dt / 60;
     if (!totals.firstEnd && p.match.card.length) totals.firstEnd = totals.minutes * 60;
@@ -222,6 +229,8 @@ function PLAYER_CODE() {
   }
   globalThis.player = {
     press: click,
+    // In a hurry or not; the clock of the first end starts again.
+    hurry(on) { hurried = on; totals.minutes = 0; totals.firstEnd = 0; },
     // From now on every shot is a draw to the tee, wherever the camera shows it.
     drawToTheTee() { teeOnly = true; CALLS_IN_TURN.splice(0, CALLS_IN_TURN.length, 2); },
     // Draws one frame and waits until it is really there; the rest of the test plays behind the curtain.
