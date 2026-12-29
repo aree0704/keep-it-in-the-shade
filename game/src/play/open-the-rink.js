@@ -16,6 +16,7 @@ import { bonspielOfTwelveDays } from '../bonspiel/twelve-winter-days.js';
 import { LAST_STONE_PROBLEMS } from '../problems/thirty-six-last-stones.js';
 import { setTheProblem, isSolved } from '../problems/set-the-last-stone.js';
 import { PLACES, cameraWalk } from '../camera/where-the-camera-stands.js';
+import { lighterPictureWhenSlow } from '../camera/lighter-picture-when-slow.js';
 import { aGameOnTheTitle } from '../screens/a-game-on-the-title.js';
 
 export function openTheRink() {
@@ -32,10 +33,18 @@ export function openTheRink() {
   let paused = false;
   let lastSetup = null;
   let title = null;
+  // A machine that cannot keep up gets a lighter picture for this visit; a new choice in the options is tried in full.
+  let lighter = 1;
+  let chosen = options.detail;
 
   const game = {
     saver, options, sounds, tune, stage, byHand: false, problems: LAST_STONE_PROBLEMS,
-    optionsChanged() { saver.keep('options', options); sounds.loudness(); fit(); },
+    optionsChanged() {
+      if (options.detail !== chosen) { chosen = options.detail; lighter = 1; }
+      saver.keep('options', options);
+      sounds.loudness();
+      fit();
+    },
     start(setup) {
       playing?.stop();
       title = null;
@@ -107,12 +116,14 @@ export function openTheRink() {
   }
 
   const walk = cameraWalk(stage.camera);
-  function fit() { stage.resize(innerWidth, innerHeight, options.detail); }
+  function fit() { stage.resize(innerWidth, innerHeight, Math.min(options.detail, lighter)); }
   addEventListener('resize', fit);
   fit();
   toTitle();
   let before = performance.now();
+  const watch = lighterPictureWhenSlow((detail) => { lighter = detail; fit(); });
   function frame(now) {
+    if (!game.byHand && !document.hidden) watch((now - before) / 1000, Math.min(options.detail, lighter));
     const dt = Math.min(0.05, Math.max(0, (now - before) / 1000));
     before = now;
     if (!game.byHand) game.tick(dt);
