@@ -13,12 +13,12 @@ export function standingScoreboard() {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.12), litByTheSameSun(new THREE.MeshStandardMaterial({ map: texture, roughness: 0.75 }), undefined, 0.6));
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.2 * BOARD_SIZE[1] / BOARD_SIZE[0]), litByTheSameSun(new THREE.MeshStandardMaterial({ map: texture, roughness: 0.75 }), undefined, 0.6));
   face.position.set(0, HANGS, 0.11);
-  const back = new THREE.Mesh(roundedBlock(3.4, 1.32, 0.09, 0.03), plain('#7c4a25', 0.8));
+  const back = new THREE.Mesh(roundedBlock(3.4, 1.53, 0.09, 0.03), plain('#7c4a25', 0.8));
   back.position.set(0, HANGS, 0);
   const roof = new THREE.Mesh(roundedBlock(3.65, 0.1, 0.42, 0.04), plain('#f3f6f8', 0.95));
-  roof.position.set(0, HANGS + 0.73, 0.04);
+  roof.position.set(0, HANGS + 0.83, 0.04);
   group.add(face, back, roof);
   for (const s of [1, -1]) {
     const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, HANGS + 0.75, 0.12), plain('#6b3f1f', 0.85));
@@ -40,4 +40,4 @@ export function standingScoreboard() {
 }
 
 // The board hangs high enough for everybody who stands before it to be seen below the numbers.
-const HANGS = 1.62;
+const HANGS = 1.74;

@@ -3,7 +3,7 @@ import { hourNow } from '../match/whole-match.js';
 import { HAMMER_CALL, RIVAL, endSixUntilTheHammerStone, theHammerStone } from './one-match-in-four-pictures.js';
 import { brushReading, restFromHere, whatTheBrushesChanged } from '../play/what-the-brushes-changed.js';
 import { whereItWouldHaveStopped } from '../play/the-stone-nobody-swept.js';
-import { bracketBetween, theWayTheBrushesMade } from '../play/the-way-the-brushes-made.js';
+import { bracketBetween, ringWhereItRests, theWayTheBrushesMade } from '../play/the-way-the-brushes-made.js';
 import { diceOfTheDay } from '../skips/dice-of-the-day.js';
 import { onTheScreen } from '../camera/where-the-camera-stands.js';
 import { nameOfCall } from '../play/call-from-the-mouse.js';
@@ -31,14 +31,19 @@ export const coverShot = {
         // One of Bracken's club has come down to the edge of the ice to see it; the rest have gone for tea.
         for (const { one, n } of show.life.watchers) {
           one.root.visible = n === 2;
-          if (n === 2) one.root.position.set(Math.sign(one.root.position.x) * 4.05, 0, 3.05);
+          if (n === 2) one.root.position.set(Math.sign(one.root.position.x) * 3.2, 0.025, 2.75);
         }
+        const [guest] = show.life.watchers.filter(({ one }) => one.root.visible);
+        // The planks lie along the side line, whichever way their guest is turned.
+        guest.planks.rotation.y = -guest.one.root.rotation.y;
+        stage.footprints.push({ x: guest.one.root.position.x, y: -guest.one.root.position.z, radius: 0.55, dark: 0.45 });
         show.life.dog.group.visible = false;
         show.life.kettle.visible = false;
         // The painted board hangs in the corner of the picture already.
         show.life.board.group.visible = false;
         const beside = twin.rest.x - 1.02;
-        bracketBetween(show.lines, twin.rest.y, coming.y, beside, 0.34);
+        bracketBetween(show.lines, twin.rest, coming, beside);
+        ringWhereItRests(show.lines, coming);
         const tag = (kind, words, x, y) => {
           const place = onTheScreen(stage.camera, x, 0, y, innerWidth, innerHeight);
           const one = document.createElement('div');

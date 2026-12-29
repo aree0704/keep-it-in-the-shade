@@ -146,11 +146,12 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     const oddsOf = (what, throwIt, trials, dice = newDice()) => trueOdds(what, throwIt, situation, human() ? hand.spread() : rival.hand, (s, attempt, sweep) => playInTheHead(s, attempt, { sweep, dt: 1 / 20 }), dice, trials);
     const wanted = human() ? 100 : SAFE.trials;
     // The throw as it was called: the broom may be moved while the counting goes on.
-    tally ??= { made: 0, swept: 0, trials: 0, dice: newDice(), thrown: { ...thrown } };
+    tally ??= { made: 0, swept: 0, trials: 0, lies: new Array(9).fill(0), dice: newDice(), thrown: { ...thrown } };
     const part = oddsOf(call, tally.thrown, Math.min(portion, wanted - tally.trials), tally.dice);
     for (const n of ['made', 'swept', 'trials']) tally[n] += part[n];
+    part.lies.forEach((often, n) => { tally.lies[n] += often; });
     if (tally.trials < wanted) return;
-    odds = { ...part, made: tally.made, swept: tally.swept, trials: tally.trials };
+    odds = { ...part, made: tally.made, swept: tally.swept, trials: tally.trials, lies: tally.lies };
     tally = null;
     advice = '';
     // The rest of the thinking waits for the next frames, one small step in each, so that the picture never stands still.
@@ -267,7 +268,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     // Now the distance can be seen on the ice: from the ghost to the stone, beside the lane.
     if (changed && changed.farther > 0.4 && twin.rest.y > -6.4) {
       const side = Math.sign(twin.rest.x - run.stone.x) || 1;
-      bracketBetween(show.lines, twin.rest.y, run.stone.y, Math.max(-2.3, Math.min(2.3, twin.rest.x + side * 0.6)), -side * 0.3);
+      bracketBetween(show.lines, twin.rest, run.stone, Math.max(-2.3, Math.min(2.3, twin.rest.x + side * 0.6)));
     }
     brushTag.hidden = !run.said;
     brushTag.textContent = run.said;

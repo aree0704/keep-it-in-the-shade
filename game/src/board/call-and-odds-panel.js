@@ -23,5 +23,11 @@ export function callAndOddsPanel(place, onPick) {
 export function oddsText(odds) {
   if (!odds) return 'Point at the ice and click to call the shot.';
   const better = odds.swept > odds.made ? `, <b>${odds.swept}</b> with the brushes` : '';
-  return `<b>${odds.made}</b> of ${odds.trials} of your throws ${odds.says}${better}`;
+  return `<b>${odds.made}</b> of ${odds.trials} of your throws ${odds.says}${better}${worth(odds)}`;
+}
+
+// What the shot wins: the most points that lie there in at least one throw of five, and how often.
+function worth({ lies, trials }) {
+  const points = lies.findLastIndex((often) => often >= trials / 5);
+  return points > 0 ? `. For <b>${points}</b>: ${lies[points]} in ${trials}` : '';
 }

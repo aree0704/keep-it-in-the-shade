@@ -13,9 +13,14 @@ export function scoreTheEnd(stones) {
   return { side, points: counting.length, counting: counting.map((s) => s.stone), order: inHouse };
 }
 
-// The two stones the measuring stick is laid over: the last that counts and the rival's best.
+// The two stones the measuring stick is laid over: the rival's best, and the last stone that beats it or the first that misses.
 export function closestCall(result) {
-  const last = result.order.filter((s) => s.stone.side === result.side)[result.points - 1];
+  const own = result.order.filter((s) => s.stone.side === result.side);
   const rival = result.order.find((s) => s.stone.side !== result.side);
-  return last && rival ? { counts: last, doesNot: rival, by: rival.distance - last.distance } : null;
+  const last = own[result.points - 1];
+  const next = own[result.points];
+  if (!last || !rival) return null;
+  const by = rival.distance - last.distance;
+  if (next && next.distance - rival.distance < by) return { near: rival, far: next, by: next.distance - rival.distance, missed: result.points + 1 };
+  return { near: last, far: rival, by, missed: 0 };
 }

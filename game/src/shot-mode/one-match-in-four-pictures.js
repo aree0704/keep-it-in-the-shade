@@ -7,19 +7,20 @@ import { matchAtEnd, playCall, playList } from './scripted-player.js';
 
 export const RIVAL = rivalById('bracken');
 
-// End 6, RED 2 GOLD 3, the otters hold the hammer: gold throws first, red last.
-export function endSixUntilThePlan(seed) {
+// End 6, RED 2 GOLD 3, the otters hold the hammer: gold throws first, red last. Gold lies shot, and red's sixth stone is to come.
+export function endSixUntilTheChoice(seed) {
   const match = matchAtEnd({ loch: lochById('longwood'), ends: 8, seed: seed + 7, hammer: 'red', end: 6 });
   match.ice.polish.fill(0);
-  playList(match, BEFORE_THE_PLAN);
-  // Gold's seventh stone went through the rings and out.
-  match.stonesPlayed = 13;
+  playList(match, BEFORE_THE_CHOICE);
   return match;
 }
 
-// Red guards its own lane, gold puts its last stone in front of the button, and the hammer stone is all that is left.
+// Red draws down its lane, gold's reply goes through the rings and out, red guards the lane, gold puts its last stone
+// in front of the button, and the hammer stone is all that is left.
 export function endSixUntilTheHammerStone(seed) {
-  const match = endSixUntilThePlan(seed);
+  const match = endSixUntilTheChoice(seed);
+  playCall(match, DRAW_DOWN_OUR_LANE);
+  match.stonesPlayed = 13;
   playCall(match, GUARD_THE_LANE);
   playCall(match, { kind: 'guard', x: -0.27, y: -4.55, turn: 1 });
   return match;
@@ -50,16 +51,18 @@ export function endSevenUntilTheTakeOut(seed) {
   return match;
 }
 
-export const GUARD_THE_LANE = { kind: 'guard', x: 1.26, y: -3.2, turn: -1 };
+export const DRAW_DOWN_OUR_LANE = { kind: 'draw', x: 0.85, y: -0.15, turn: -1 };
+export const HIT_ON_THE_FROST = { kind: 'hit', x: -0.88, y: 0.71, turn: 1 };
+export const GUARD_THE_LANE = { kind: 'guard', x: 1.1, y: -3.2, turn: -1 };
 export const HAMMER_CALL = { kind: 'draw', x: 0, y: 0, turn: -1, swept: true };
 export const HAMMER_THROW = { broom: 0.57, speed: 1.927, turn: -1 };
 
-const BEFORE_THE_PLAN = [
-  { kind: 'draw', x: -0.9, y: 0.98, turn: 1 }, { kind: 'draw', x: 0.95, y: 1.05, turn: 1 },
-  { kind: 'draw', x: -1.32, y: 0.62, turn: -1 }, { kind: 'draw', x: -0.35, y: 1.6, turn: 1 },
-  { kind: 'draw', x: 0.4, y: 1.45, turn: 1, skip: 6 },
-  // Red's best stone comes down a lane swept from far out: the shade keeps that lane for whoever throws next.
-  { kind: 'draw', x: 1.15, y: -0.42, turn: -1, swept: true, brush: [-22, -1.1] },
+const BEFORE_THE_CHOICE = [
+  { kind: 'draw', x: -0.9, y: 0.98, turn: 1 }, { kind: 'draw', x: -0.35, y: 1.6, turn: 1 },
+  { kind: 'draw', x: -1.32, y: 0.4, turn: -1 },
+  // Red's stone is swept from far out: the shade keeps that lane for whoever throws next.
+  { kind: 'draw', x: 0.75, y: 0.655, turn: -1, skip: 4, swept: true, brush: [-22, -1.1] },
+  { kind: 'draw', x: 0.4, y: 1.45, turn: 1, skip: 2 },
 ];
 
 // End 7: Bracken holds the hammer, so red throws first. Gold's last stone was swept out into the sun.

@@ -1,7 +1,11 @@
 // Names the risk of a called shot from its own trials: the same throw, played again and again with the hand's true error.
+import { scoreTheEnd } from './score-the-end-nearest-stones-count.js';
+
 export function trueOdds(call, thrown, situation, hand, playOnce, luck, trials = 100) {
   let made = 0;
   let swept = 0;
+  // How often the thrower's side lies one, two, three or more when the stones have come to rest: what the shot is worth.
+  const lies = [trials, 0, 0, 0, 0, 0, 0, 0, 0];
   for (let i = 0; i < trials; i++) {
     const attempt = {
       ...thrown,
@@ -9,10 +13,17 @@ export function trueOdds(call, thrown, situation, hand, playOnce, luck, trials =
       lineError: luck.bell() * hand.line,
       luck: luck.bell() * hand.frost,
     };
-    if (didItWork(call, situation, playOnce(situation, attempt, 0))) { made++; swept++; continue; }
+    const after = playOnce(situation, attempt, 0);
+    for (let n = pointsLying(after.stones, situation.side); n > 0; n--) lies[n]++;
+    if (didItWork(call, situation, after)) { made++; swept++; continue; }
     if (didItWork(call, situation, playOnce(situation, attempt, 0.6))) swept++;
   }
-  return { made, swept, trials, says: WHAT_COUNTS[call.kind] };
+  return { made, swept, trials, lies, says: WHAT_COUNTS[call.kind] };
+}
+
+export function pointsLying(stones, side) {
+  const count = scoreTheEnd(stones);
+  return count.side === side ? count.points : 0;
 }
 
 export const WHAT_COUNTS = {

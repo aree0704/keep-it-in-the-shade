@@ -61,11 +61,12 @@ export function twoCrews(scene, rivalKind) {
     const far = view.far ?? -1;
     const facingTee = (x, y) => Math.atan2(-x, -y);
     const round = (one, x, y, pose, face) => put(one, far * x, y, facingTee(far * x, y), pose, face);
-    round(lost.skip, 0.42, 0.92, POSES.measure(t), 'grit');
-    round(won.skip, -0.95, 1.2, POSES.point(t), 'smile');
-    round(won.sweeperB, 2.2, -1.75, POSES.cheer(t + 0.25), 'shout');
-    round(lost.sweeperA, 0.55, 2.3, POSES.groan(t), 'groan');
-    round(lost.sweeperB, -0.35, 2.5, POSES.watch(t), 'groan');
+    // The rings stay free: one kneels behind the tee with the stick, everybody else stands outside the painted house.
+    round(lost.skip, 0.05, 1.5, POSES.measure(t), 'grit');
+    round(won.skip, -2.3, 0.75, POSES.point(t), 'smile');
+    round(won.sweeperB, 2.3, -1.45,POSES.cheer(t + 0.25), 'shout');
+    round(lost.sweeperA, -0.95, 2.6, POSES.groan(t), 'groan');
+    round(lost.sweeperB, -1.9, 2.75, POSES.watch(t), 'groan');
     // The one who hung the card steps aside after a moment and turns round: nobody stands in front of the numbers.
     if (view.winner && view.seconds < 0.9) put(won.sweeperA, far * 2.55, 3.6, far * 1.9, POSES.hangCard(t), 'smile');
     else if (view.winner) round(won.sweeperA, 2.55, 3.6, POSES.cheer(t + 0.6), 'smile');

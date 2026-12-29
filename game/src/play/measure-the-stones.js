@@ -11,7 +11,7 @@ export function measureOverTheStones(scene, count) {
     group.add(ring, numberOver(i + 1, s));
   });
   const close = closestCall(count);
-  if (close) for (const { stone, distance } of [close.counts, close.doesNot]) {
+  if (close) for (const { stone, distance } of [close.near, close.far]) {
     const stick = new THREE.Mesh(new THREE.BoxGeometry(distance, 0.012, 0.035), plain('#b9793f', 0.6));
     stick.position.set(stone.x / 2, 0.215, -stone.y / 2);
     stick.rotation.y = Math.atan2(stone.y, stone.x);

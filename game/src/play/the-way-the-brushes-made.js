@@ -8,19 +8,29 @@ export function theWayTheBrushesMade(lines, path, stone, from) {
   lines.lay('swept-end', ringAround(stone.x, stone.y, 0.205), LOOK.ring);
 }
 
-// The bracket stands beside the lane, from the place where the ghost lies to the place where the stone comes to rest.
-export function bracketBetween(lines, from, to, x, arm) {
-  const parts = [[[x, from], [x, to]], [[x - arm * 0.12, from], [x + arm, from]], [[x - arm * 0.12, to], [x + arm, to]]];
+// The bracket stands beside the lane at x and reaches with one arm to the ghost, with the other to the place where the stone rests.
+export function bracketBetween(lines, ghost, rest, x) {
+  const armTo = (stone) => [[x, stone.y], [stone.x + Math.sign(x - stone.x) * 0.2, stone.y]];
+  const parts = [[[x, ghost.y], [x, rest.y]], armTo(ghost), armTo(rest)];
   parts.forEach((part, i) => {
-    lines.lay(`bracket-edge-${i}`, part, LOOK.bracketEdge);
-    lines.lay(`bracket-${i}`, part, LOOK.bracket);
+    lines.lay(`bracket-edge-${i}`, part, i ? LOOK.armEdge : LOOK.bracketEdge);
+    lines.lay(`bracket-${i}`, part, i ? LOOK.arm : LOOK.bracket);
   });
+}
+
+// While the stone still runs: a thin ring on the ice where it will come to rest.
+export function ringWhereItRests(lines, rest) {
+  lines.lay('rest-edge', ringAround(rest.x, rest.y, 0.19), LOOK.bracketEdge);
+  lines.lay('rest', ringAround(rest.x, rest.y, 0.19), LOOK.bracket);
 }
 
 export function liftTheSweptWay(lines) {
   lines.lift('swept');
   lines.lift('swept-edge');
-  lines.lift('swept-end');  for (let i = 0; i < 3; i++) { lines.lift(`bracket-${i}`); lines.lift(`bracket-edge-${i}`); }
+  lines.lift('swept-end');
+  lines.lift('rest');
+  lines.lift('rest-edge');
+  for (let i = 0; i < 3; i++) { lines.lift(`bracket-${i}`); lines.lift(`bracket-edge-${i}`); }
 }
 
 const LOOK = {
@@ -30,4 +40,6 @@ const LOOK = {
   ring: { color: '#ffffff', wide: 0.06, strength: 1, height: 0.0068 },
   bracketEdge: { color: '#0b2545', wide: 0.13, strength: 1, height: 0.005 },
   bracket: { color: '#ffffff', wide: 0.055, strength: 1, height: 0.0065 },
+  armEdge: { color: '#0b2545', wide: 0.095, strength: 1, height: 0.005 },
+  arm: { color: '#ffffff', wide: 0.038, strength: 1, height: 0.0065 },
 };

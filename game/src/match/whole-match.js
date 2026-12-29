@@ -3,7 +3,7 @@ import { STONES_A_SIDE, STONES_AN_END, newStone, whoThrows } from '../rules/sixt
 import { scoreTheEnd } from '../rules/score-the-end-nearest-stones-count.js';
 import { hammerAfter, whatTheEndWas } from '../rules/hammer-passes-to-the-side-that-did-not-score.js';
 import { breaksTheGuardRule, guardsUnderProtection } from '../rules/free-guard-zone.js';
-import { brushTheIce, frostedSheet, polishAt } from '../rules/brush-trail-polishes-a-lane.js';
+import { brushTheIce, frostedSheet, polishAt, wearThePebble } from '../rules/brush-trail-polishes-a-lane.js';
 import { letTheSunWork } from '../rules/sun-takes-the-lane-shade-keeps-it.js';
 import { hourOfDay, shadeAtEnd } from '../rules/where-the-shade-will-be-next-end.js';
 import { slideTheStone } from '../rules/stone-slides-slows-and-curls-late.js';
@@ -123,6 +123,8 @@ export function runOneStep(match) {
     const c = Math.round((run.stone.x - match.ice.left) / match.ice.cell - 0.5);
     const r = Math.round((run.stone.y - match.ice.start) / match.ice.cell - 0.5);
     const under = Math.max(0, r) * match.ice.columns + Math.min(99, Math.max(0, c));
+    // Once for every row of cells that the stone crosses.
+    if (r !== run.wornRow) { run.wornRow = r; wearThePebble(match.ice, run.stone.x, run.stone.y); }
     if (run.iceBefore[under] > 0.4) {
       run.oldLaneMetres += gone;
       if (match.sweptBy[under] === (run.side === 'red' ? 2 : 1)) run.borrowedMetres += gone;

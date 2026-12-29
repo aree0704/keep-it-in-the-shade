@@ -35,9 +35,11 @@ export function bankLife(loch, rivalKind) {
     const one = animalInHatAndScarf(kind, side);
     set(one.root, far * x, y, towardsRings(far * x, y));
     one.root.scale.setScalar(1.2);
+    const planks = planksToStandOn();
+    one.root.add(planks);
     one.pose(POSES.watch(n * 1.7, { lean: 0 }));
     one.face(n % 2 ? 'smile' : 'shout');
-    return { one, n };
+    return { one, n, planks };
   });
   group.add(reedsAlongTheBank());
   const breath = breathInTheAir();
@@ -58,6 +60,18 @@ export function bankLife(loch, rivalKind) {
 }
 
 const boards = () => plain('#8c5c36', 0.85);
+
+// Whoever watches stands on a few planks, laid on the snow against cold feet.
+function planksToStandOn() {
+  const p = new THREE.Group();
+  for (let i = 0; i < 4; i++) {
+    const plank = new THREE.Mesh(roundedBlock(0.74 + (i % 2) * 0.05, 0.022, 0.15, 0.008), plain(i % 2 ? '#c99a62' : '#b98650', 0.85));
+    plank.position.set((i % 3) * 0.02 - 0.02, -0.012, i * 0.165 - 0.25);
+    p.add(plank);
+  }
+  p.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  return p;
+}
 
 function hut() {
   const h = new THREE.Group();

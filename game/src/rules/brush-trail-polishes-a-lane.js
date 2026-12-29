@@ -17,7 +17,17 @@ export function brushTheIce(ice, x, y, strokes, brushes = 2) {
       const before = ice.polish[i];
       ice.polish[i] = before + (1 - before) * gain;
       ice.fresh[i] = Math.max(ice.fresh[i], edge * Math.min(1, gain * 6));
+      ice.worn[i] = Math.max(ice.worn[i], edge * 0.55);
     }
+  }
+}
+
+// A stone wears the pebble where it runs. That changes nothing in play: it is the faint traffic of the day on the ice.
+export function wearThePebble(ice, x, y) {
+  const r = Math.round((y - ice.start) / ice.cell - 0.5);
+  if (r < 0 || r >= ice.rows) return;
+  for (let c = Math.round((x - ice.left) / ice.cell - 0.5) - 2, n = 0; n < 5; c++, n++) {
+    if (c >= 0 && c < ice.columns) ice.worn[r * ice.columns + c] += (1 - ice.worn[r * ice.columns + c]) * (n === 2 ? 0.2 : 0.13);
   }
 }
 
@@ -30,6 +40,7 @@ export function frostedSheet(cell = 0.05, left = -2.5, start = -40, width = 5, l
     cell, left, start, columns, rows,
     polish: new Float32Array(columns * rows),
     fresh: new Float32Array(columns * rows),
+    worn: new Float32Array(columns * rows),
   };
 }
 

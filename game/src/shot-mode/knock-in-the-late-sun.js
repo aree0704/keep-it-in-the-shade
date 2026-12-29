@@ -31,7 +31,7 @@ export const knockShot = {
         const place = document.getElementById('what-the-brushes-did');
         place.hidden = false;
         place.textContent = `TAKE-OUT! KNOCK AT ${knocked.force.toFixed(1)}\u00a0m/s`;
-        place.style.cssText = 'left:50%;bottom:3%;top:auto;font-size:calc(var(--u) * 3.4)';
+        place.style.cssText = 'left:50%;bottom:3%;top:auto;font-size:calc(var(--u) * 4.4)';
       },
     };
   },

@@ -5,7 +5,7 @@ import { HOUSE, LINES, SHEET } from '../rules/sheet-house-and-hog-lines.js';
 import { cloudyNoise } from './cloudy-noise.js';
 
 export function iceSurface(ice, look = ICE_LOOK) {
-  const map = new THREE.DataTexture(new Uint8Array(ice.columns * ice.rows * 2), ice.columns, ice.rows, THREE.RGFormat);
+  const map = new THREE.DataTexture(new Uint8Array(ice.columns * ice.rows * 4), ice.columns, ice.rows, THREE.RGBAFormat);
   map.minFilter = map.magFilter = THREE.LinearFilter;
   map.needsUpdate = true;
   const uniforms = {
@@ -63,8 +63,9 @@ export function iceSurface(ice, look = ICE_LOOK) {
     showPolish() {
       const bytes = map.image.data;
       for (let i = 0; i < ice.polish.length; i++) {
-        bytes[i * 2] = ice.polish[i] * 255;
-        bytes[i * 2 + 1] = ice.fresh[i] * 255;
+        bytes[i * 4] = ice.polish[i] * 255;
+        bytes[i * 4 + 1] = ice.fresh[i] * 255;
+        bytes[i * 4 + 2] = ice.worn[i] * 255;
       }
       map.needsUpdate = true;
     },
@@ -205,6 +206,11 @@ Ice lookAtTheIce( vec2 p ) {
   float drifts = texture2D( noiseMap, blown + 0.43 ).b * 0.7 + feather.b * 0.3;
   frosted *= 1.0 - 0.13 * smoothstep( 0.56, 0.36, drifts ) * vec3( 1.0, 0.72, 0.5 );
   frosted += 0.05 * smoothstep( 0.60, 0.78, drifts );
+  // The traffic of the day: where stones ran and brushes worked, the rime is thin and the ice a little greyer, drawn out along the way.
+  float worn = onSheet > 0.0 ? texture2D( iceMap, uv ).b * onSheet : 0.0;
+  float scuffs = texture2D( noiseMap, vec2( p.x * 2.6 + p.y * 0.03, p.y * 0.09 ) + 0.52 ).g * 0.6 + bristles * 0.35 + 0.17;
+  worn *= smoothstep( 0.28, 0.62, scuffs );
+  frosted *= 1.0 - worn * vec3( 0.27, 0.15, 0.07 );
 
   vec4 paint = paintedHouse( p, blur ) + paintedHouse( p - vec2( 0.0, ${LINES.throwingTee.toFixed(2)} ), blur );
   vec3 linePaint = ringOuter * 0.8;
@@ -258,7 +264,7 @@ Ice lookAtTheIce( vec2 p ) {
   // Where the wind took the rime, the blue of the loch comes up through the sunlit ice.
   frosted *= mix( vec3( 1.0 ), vec3( 0.79, 0.94, 1.08 ), sun * smoothstep( 0.54, 0.36, drifts ) * ( 1.0 - paint.a ) * onSheet );
   vec3 drops = pebble( p, sunPlan.xy, ( wide.ba - 0.5 ) * 9.0 ) * onSheet;
-  frosted *= 1.0 + drops.x * mix( 0.12, 0.34, sun ) * ( 1.0 - paint.a * 0.45 );
+  frosted *= 1.0 + drops.x * mix( 0.12, 0.34, sun ) * ( 1.0 - paint.a * 0.45 ) * ( 1.0 - worn * 0.7 );
   // The brushes push the rime aside: a thin white ridge of powder lies along both edges of a lane.
   float powder = smoothstep( 0.01, 0.10, polish.r ) * ( 1.0 - smoothstep( 0.12, 0.34, polish.r ) ) * smoothstep( 0.34, 0.72, grain.r * 0.5 + max( there.x, back.x ) * 0.5 ) * onSheet;
   frosted = mix( frosted, vec3( 1.02 ) * mix( vec3( 0.86, 0.95, 1.08 ), vec3( 1.05, 1.0, 0.94 ), sun ), clamp( powder, 0.0, 0.85 ) );
