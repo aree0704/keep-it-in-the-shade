@@ -4,6 +4,7 @@ import { streaksAfterAKnock } from '../stones/streaks-after-a-knock.js';
 import { STEP } from '../rules/stone-rests-where-friction-stops-it.js';
 import { whereOnTheSheet } from '../rules/sheet-house-and-hog-lines.js';
 import { isHammerStone } from '../rules/sixteen-stones-an-end.js';
+import { guardsUnderProtection } from '../rules/free-guard-zone.js';
 import { shouldBlank } from '../rules/blank-it-or-take-one.js';
 import { metresOfLane, polishAt } from '../rules/brush-trail-polishes-a-lane.js';
 import { weightOnTheGauge, GAUGE, nameOfWeight } from '../rules/weight-gauge-guard-draw-hit-peel.js';
@@ -54,7 +55,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
   let nextReading = 0;
   let steps = 0;
   let count = null;
-  let otherCurl = '';
+  let advice = '';
   let newest = 0;
   let restPart = 0;
   let restHour = 0;
@@ -128,13 +129,17 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     const situation = situationOf(match);
     const oddsOf = (what, throwIt, trials) => trueOdds(what, throwIt, situation, human() ? hand.spread() : rival.hand, (s, attempt, sweep) => playInTheHead(s, attempt, { sweep, dt: 1 / 20 }), diceOfTheDay(match.seed + match.stonesPlayed * 17 + match.end), trials);
     odds = oddsOf(call, thrown, human() ? 100 : SAFE.trials);
-    otherCurl = '';
+    advice = '';
     if (!human() || odds.made > 25 || setup.oneStone) return;
+    if (guardsUnderProtection(match.stones, match.stonesPlayed, sideToThrow(match)).some((g) => g.stone.id === call.target) && call.kind !== 'freeze') {
+      advice = 'A <b>free guard</b>: until the sixth stone of the end it may not be knocked out. Draw round it.';
+      return;
+    }
     // A guard in the way is often no guard for the other curl: try it, and say so when it is much better.
     const other = { ...call, turn: -call.turn };
     const { made, trials } = oddsOf(other, broomAndWeight(other, situation), 50);
-    if (made / trials > odds.made / odds.trials + 0.2) otherCurl = `The road is blocked. <b>Q</b>, the other curl: <b>${Math.round(made * 100 / trials)}</b> in 100.`;
-    else if (odds.made <= 10 && STOPPING.has(call.kind) && match.stonesPlayed >= 5) otherCurl = 'Blocked both ways: draw elsewhere, or clear the road with <b>5</b> hit or <b>6</b> peel.';
+    if (made / trials > odds.made / odds.trials + 0.2) advice = `The road is blocked. <b>Q</b>, the other curl: <b>${Math.round(made * 100 / trials)}</b> in 100.`;
+    else if (odds.made <= 10 && STOPPING.has(call.kind) && match.stonesPlayed >= 5) advice = 'Blocked both ways: draw elsewhere, or clear the road with <b>5</b> hit or <b>6</b> peel.';
   }
 
   function release(finalSpeed) {
@@ -347,7 +352,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     });
     if (mine) callPanel.show({ kind, turn, text: oddsText(odds) });
     const words = {
-      call: `<b>Point</b> where the stone should go, <b>click</b> to call it. ${(odds && otherCurl) || blankAdvice() || 'Keys 1-6 the shot, Q the curl, M from above.'}`,
+      call: `<b>Point</b> where the stone should go, <b>click</b> to call it. ${(odds && advice) || blankAdvice() || 'Keys 1-6 the shot, Q the curl, M from above.'}`,
       aim: 'Move the <b>broom</b> left or right, then <b>hold</b> to push out of the hack. Right click: call again.',
       push: 'Let go at the <b>red mark</b>: the weight you set is the weight you play.',
       run: mine ? '<b>Hold</b> to sweep: farther, straighter, and the lane stays while the shade keeps it. B: one brush or two. F: faster.' : `${who} sweep. F: faster.`,

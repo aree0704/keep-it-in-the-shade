@@ -5,13 +5,20 @@ export function broomAndWeight(call, situation) {
   const sweep = call.swept ? SWEPT_SHARE : 0;
   if (call.kind === 'through') return { broom: call.x, speed: 3.1, turn: call.turn };
   if (STOPPING.has(call.kind)) return toRestAt(call.x, call.y, call.turn, situation.ice, sweep);
-  const speed = call.speed ?? HITTING_SPEED[call.kind];
+  const speed = call.speed ?? (call.kind === 'tap' ? tapWeight(call, situation.ice) : HITTING_SPEED[call.kind]);
   return toPassThrough(call.x, call.y, speed, call.turn, situation.ice, sweep);
 }
 
 export const STOPPING = new Set(['draw', 'guard', 'freeze']);
-export const HITTING_SPEED = { tap: 2.24, hit: 2.7, peel: 3.35 };
+export const HITTING_SPEED = { hit: 2.7, peel: 3.35 };
 export const SWEPT_SHARE = 0.68;
+
+// A tap moves a stone up to the tee, or a little way back when it lies there already. The knock keeps about three quarters of the way.
+function tapWeight(call, ice) {
+  const stoneY = call.y + 0.28;
+  const push = Math.max(0.7, -0.1 - stoneY);
+  return toRestAt(call.x, call.y + push / 0.75, call.turn, ice, 0).speed;
+}
 
 function toRestAt(x, y, turn, ice, sweep) {
   let speed = 2.05 * Math.pow((y + 28.35) / 28.35, 0.4) * (sweep ? 0.965 : 1);

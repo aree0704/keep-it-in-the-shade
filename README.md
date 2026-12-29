@@ -69,14 +69,14 @@ What the eight skips really do on the ice, counted in those 336 matches (hits in
 
 | Skip | wins | guards | draws | freezes and taps | hits | swept a stone | rode an old lane |
 |---|---|---|---|---|---|---|---|
-| Bracken, holds the centre | 37% | **57%** | 29% | 2% | 12% | 3.5 m | 66% |
-| Pip, knocks everything | 36% | 1% | 17% | 0% | **78%** | 7.0 m | 69% |
-| Morag, steals your lanes | 37% | 8% | 69% | 11% | 11% | **0.7 m** | **76%** |
-| Sorrel, draws all day | 57% | 4% | **73%** | 7% | 15% | 6.2 m | 75% |
-| Fergus, freezes and taps | 45% | 3% | 21% | **71%** | 5% | 3.4 m | 65% |
-| Hazel, reads the clock | 63% | 15% | 59% | 3% | 23% | 5.3 m | 69% |
-| Tam, blanks until it hurts | 51% | 1% | 17% | 1% | 71% | 2.3 m | 57% |
-| Isla, champion of the lochs | **74%** | 18% | 46% | 2% | 32% | 3.9 m | 70% |
+| Bracken, holds the centre | 38% | **56%** | 30% | 3% | 12% | 3.4 m | 67% |
+| Pip, knocks everything | 38% | 1% | 17% | 0% | **78%** | 7.0 m | 69% |
+| Morag, steals your lanes | 37% | 8% | 69% | 12% | 12% | **0.7 m** | **77%** |
+| Sorrel, draws all day | 60% | 4% | **73%** | 7% | 16% | 6.0 m | 75% |
+| Fergus, freezes and taps | 38% | 4% | 18% | **73%** | 4% | 3.3 m | 64% |
+| Hazel, reads the clock | 62% | 14% | 60% | 3% | 22% | 5.3 m | 69% |
+| Tam, blanks until it hurts | 54% | 1% | 17% | 1% | 73% | 2.3 m | 57% |
+| Isla, champion of the lochs | **74%** | 18% | 47% | 2% | 31% | 3.9 m | 69% |
 
 ## Where things are
 

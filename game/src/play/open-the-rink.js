@@ -64,7 +64,7 @@ export function openTheRink() {
       game.start({ ...setTheProblem(problem), mode: 'problem', oneStone: true, problem, number: i, again: () => game.problem(i) });
       document.getElementById('hook').hidden = true;
     },
-    restart() { lastSetup.again ? lastSetup.again() : game.match({ rival: lastSetup.rival.id, loch: lastSetup.match.loch.id, ends: lastSetup.match.ends, friend: lastSetup.humans.gold ? 1 : 0 }); },
+    restart() { lastSetup.again ? lastSetup.again() : lastSetup.mode === 'bonspiel' ? game.bonspiel.play(lastSetup.bonspiel) : game.match({ rival: lastSetup.rival.id, loch: lastSetup.match.loch.id, ends: lastSetup.match.ends, friend: lastSetup.humans.gold ? 1 : 0 }); },
     leave() { playing?.stop(); playing = null; paused = false; toTitle(); },
   };
   game.bonspiel = bonspielOfTwelveDays(game);

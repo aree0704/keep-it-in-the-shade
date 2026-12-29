@@ -1,5 +1,5 @@
 // Plays the real game in a browser with real mouse and key events: every menu, a whole match, a problem, practice, saving.
-// CHROME=<path> node tools/play-test.mjs [menus|match|modes|views ...]
+// CHROME=<path> node tools/play-test.mjs [menus|match|modes|keeping|views ...]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { openBrowser, serveFolder } from './browser.mjs';
 
@@ -18,6 +18,7 @@ try {
   if (parts.includes('menus')) await menus();
   if (parts.includes('match')) await match();
   if (parts.includes('modes')) await modes();
+  if (parts.includes('keeping')) await keeping();
   if (parts.includes('views')) await views();
   say(page.problems.length === 0, `no console errors ${page.problems.slice(0, 4).join(' | ')}`);
   const outside = page.requests.filter((u) => !u.startsWith(`http://127.0.0.1:${server.port}/`) && !u.startsWith('data:') && !u.startsWith('blob:'));
@@ -55,7 +56,7 @@ async function match() {
   say(!state.stuck, `never stuck (${state.stuck || 'all phases moved on'})`);
   say(state.over, `a match of four ends is played to its end: ${state.said}`);
   say(state.compared > 0 && !state.keptWrong.length, `a match kept in the browser comes back the same: ${state.compared} times compared ${state.keptWrong.slice(0, 3).join(' | ')}`);
-  console.log(`     ${state.stones} stones thrown, ${state.minutes.toFixed(1)} minutes of play, ${state.seconds.toFixed(0)} s of computing; first end after ${(state.firstEnd / 60).toFixed(1)} minutes; took the other curl ${state.advised} times; yours: ${state.yours}`);
+  console.log(`     ${state.stones} stones thrown, ${state.minutes.toFixed(1)} minutes of play, ${state.seconds.toFixed(0)} s of computing; first end after ${(state.firstEnd / 60).toFixed(1)} minutes; took the other curl ${state.advised} times, heard of the free guard ${state.freeGuards} times; yours: ${state.yours}`);
 }
 
 async function modes() {
@@ -69,6 +70,38 @@ async function modes() {
     say(!state.stuck && (state.stones > 0 || state.over), `${what}: ${state.stones} stones, ${state.over ? state.said : `phase ${state.phase}`}`);
     if (what === 'practice') say(await page.run('player.takeBack()'), 'practice: a stone is taken back');
     say(await page.run('player.pause()'), `${what}: pause and carry on`);
+    await page.run('keepItInTheShade.leave()');
+  }
+}
+
+// The page is closed in the middle of a Bonspiel day and opened again; then every setting of the options is played.
+async function keeping() {
+  const open = async () => {
+    await page.go(`http://127.0.0.1:${server.port}/`);
+    await page.until('Boolean(globalThis.keepItInTheShade)', 30);
+    await page.run(`(${PLAYER_CODE.toString()})()`);
+  };
+  const where = `(() => { const { match } = keepItInTheShade.playing; return [match.loch.id, match.end, match.stonesPlayed, match.hammer, match.score.red, match.score.gold].join(); })()`;
+  await page.run('keepItInTheShade.bonspiel.play(0)');
+  await page.run('keepItInTheShade.options.rivalPace = 5');
+  await page.run('player.play(9, 11)');
+  const left = await page.run(where);
+  await open();
+  say(await page.run(`player.press('carryOn')`), 'after the page is opened again the title offers to carry on');
+  const found = await page.run(where);
+  say(found === left, `the match goes on where it was left: ${left} and ${found}`);
+  await page.run('keepItInTheShade.restart()');
+  say(await page.run(`keepItInTheShade.playing.match.end === 1 && keepItInTheShade.playing.match.loch.id === 'tower' && keepItInTheShade.playing.match.ends === 4`), 'a day of the Bonspiel starts again as that day');
+  let state;
+  for (let i = 0; i < 9; i++) { state = await page.run('player.play(9)'); if (state.over || state.stuck) break; }
+  say(state.over && !state.stuck, `the day is played to its end: ${state.said}`);
+  const days = await page.run('JSON.stringify(keepItInTheShade.bonspiel.state())');
+  say(JSON.parse(days).days.length === 1, `the day is written down: ${days}`);
+  say(await page.run('!keepItInTheShade.saver.recallMatch()'), 'a finished match is not offered again');
+  for (const [help, level, detail] of [[0, 0, 0.5], [2, 2, 0.75], [1, 1, 1]]) {
+    await page.run(`Object.assign(keepItInTheShade.options, { help: ${help}, level: ${level}, detail: ${detail} }); keepItInTheShade.optionsChanged(); keepItInTheShade.match({ rival: 'isla', loch: 'sisters', ends: 10, friend: 0 })`);
+    const played = await page.run('player.play(5, 2)');
+    say(played.stones === 2 && !played.stuck, `help ${help}, level ${level}, picture ${detail}: ${played.stones} stones played`);
     await page.run('keepItInTheShade.leave()');
   }
 }
@@ -90,7 +123,7 @@ function PLAYER_CODE() {
   const press = (code) => { dispatchEvent(new KeyboardEvent('keydown', { code })); dispatchEvent(new KeyboardEvent('keyup', { code })); };
   const buttons = () => [...document.querySelectorAll('#screens button')];
   const click = (what) => { const b = buttons().find((o) => o.dataset.do === what || o.dataset.do.startsWith(`${what}:`)); b?.click(); return Boolean(b); };
-  const totals = { seconds: 0, minutes: 0, stones: 0, firstEnd: 0, yours: '', advised: 0, compared: 0,keptWrong: [] };
+  const totals = { seconds: 0, minutes: 0, stones: 0, firstEnd: 0, yours: '', advised: 0, freeGuards: 0,compared: 0,keptWrong: [] };
   game.byHand = true;
   let phase = '';
   let held = 0;
@@ -98,6 +131,8 @@ function PLAYER_CODE() {
   let turned = false;
   // Where the test player points, in shares of the window; over the rings and a little before them.
   const SPOTS = [[0.5, 0.6], [0.44, 0.35], [0.56, 0.66], [0.52, 0.55], [0.4, 0.62]];
+  // Guard, draw, hit, freeze, draw, peel, tap: every call of the card comes up again and again.
+  const CALLS_IN_TURN = [1, 2, 5, 3, 2, 6, 4];
   // Each time a stone is to be called, what the browser has kept must be the match on the ice.
   function compareWithTheKept(p) {
     const kept = game.saver.recallMatch()?.match;
@@ -117,13 +152,14 @@ function PLAYER_CODE() {
   }
   function turnTheClock(dt) {
     const p = game.playing;
-    if (p.phase !== phase) { phase = p.phase; held = 0; turned = false; if (phase === 'call') compareWithTheKept(p); }
+    if (p.phase !== phase) { phase = p.phase; held = 0; turned = false; if (phase === 'call') { compareWithTheKept(p); press(`Digit${CALLS_IN_TURN[totals.stones % CALLS_IN_TURN.length]}`); } }
     held += dt;
     const [sx, sy] = SPOTS[spot % SPOTS.length];
     const x = sx * innerWidth;
     const y = sy * innerHeight;
     if (phase === 'call') {
       send('pointermove', x, y, window);
+      if (held > 0.6 && held < 0.65 && document.getElementById('help-line')?.textContent.includes('free guard')) totals.freeGuards++;
       // Like a new player it follows the advice of the help line once, and turns the curl.
       if (held > 0.6 && p.odds && !turned && document.getElementById('help-line')?.textContent.includes('the other curl')) { press('KeyQ'); turned = true; totals.advised++; held = 0.2; } else if (held > 0.6 && p.odds) { send('pointerdown', x, y); send('pointerup', x, y, window); }
     } else if (phase === 'aim' && held > 0.3) send('pointerdown', x, y);
@@ -141,6 +177,7 @@ function PLAYER_CODE() {
     return held > 70 ? phase : '';
   }
   globalThis.player = {
+    press: click,
     // Draws one frame and waits until it is really there; the rest of the test plays behind the curtain.
     drawOne() {
       const { stage } = game;
