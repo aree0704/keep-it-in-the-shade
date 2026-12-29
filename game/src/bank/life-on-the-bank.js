@@ -41,12 +41,13 @@ export function bankLife(loch, rivalKind) {
     one.face(n % 2 ? 'smile' : 'shout');
     return { one, n, planks };
   });
-  group.add(reedsAlongTheBank());
+  const reeds = reedsAlongTheBank();
+  group.add(reeds);
   const breath = breathInTheAir();
   group.add(breath.points);
   const feet = [];
   return {
-    group, board, watchers, dog, kettle, feet, breath,
+    group, board, watchers, dog, kettle, reeds, feet, breath,
     breathe(time, match, newest, names) {
       board.show(match, newest, names);
       dog.wag(time);

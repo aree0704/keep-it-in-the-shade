@@ -49,6 +49,10 @@ export function iceSurface(ice, look = ICE_LOOK) {
         // Polish has a grain: seen from above the bright sky is drawn out into long gleams along the way of the brushes.
         outgoingLight += ice.gleam * vec3( 0.34, 0.62, 0.74 ) * ( 1.0 - low_ );
         outgoingLight += ice.sparkle * directLight.color * 0.35;
+        // Stones and people throw the same blue shade as the trees: what the shadow map takes from the sunlit ice is tinted like the shade.
+        float open_ = max( directionalLight.color.r * ice.sun, 0.001 );
+        float thrown_ = ice.sun * ( 1.0 - clamp( directLight.color.r / open_, 0.0, 1.0 ) );
+        outgoingLight *= mix( vec3( 1.0 ), mix( vec3( 0.60, 0.83, 1.16 ), vec3( 0.72, 0.80, 0.92 ), max( ice.paint, ice.glass ) ), thrown_ );
         if ( mirrorStrength > 5.0 ) outgoingLight = texture2D( mirrorMap, seen.xy / seen.w ).rgb;
         #include <opaque_fragment>`);
   });
@@ -92,7 +96,7 @@ uniform vec4 footprints[${MOST_FOOTPRINTS}];
 uniform int footprintCount;
 uniform vec3 glassDeep, glassPale, frost, ringOuter, ringInner, buttonPaint;
 uniform float mirrorStrength;
-struct Ice { vec3 color; float rough; float glass; vec2 bump; float contact; float sparkle; float gleam; };
+struct Ice { vec3 color; float rough; float glass; vec2 bump; float contact; float sparkle; float gleam; float sun; float paint; };
 
 vec2 smoothIce( vec2 uv ) {
   vec2 p = uv * iceSize - 0.5;
@@ -292,6 +296,8 @@ Ice lookAtTheIce( vec2 p ) {
     contact *= 1.0 - f.w * ( 1.0 - smoothstep( f.z * 0.7, f.z * 2.1, d ) );
   }
   ice.contact = contact;
+  ice.sun = sun;
+  ice.paint = paint.a;
   return ice;
 }
 `;

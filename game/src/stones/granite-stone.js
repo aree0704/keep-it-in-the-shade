@@ -4,6 +4,9 @@ import { litByTheSameSun, SHADE_GLSL } from '../sun-and-shade/shade-in-the-shade
 import { cloudyNoise } from '../ice/cloudy-noise.js';
 
 const PAINT = { red: '#d3141f', gold: '#ffcc00' };
+// The handle is a shade lighter than the collar and lies in a dark bed: from far above it still reads as a handle.
+const HANDLE = { red: '#f0343a', gold: '#ffdf4a' };
+const BED = { red: '#5c060c', gold: '#8a5a00' };
 let parts = null;
 
 export function graniteStone(side) {
@@ -17,7 +20,8 @@ export function graniteStone(side) {
   };
   add(parts.body, parts.granite);
   add(parts.collar, parts.paint[side]);
-  const handle = add(parts.handle, parts.paint[side]);
+  add(parts.bed, parts.beds[side]).castShadow = false;
+  const handle = add(parts.handle, parts.handles[side]);
   handle.position.y = 0.128;
   stone.userData.side = side;
   return stone;
@@ -36,7 +40,21 @@ function makeParts() {
   const bend = new THREE.CatmullRomCurve3([[-0.006, 0, -0.052], [-0.004, 0.034, -0.05], [0, 0.05, -0.03], [0, 0.055, 0.02], [0, 0.054, 0.082]].map((p) => new THREE.Vector3(...p)));
   const handle = new THREE.TubeGeometry(bend, 30, 0.0175, 14);
   roundTheEnd(handle, bend, 30, 14);
-  return { body, collar, handle, granite: granite(), paint: { red: paint(PAINT.red), gold: paint(PAINT.gold) } };
+  const both = (colors, make) => ({ red: make(colors.red), gold: make(colors.gold) });
+  return { body, collar, handle, bed: bedOfTheHandle(), granite: granite(), paint: both(PAINT, paint), handles: both(HANDLE, paint), beds: both(BED, matt) };
+}
+
+// A flat rounded bar on top of the collar, a finger wider than the handle all round.
+function bedOfTheHandle() {
+  const half = 0.031;
+  const shape = new THREE.Shape();
+  shape.absarc(0, 0.062, half, 0, Math.PI, false);
+  shape.absarc(0, -0.056, half, Math.PI, Math.PI * 2, false);
+  return new THREE.ShapeGeometry(shape, 14).rotateX(-Math.PI / 2).scale(1, 1, -1).translate(0, 0.1342, 0);
+}
+
+function matt(color) {
+  return litByTheSameSun(new THREE.MeshStandardMaterial({ color, roughness: 0.8, side: THREE.DoubleSide }), undefined, 0.5);
 }
 
 function roundTheEnd(tube, curve, along, around) {
@@ -59,7 +77,7 @@ function paint(color) {
 }
 
 function granite() {
-  const material = new THREE.MeshStandardMaterial({ color: '#6b737c', roughness: 0.26 });
+  const material = new THREE.MeshStandardMaterial({ color: '#474f59', roughness: 0.3 });
   return litByTheSameSun(material, function speckle(shader) {
     shader.uniforms.stoneNoise = { value: cloudyNoise() };
     shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest;')
