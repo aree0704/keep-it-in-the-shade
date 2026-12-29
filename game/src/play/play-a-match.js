@@ -1,5 +1,6 @@
 // Plays a match on the stage: call, broom, push, sweep, rest, count, and the quiet minute while the shade moves on.
 import { situationFor, situationOf, sideToThrow, letGo, runOneStep, afterTheStone, countTheEnd, clearTheRings, letTheMinutePass, REST_PARTS, hourNow, layOutTheStones } from '../match/whole-match.js';
+import { streaksAfterAKnock } from '../stones/streaks-after-a-knock.js';
 import { STEP } from '../rules/stone-rests-where-friction-stops-it.js';
 import { whereOnTheSheet } from '../rules/sheet-house-and-hog-lines.js';
 import { isHammerStone } from '../rules/sixteen-stones-an-end.js';
@@ -64,10 +65,13 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
   let liftTheStick = () => {};
   const callPanel = callAndOddsPanel(show.places.call, pick);
 
+  const streaks = streaksAfterAKnock(show.lines);
+
   show.begin(match, rival);
   show.nextShade();
   match.onKnock = (a, b, force) => {
     sounds.knock(force);
+    streaks.knock(a, b);
     show.life.breath.dust((a.x + b.x) / 2, (a.y + b.y) / 2, Math.round(6 + force * 16), Math.min(1.4, force * 0.6));
   };
   walk.jump(PLACES.call());
@@ -166,6 +170,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     lastWord = '';
     shoutOver(null);
     show.lines.lift('coming');
+    streaks.lift();
     const metres = match.sweepers[run.side].metres;
     const changed = metres > 0.5 && run.knocks === 0 && run.stone.inPlay ? whatTheBrushesChanged(twin, run.stone, run.path) : null;
     run.said = run.ruleBroken ? 'FREE GUARD: PUT BACK' : run.stone.short ? 'SHORT OF THE HOG LINE' : changed ? `SWEPT ${metres.toFixed(0)}\u00a0m: ${changed.farther.toFixed(1)}\u00a0m FARTHER, ${changed.straighter.toFixed(1)}\u00a0m STRAIGHTER` : run.stone.inPlay && run.stone.y > -6.4 ? `RESTS: ${whereOnTheSheet(run.stone.x, run.stone.y).toUpperCase()}` : '';
@@ -381,6 +386,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
       if (!ended) advance(dt);
       if (!ended) eye(dt);
       const moving = phase === 'run' && run;
+      if (moving) streaks.follow(match.stones);
       show.frame({
         side: run && phase !== 'call' ? run.side : sideToThrow(match), broom: thrown?.broom ?? 0, stone: run?.stone ?? null,
         sweeping: Boolean(moving && match.sweepers[run.side].working), offset: run ? match.sweepers[run.side].offset : 0,

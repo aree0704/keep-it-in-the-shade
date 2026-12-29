@@ -3,6 +3,7 @@ import { lochById } from '../lochs/twelve-lochs.js';
 import { rivalById } from '../skips/eight-rival-skips.js';
 import { hourNow } from '../match/whole-match.js';
 import { matchAtEnd, playCall, playList } from './scripted-player.js';
+import { streaksAfterAKnock } from '../stones/streaks-after-a-knock.js';
 import { diceOfTheDay } from '../skips/dice-of-the-day.js';
 
 export const knockShot = {
@@ -16,11 +17,14 @@ export const knockShot = {
     ]);
     match.stonesPlayed = 15;
     const target = match.stones.filter((s) => s.inPlay && s.side === 'gold').sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y))[0];
-    const was = { x: target.x, y: target.y };
     let knocked = null;
-    match.onKnock = (a, b, force) => { knocked ??= { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, force, at: match.running.seconds }; };
+    let hit = [];
+    match.onKnock = (a, b, force) => {
+      hit = [a, b].map((s) => ({ ...s }));
+      knocked ??= { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, force, at: match.running.seconds };
+    };
     const call = { kind: 'peel', x: target.x + Number(asked.get('thick') ?? 0), y: target.y - 0.28, turn: -1, target: target.id };
-    const { thrown, run } = playCall(match, call, { brush: [-24, -0.95], until: (r) => knocked && r.seconds > knocked.at + Number(asked.get('after') ?? 0.24) });
+    const { thrown, run } = playCall(match, call, { brush: [-24, -0.95], until: (r) => knocked && r.seconds > knocked.at + Number(asked.get('after') ?? 0.42) });
     return {
       match, rival: rivalById('fergus'), hour: hourNow(match), panels: { board: true, gauge: false, map: false }, nextShade: false,
       camera: [-0.9, 0.92, 2.1, 0.05, 0.27, -1.2, 45], focus: [0, 0, 1], reach: 7,
@@ -29,7 +33,9 @@ export const knockShot = {
         const dice = diceOfTheDay(seed + 5);
         show.life.breath.dust(knocked.x, knocked.y, 330, 1.9, dice.roll);
         for (let i = 0; i < 9; i++) show.life.breath.move(0.016);
-        show.lines.lay('flight', [[was.x, was.y], [target.x, target.y]], { color: '#ffffff', wide: 0.22, strength: 0.6, fade: 0.95 });
+        const streaks = streaksAfterAKnock(show.lines);
+        streaks.knock(...hit);
+        streaks.follow(match.stones);
         const place = document.getElementById('what-the-brushes-did');
         place.hidden = false;
         place.textContent = `TAKE-OUT! KNOCK AT ${knocked.force.toFixed(1)}\u00a0m/s`;
