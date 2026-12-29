@@ -27,11 +27,11 @@ export function bankLife(loch, rivalKind) {
   set(board.group, far * 3.95, 1.75, -far * 1.02);
   set(hut(), far * 8.6, -9.5, towardsRings(far * 8.6, -9.5));
   const kettle = kettleOnTheFire();
-  set(kettle, far * 4.6, -5.1);
+  set(kettle, far * 4.65, -5.95);
   set(sledge(), far * 4.7, -9.4, 0.4);
   const dog = waitingDog();
   set(dog.group, far * 3.95, -0.4, towardsRings(far * 3.95, -0.3));
-  const watchers = [['otter', 'red', 4.5, -1.75, 0], ['hare', 'gold', 5.15, -2.55, 1], [rivalKind, 'gold', 4.75, -3.95, 2], ['otter', 'red', 4.55, -3.05, 3]].map(([kind, side, x, y, n]) => {
+  const watchers = [['otter', 'red', 4.55, -2.0, 0], ['hare', 'gold', 4.75, -4.75, 1], [rivalKind, 'gold', 4.6, -7.1, 2], ['otter', 'red', 4.6, -3.35, 3]].map(([kind, side, x, y, n]) => {
     const one = animalInHatAndScarf(kind, side);
     set(one.root, far * x, y, towardsRings(far * x, y));
     one.root.scale.setScalar(1.2);

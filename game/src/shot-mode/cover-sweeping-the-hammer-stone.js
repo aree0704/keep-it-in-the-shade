@@ -34,6 +34,7 @@ export const coverShot = {
           if (n === 2) one.root.position.set(Math.sign(one.root.position.x) * 3.2, 0.025, 2.75);
         }
         const [guest] = show.life.watchers.filter(({ one }) => one.root.visible);
+        guest.one.root.rotation.y = Math.atan2(-Math.sign(guest.one.root.position.x) * 4.75, -2.95);
         // The planks lie along the side line, whichever way their guest is turned.
         guest.planks.rotation.y = -guest.one.root.rotation.y;
         stage.footprints.push({ x: guest.one.root.position.x, y: -guest.one.root.position.z, radius: 0.55, dark: 0.45 });
