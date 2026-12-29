@@ -31,8 +31,8 @@ export const countShot = {
         const name = count.side === 'red' ? 'OTTERS' : 'PIP';
         const close = closestCall(count);
         place.hidden = false;
-        place.innerHTML = `END ${match.end}: ${name} SCORE ${count.points}${close ? ` \u00b7 BY ${(close.by * 100).toFixed(0)}\u00a0cm` : ''}<br>THE HAMMER GOES TO ${match.hammer === 'red' ? 'THE OTTERS' : 'PIP'}`;
-        place.style.cssText = 'left:76%;top:4%;text-align:center;font-size:calc(var(--u) * 2.5)';
+        place.innerHTML = `END ${match.end}: ${name} SCORE ${count.points}${close ? ` \u00b7 BY ${(close.by * 100).toFixed(0)}\u00a0cm` : ''}<br>RED ${match.score.red}, GOLD ${match.score.gold} \u00b7 HAMMER TO ${match.hammer === 'red' ? 'THE OTTERS' : 'PIP'}`;
+        place.style.cssText = 'left:75.5%;top:2.5%;text-align:center;font-size:calc(var(--u) * 2.95)';
       },
     };
   },

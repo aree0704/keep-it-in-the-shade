@@ -33,6 +33,7 @@ section { position: fixed; }
 body.cover #club-scoreboard { top: calc(var(--u) * 7.6); }
 body.cover #shade-map-next-end { top: calc(var(--u) * 24.6); }
 body.cover #weight-gauge-and-brushes { bottom: calc(var(--u) * 5); left: auto; right: calc(var(--u) * 1.6); }
+body.plan #skip-shouts div.draw, body.plan #skip-shouts div.hit { font-size: calc(var(--u) * 3.05); } body.plan #skip-shouts div.sun, body.plan #skip-shouts div.shade { font-size: calc(var(--u) * 2.5); }
 body.plan #club-scoreboard { left: auto; top: auto; right: calc(var(--u) * 1.6); bottom: calc(var(--u) * 1.6); }
 body.cover #hook { font-size: calc(var(--u) * 4.25); }
 body.cover::before { content: ''; position: fixed; inset: 0 0 auto 0; height: calc(var(--u) * 10); background: linear-gradient(#0d3f5fd9, #14568299 45%, #14568200); }
