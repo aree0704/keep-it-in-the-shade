@@ -1,5 +1,5 @@
 // Plays the real game in a browser with real mouse and key events: every menu, a whole match, a problem, practice, saving.
-// CHROME=<path> node tools/play-test.mjs [menus|match|modes|keeping|views|rivals|anything ...]
+// CHROME=<path> node tools/play-test.mjs [menus|match|pace|modes|keeping|views|rivals|anything ...]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { openBrowser, serveFolder } from './browser.mjs';
 
@@ -17,6 +17,7 @@ try {
   await takeOver();
   if (parts.includes('menus')) await menus();
   if (parts.includes('match')) await match();
+  if (parts.includes('pace')) await pace();
   if (parts.includes('modes')) await modes();
   if (parts.includes('keeping')) await keeping();
   if (parts.includes('views')) await views();
@@ -85,6 +86,17 @@ async function modes() {
     say(await page.run('player.pause()'), `${what}: pause and carry on`);
     await page.run('keepItInTheShade.leave()');
   }
+}
+
+// How long does a first end of sixteen stones take with the options a new player finds, and in which phases does the time go?
+async function pace() {
+  await page.run(`keepItInTheShade.match({ rival: 'bracken', loch: 'tower', ends: 4, friend: 0 })`);
+  let state;
+  for (let i = 0; i < 8; i++) { state = await page.run('player.play(4, 8)'); if (state.firstEnd || state.stuck || state.stones >= 8) break; }
+  if (!state.firstEnd) await page.run(`player.until('count', 0.1)`);
+  state = await page.run('player.play(0.1, 8)');
+  const spent = Object.entries(state.spent).sort((a, b) => b[1] - a[1]).map(([part, s]) => `${part} ${s.toFixed(0)}`).join(', ');
+  say(state.firstEnd > 0 && state.firstEnd < 255, `a first end takes less than four and a quarter minutes: ${(state.firstEnd / 60).toFixed(1)}; seconds in ${spent}`);
 }
 
 // Somebody who presses anything at any time, in every mode: the ice must stay sound and the match must still be playable afterwards.
@@ -180,7 +192,7 @@ function PLAYER_CODE() {
   const press = (code) => { dispatchEvent(new KeyboardEvent('keydown', { code })); dispatchEvent(new KeyboardEvent('keyup', { code })); };
   const buttons = () => [...document.querySelectorAll('#screens button')];
   const click = (what) => { const b = buttons().find((o) => o.dataset.do === what || o.dataset.do.startsWith(`${what}:`)); b?.click(); return Boolean(b); };
-  const totals = { seconds: 0, minutes: 0, stones: 0, firstEnd: 0, yours: '', advised: 0, freeGuards: 0, compared: 0, keptWrong: [], borrowed: '', reasons: [], signs: [] };
+  const totals = { seconds: 0, minutes: 0, stones: 0, firstEnd: 0, yours: '', advised: 0, freeGuards: 0, compared: 0, keptWrong: [], borrowed: '', reasons: [], signs: [], spent: {} };
   game.byHand = true;
   let phase = '';
   let oddsUp = 0;
@@ -216,6 +228,7 @@ function PLAYER_CODE() {
     const p = game.playing;
     if (p.phase !== phase) { phase = p.phase; held = 0; turned = false; if (phase === 'call') { compareWithTheKept(p); press(`Digit${CALLS_IN_TURN[totals.stones % CALLS_IN_TURN.length]}`); } }
     held += dt;
+    if (!totals.firstEnd) { const part = `${phase} ${phase === 'run' ? `${p.running?.side} ${p.running?.stone.y < -15 ? 'far' : 'near'}` : ''}`.trim(); totals.spent[part] = (totals.spent[part] ?? 0) + dt; }
     const tag = document.getElementById('what-the-brushes-did');
     if (phase === 'settle' && held <= dt * 1.5 && !tag.hidden && tag.textContent.includes('LANE')) totals.borrowed = tag.textContent;
     for (const { textContent } of document.querySelectorAll('#signs-on-the-ice div')) if (!totals.signs.includes(textContent)) totals.signs.push(textContent);

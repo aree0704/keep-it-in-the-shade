@@ -42,7 +42,7 @@ Node 22, no install, no build step, no network. `node main.ts` hands in the entr
 | **The price of a lane** | The ice remembers whose brushes made each lane. When a rival's stone comes up yours, the tag says "RODE 8 m OF YOUR LANE", and the end of the match adds it up for both sides. |
 | **Throw** | Move the broom, hold the mouse or `Space` to push out of the hack, let go at the red mark. The gauge is marked GUARD, DRAW, HACK, HIT, PEEL, and its fields shift with the ice: on a lane a draw needs less. The weight you set is the weight you play. |
 | **Sweep** | Hold while the stone runs. The bright solid line is the way your brushes made; the dark dashes and the ghost stone are the way and the end without them. When the stone rests a tag says how much farther and straighter it came. `B`: one brush or two. Sweepers tire: the bar on the panel shows the strength they have left. |
-| **Plan** | The signs on the bank ("SUN HERE AT END 7") and the dotted red line show where the shade will end. `M` looks down from above. |
+| **Plan** | The signs on the bank ("SHADE ENDS HERE IN END 7") and the dotted red line show where the shade will end. `M` looks down from above. |
 | **Score** | The club board: POINTS run along the middle, and at the total it has reached each club hangs a paper tag, END 4, for the end that brought it. The score itself is written big under TOTAL, and the wooden hammer hangs beside the club that throws last. Whoever wants only the bare score chooses the short board in the options. |
 | **First time?** | Four small signs lie on the ice once, at the moment they are true: "YOUR LANE STAYS FAST IN THE SHADE", "THE SUN TAKES YOUR LANE BACK", "IN THE LANE: FASTER, STRAIGHTER", "THE HAMMER: NOBODY CAN ANSWER THIS STONE". |
 | **Other** | `F` faster; a click goes on while the rival gets ready, while an end is counted and in the quiet minute. `P` pause, `U` take back in practice, `Esc` back. |
@@ -82,7 +82,7 @@ All of these run without drawing and print the same figures every time.
 | `node tools/solve-problems.mjs` | The game's own solver finds an answer to **36 of 36** last-stone problems. In 27 of them the answer works only because of an older lane. |
 | `node tools/test-physics.mjs` | Eleven checks of stopping distances, late curl, sweeping, lanes, knocks and the edge of the shade. |
 | `CHROME=<path> node tools/test-sounds.mjs` | Renders every sound off line: none is silent, none clips, a lane is far quieter than frost, a hard knock stands out. |
-| `CHROME=<path> node tools/play-test.mjs match` | Plays a whole match with real mouse events and every kind of call; `menus` and `modes` open everything else, `rivals` meets every club and every loch once, `keeping` closes the page in the middle of a match and carries on, `anything` presses anything at any time in every mode. |
+| `CHROME=<path> node tools/play-test.mjs match` | Plays a whole match with real mouse events and every kind of call; `pace` times a first end and says where the time goes, `menus` and `modes` open everything else (run `modes` alone), `rivals` meets every club and every loch once, `keeping` closes the page in the middle of a match and carries on, `anything` presses anything at any time in every mode. |
 | `CHROME=<path> node tools/shoot.mjs` | Takes the four screenshots: `?shot=<name>&seed=<n>` runs the real game with a scripted player to one fixed step. |
 
 What the eight skips really do on the ice, counted in those 336 matches (hits include peels):

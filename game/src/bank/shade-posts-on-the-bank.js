@@ -1,4 +1,4 @@
-// Signs beside the sheet: where the sun will lie at the next end, in words, and small numbered plates for the ends after it.
+// Signs beside the sheet: where the shade will end at the next end, in words, and small numbered plates for the ends after it.
 import * as THREE from 'three';
 import { shadeAtEnd, shadedStretches } from '../rules/where-the-shade-will-be-next-end.js';
 import { litByTheSameSun } from '../sun-and-shade/shade-in-the-shaders.js';
@@ -61,11 +61,10 @@ function post(wood, [wide, high], face) {
 }
 
 const inWords = (end) => (pen, wide, high) => {
-  smallSun(pen, 62, 66, 25);
-  pen.font = '400 66px Slab';
-  pen.fillText('SUN HERE', wide / 2 + 48, 70, wide - 130);
+  pen.font = '400 62px Slab';
+  pen.fillText('SHADE ENDS', wide / 2, 70, wide - 36);
   pen.fillStyle = '#c8461b';
-  pen.fillText(`AT END ${end}`, wide / 2, high - 60, wide - 40);
+  pen.fillText(`HERE IN END ${end}`, wide / 2, high - 62, wide - 36);
 };
 
 const inShort = (end) => (pen, wide, high) => {

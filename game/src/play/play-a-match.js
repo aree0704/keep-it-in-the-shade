@@ -391,19 +391,28 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
       if (since > GAUGE.fullSeconds + 0.5) release(speed);
     } else if (phase === 'think') think();
     else if (phase === 'watch') {
-      if (since > 1.1) speed = 1.5 + (thrown.speed - 1.5) * Math.min(1, (since - 1.1) / 0.8);
-      if (since > 2) release(thrown.speed);
+      if (since > 1.1) speed = 1.5 + (thrown.speed - 1.5) * Math.min(1, (since - 1.1) / 0.5);
+      if (since > 1.7) release(thrown.speed);
     } else if (phase === 'run') runOn(dt);
-    else if (phase === 'settle') { if (since > Math.max(readingTime, run.said ? 2.1 : 1.1)) next(); } else if (phase === 'count') { if (since > 5.5) startRest(); } else if (phase === 'rest') {
+    else if (phase === 'settle') { if (since > Math.max(readingTime, run.said ? 1.7 : 0.8)) next(); } else if (phase === 'count') { if (since > 5.5) startRest(); } else if (phase === 'rest') {
       while (restPart < REST_PARTS && since > (restPart + 1) * 0.55) { restPart++; restHour = letTheMinutePass(match, restPart); lanesLeft = metresOfLane(match.ice); if (restPart % 2) sounds.crackle(); }
       if (since > REST_PARTS * 0.55 + 0.6) beginStone();
     }
   }
 
+  // The empty way up the sheet goes quickly, a little less so while you sweep; the last fifteen metres of your own stone,
+  // where it is decided, run at true speed. With the brushes up, the last crawl and what rolls on after a knock hurry too.
+  function howFastItRuns(stone, mine, sweeping) {
+    const far = stone.y < EMPTY_WAY;
+    const slow = Math.hypot(stone.vx, stone.vy);
+    if (mine) return far ? (sweeping ? 2 : 3.5) : !sweeping && (run.knocks > 0 || slow < 0.4) ? 2 : 1;
+    if (options.rivalPace === 1) return 1;
+    return options.rivalPace * (far ? 2 : slow < 0.6 ? 1.5 : 1);
+  }
+
   function runOn(dt) {
     const mine = humans[run.side];
-    // The empty way up the sheet goes quickly; the last fifteen metres, where it is decided, run at true speed.
-    const fast = input.keys.has('KeyF') ? 4 : !mine ? options.rivalPace : run.stone.y < EMPTY_WAY ? 2 : 1;
+    const fast = input.keys.has('KeyF') ? 4 : howFastItRuns(run.stone, mine, input.held);
     steps += dt * fast / STEP;
     const sweepers = match.sweepers[run.side];
     const wasTired = sweepers.breath;

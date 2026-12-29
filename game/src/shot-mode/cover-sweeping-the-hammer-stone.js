@@ -10,7 +10,7 @@ import { onTheScreen } from '../camera/where-the-camera-stands.js';
 import { nameOfCall } from '../play/call-from-the-mouse.js';
 
 const HOOK = 'SWEPT ICE STAYS FAST UNTIL THE SUN FINDS IT';
-const BRACKEN_STANDS = [-2.85, -3.5, 0.45];
+const BRACKEN_STANDS = [-3.05, -3.45, 0.45];
 
 export const coverShot = {
   play(seed, asked) {
@@ -36,6 +36,8 @@ export const coverShot = {
         stage.footprints.push({ x: BRACKEN_STANDS[0], y: BRACKEN_STANDS[1], radius: 0.42, dark: 0.4 });
         show.life.dog.group.visible = false;
         show.life.kettle.visible = false;
+        // So steeply from above reeds are only scribbles on the snow.
+        show.life.reeds.visible = false;
         // The painted board hangs in the corner of the picture already.
         show.life.board.group.visible = false;
         const tag = (kind, words, x, y) => {
