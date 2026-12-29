@@ -38,16 +38,16 @@ export function iceSurface(ice, look = ICE_LOOK) {
         vec2 at = seen.xy / seen.w + ice.bump * 0.05;
         vec3 mirrored = texture2D( mirrorMap, at ).rgb;
         // Pines stand dark in the glass and the sky between them clear; but the lane stays darker than frost from every side.
-        mirrored *= vec3( 0.40, 0.92, 1.04 );
+        mirrored *= vec3( 0.26, 0.80, 0.82 );
         mirrored /= 1.0 + 0.9 * max( mirrored.r, max( mirrored.g, mirrored.b ) );
         float facing = clamp( dot( normalize( vViewPosition ), normal ), 0.0, 1.0 );
         // Seen from low down the lane is almost all mirror. The dark of the pines stays, the pale sky is held back by the deep water.
         float low_ = smoothstep( 0.45, 0.9, 1.0 - facing );
         mirrored = mix( mirrored, mirrored * mirrored * vec3( 1.25, 1.55, 1.5 ), low_ );
-        float sheen = ice.glass * ice.glass * mirrorStrength * ( 0.52 + 0.46 * low_ );
+        float sheen = ice.glass * ice.glass * mirrorStrength * ( 0.40 + 0.58 * low_ );
         outgoingLight = mix( outgoingLight, mirrored, clamp( sheen, 0.0, 0.92 ) );
         // Polish has a grain: seen from above the bright sky is drawn out into long gleams along the way of the brushes.
-        outgoingLight += ice.gleam * vec3( 0.34, 0.62, 0.74 ) * ( 1.0 - low_ );
+        outgoingLight += ice.gleam * vec3( 0.17, 0.42, 0.45 ) * ( 1.0 - low_ );
         outgoingLight += ice.sparkle * directLight.color * 0.35;
         // Stones and people throw the same blue shade as the trees: what the shadow map takes from the sunlit ice is tinted like the shade.
         float open_ = max( directionalLight.color.r * ice.sun, 0.001 );
