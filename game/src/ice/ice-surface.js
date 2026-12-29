@@ -145,6 +145,19 @@ vec3 pebble( vec2 p, vec2 towardsSun, vec2 astray ) {
   return vec3( drop * dot( d, normalize( towardsSun + 1e-4 ) ) * seen, ( 1.0 - smoothstep( 0.25, 0.7, length( d ) ) ) * seen, h.x );
 }
 
+// Whoever plays here walks back along the side of the sheet on paws: one broad pad and three toes, left and right in turn.
+float pawPrints( vec2 p, float way, float salt, float ahead ) {
+  float along = p.y * ahead / 0.52 + salt;
+  float k = floor( along );
+  float x = p.x - way - 0.13 * sin( p.y * 0.83 + salt ) - 0.07 * sin( p.y * 2.1 + salt * 3.0 );
+  vec2 d = vec2( x * ahead - ( mod( k, 2.0 ) * 2.0 - 1.0 ) * 0.14, ( along - k - 0.45 - 0.12 * chance( k + salt ) ) * 0.52 ) / 1.5;
+  float pad = length( ( d + vec2( 0.0, 0.022 ) ) / vec2( 0.066, 0.054 ) );
+  float toes = min( length( d - vec2( 0.0, 0.074 ) ), length( vec2( abs( d.x ) - 0.052, d.y - 0.052 ) ) ) / 0.025;
+  float shape = min( pad, toes );
+  float soft = max( 0.18, fwidth( p.y ) * 14.0 );
+  return 1.0 - smoothstep( 1.0 - soft, 1.0 + soft, shape );
+}
+
 vec4 paintedHouse( vec2 p, float blur ) {
   float d = length( p );
   vec4 paint = vec4( 0.0 );
@@ -265,6 +278,12 @@ Ice lookAtTheIce( vec2 p ) {
   float litSide = sign( p.x ) * sunPlan.x > 0.0 ? 1.0 : -1.0;
   float slope_ = ( 0.26 + lumps * 0.4 - over ) * 5.0 * litSide;
   frosted = mix( frosted, vec3( 1.0 ) * ( 0.99 - 0.13 * clamp( slope_, -0.4, 1.0 ) ), heap * 0.9 );
+  if ( away > 0.5 && over < 2.4 ) {
+    float prints = max( max( pawPrints( p, 3.18, 0.3, 1.0 ), pawPrints( p, -3.30, 1.7, 1.0 ) ), max( pawPrints( p, 3.86, 4.1, -1.0 ), pawPrints( p, -4.02, 2.9, -1.0 ) ) );
+    // Here and there the wind has blown them full again.
+    prints *= 0.15 + 0.85 * smoothstep( 0.40, 0.56, wide.b * 0.7 + fine.a * 0.3 );
+    frosted *= 1.0 - prints * along * vec3( 0.48, 0.28, 0.12 );
+  }
 
   // Shade on white ice is luminous blue; the paint and the stones keep their own colours.
   frosted *= mix( mix( vec3( 0.61, 0.82, 1.08 ), vec3( 0.86, 0.94, 1.05 ), paint.a ), vec3( 1.13, 0.972, 0.80 ), sun );
