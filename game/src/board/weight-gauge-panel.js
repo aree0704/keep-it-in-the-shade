@@ -20,7 +20,7 @@ export function weightGaugePanel(place) {
       const wide = ((fields[i + 1]?.at ?? 1) - f.at) * 100;
       zones[i].style.width = `${wide.toFixed(2)}%`;
       // A name is written only where it fits under its own field.
-      say(zones[i].lastElementChild, wide > f.name.length * 2.45 ? f.name : '');
+      say(zones[i].lastElementChild, wide > f.name.length * 2.5 ? f.name : '');
     });
   }
   layTheFields(0);
