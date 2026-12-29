@@ -66,8 +66,9 @@ export function twoCrews(scene, rivalKind) {
     round(won.sweeperB, 2.2, -1.75, POSES.cheer(t + 0.25), 'shout');
     round(lost.sweeperA, 0.55, 2.3, POSES.groan(t), 'groan');
     round(lost.sweeperB, -0.35, 2.5, POSES.watch(t), 'groan');
-    // The one who hung the card has stepped aside: nobody stands in front of the numbers.
-    if (view.winner) put(won.sweeperA, far * 2.55, 3.6, far * 1.9, POSES.hangCard(t), 'smile');
+    // The one who hung the card steps aside after a moment and turns round: nobody stands in front of the numbers.
+    if (view.winner && view.seconds < 0.9) put(won.sweeperA, far * 2.55, 3.6, far * 1.9, POSES.hangCard(t), 'smile');
+    else if (view.winner) round(won.sweeperA, 2.55, 3.6, POSES.cheer(t + 0.6), 'smile');
     else round(won.sweeperA, 2.0, -1.2, POSES.watch(t), 'smile');
   }
 
