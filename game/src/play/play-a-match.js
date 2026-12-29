@@ -475,7 +475,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     if (!count.side) return 'Blank end: the hammer stays where it was.';
     const name = count.side === 'red' ? 'Otters' : rival.name;
     const how = `${count.was === 'steal' ? 'steal' : 'score'}${count.side === 'red' ? '' : 's'}`;
-    return `<b>${name} ${how} ${count.points}</b>. The hammer goes to ${match.hammer === 'red' ? 'the otters' : rival.name}.`;
+    return `<b>${name} ${how} ${count.points}</b>. The hammer ${count.was === 'steal' ? 'stays with' : 'goes to'} ${match.hammer === 'red' ? 'the otters' : rival.name}.`;
   }
 
   beginStone();

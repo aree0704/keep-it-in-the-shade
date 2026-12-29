@@ -1,5 +1,5 @@
 // Plays the real game in a browser with real mouse and key events: every menu, a whole match, a problem, practice, saving.
-// CHROME=<path> node tools/play-test.mjs [menus|match|modes|keeping|views ...]
+// CHROME=<path> node tools/play-test.mjs [menus|match|modes|keeping|views|rivals ...]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { openBrowser, serveFolder } from './browser.mjs';
 
@@ -20,6 +20,10 @@ try {
   if (parts.includes('modes')) await modes();
   if (parts.includes('keeping')) await keeping();
   if (parts.includes('views')) await views();
+  if (parts.includes('rivals')) await rivals(0, 1);
+  // The same in two halves, for two browsers side by side.
+  if (parts.includes('rivals-odd')) await rivals(0, 2);
+  if (parts.includes('rivals-even')) await rivals(1, 2);
   say(page.problems.length === 0, `no console errors ${page.problems.slice(0, 4).join(' | ')}`);
   const outside = page.requests.filter((u) => !u.startsWith(`http://127.0.0.1:${server.port}/`) && !u.startsWith('data:') && !u.startsWith('blob:'));
   say(outside.length === 0, `no request leaves the machine ${outside.slice(0, 3).join(' ')}`);
@@ -72,6 +76,18 @@ async function modes() {
     say(!state.stuck && (state.stones > 0 || state.over), `${what}: ${state.stones} stones, ${state.over ? state.said : `phase ${state.phase}`}`);
     if (what === 'practice') say(await page.run('player.takeBack()'), 'practice: a stone is taken back');
     say(await page.run('player.pause()'), `${what}: pause and carry on`);
+    await page.run('keepItInTheShade.leave()');
+  }
+}
+
+// Every rival club and every loch once: some stones are played on it and one frame is really drawn.
+async function rivals(from, every) {
+  const names = await page.run(`Promise.all([import('/src/lochs/twelve-lochs.js'), import('/src/skips/eight-rival-skips.js')]).then(([l, s]) => ({ lochs: l.LOCHS.map((o) => o.id), rivals: s.RIVAL_SKIPS.map((o) => o.id) }))`);
+  for (let i = from; i < names.lochs.length; i += every) {
+    const rival = names.rivals[i % names.rivals.length];
+    await page.run(`keepItInTheShade.match({ rival: '${rival}', loch: '${names.lochs[i]}', ends: 4, friend: 0 })`);
+    const state = await page.run('player.play(6, 3)');
+    say(!state.stuck && state.stones > 0, `${rival} on ${names.lochs[i]}: ${state.stones} stones, ${await page.run('player.drawOne()')}`);
     await page.run('keepItInTheShade.leave()');
   }
 }
