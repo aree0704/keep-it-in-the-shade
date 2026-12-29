@@ -6,13 +6,14 @@ import { CLUB_COLORS } from './animal-in-hat-and-scarf.js';
 export function brushInTheHands(side) {
   const colors = CLUB_COLORS[side];
   const brush = new THREE.Group();
-  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.0175, 0.0175, 1.2, 12).translate(0, 0.62, 0), plain('#a35a22', 0.5));
-  const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.0185, 0.0185, 0.32, 12).translate(0, 1.05, 0), plain(colors.main, 0.6));
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.2, 12).translate(0, 0.62, 0), plain('#d08a45', 0.5));
+  const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.021, 0.32, 12).translate(0, 1.05, 0), plain(colors.main, 0.6));
+  // The head wears the club's colour over a broad white pad: on frost, on paint and on dark glass it is seen at work.
   const head = new THREE.Group();
-  const block = new THREE.Mesh(roundedBlock(0.23, 0.036, 0.09, 0.016), plain('#16323b', 0.4));
-  block.position.y = 0.034;
-  const pad = new THREE.Mesh(roundedBlock(0.225, 0.026, 0.085, 0.012), plain('#f3efe6', 0.9));
-  pad.position.y = 0.011;
+  const block = new THREE.Mesh(roundedBlock(0.24, 0.036, 0.085, 0.016), plain(colors.main, 0.4));
+  block.position.y = 0.036;
+  const pad = new THREE.Mesh(roundedBlock(0.28, 0.026, 0.125, 0.014), plain('#fffaf0', 0.9));
+  pad.position.y = 0.012;
   head.add(block, pad);
   const stick = new THREE.Group();
   stick.add(handle, grip);
