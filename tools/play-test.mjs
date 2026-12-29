@@ -205,6 +205,8 @@ function PLAYER_CODE() {
     });
     const wrong = [];
     if (worst >= 0.05) wrong.push(`polish ${worst.toFixed(2)} off`);
+    const traffic = kept.ice.worn.reduce((most, v, i) => Math.max(most, Math.abs(v - p.match.ice.worn[i])), 0);
+    if (traffic >= 0.06) wrong.push(`traffic ${traffic.toFixed(2)} off`);
     if (kept.stonesPlayed !== p.match.stonesPlayed) wrong.push(`${kept.stonesPlayed} stones played, not ${p.match.stonesPlayed}`);
     if (kept.score.red !== p.match.score.red || kept.score.gold !== p.match.score.gold) wrong.push('another score');
     if (apart) wrong.push('stones moved');

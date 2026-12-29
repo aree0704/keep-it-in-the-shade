@@ -25,6 +25,8 @@ function packMatch({ match, rival, humans, mode, bonspiel }) {
     dice: match.dice.state, breath: [match.sweepers.red.breath, match.sweepers.gold.breath],
     stones: match.stones.map((s) => [+s.x.toFixed(4), +s.y.toFixed(4), +s.angle.toFixed(2), s.inPlay ? 1 : 0]),
     polish: packPolish(match.ice.polish), sweptBy: packPolish(match.sweptBy),
+    // The traffic is only looked at, so a dozen steps are enough and keep the save small.
+    worn: packPolish(match.ice.worn.map((v) => Math.round(v * 12) / 12)),
   };
 }
 
@@ -38,6 +40,7 @@ function unpackMatch(kept) {
   unpackPolish(kept.polish, match.ice.polish);
   match.lanesAsSwept.set(match.ice.polish);
   if (kept.sweptBy) unpackPolish(kept.sweptBy, match.sweptBy);
+  if (kept.worn) unpackPolish(kept.worn, match.ice.worn);
   // Closed while an end was being counted: the rings are cleared and the quiet minute passes, as they would have.
   if (kept.counted) goToTheNextEnd(match);
   return { mode: kept.mode, humans: kept.humans, bonspiel: kept.bonspiel, rival: rivalById(kept.rival), match, keep: true };
