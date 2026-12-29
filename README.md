@@ -35,7 +35,7 @@ Node 22, no install, no build step, no network. `node main.ts` hands in the entr
 
 | | |
 |---|---|
-| **Call** | Point at the ice and click. `1` guard, `2` draw, `3` freeze, `4` tap, `5` hit, `6` peel. `Q` or the wheel turns the handle. The game plays your call a hundred times with your own hand's error and tells you the odds. |
+| **Call** | Point at the ice and click. `1` guard, `2` draw, `3` freeze, `4` tap, `5` hit, `6` peel. `Q` or the wheel turns the handle. The game plays your call a hundred times with your own hand's error and tells you the odds, and what the shot wins: "For **2**: 58 in 100." So a safe draw for one can be weighed against a hit for two. |
 | **Look ahead** | If your call comes off, what does the rival do to the stone it leaves? The dashed line in the rival's colour is the best take-out down the ice as it will lie, with its odds: "Then Bracken hits your best stone 90 in 100." If it runs down your own lane, it says for how many metres. Put a guard in the way and see the number fall. |
 | **What a lane is worth** | Before you sweep, the call says how much of the lane will still lie in the shade, and for whom: "Swept, 16 of 21 m last until your hammer, 15 m into end 3." On the small map the lanes that the sun will find by the next end are amber. |
 | **What the rival is up to** | Before its stone the rival calls its shot, with the odds, and says what it does to the lanes: "to shut your lane", "to guard its own lane", "9 m of it down your lane", "swept: a lane the shade keeps for the hammer". |
@@ -43,7 +43,8 @@ Node 22, no install, no build step, no network. `node main.ts` hands in the entr
 | **Throw** | Move the broom, hold the mouse or `Space` to push out of the hack, let go at the red mark. The gauge is marked GUARD, DRAW, HACK, HIT, PEEL, and its fields shift with the ice: on a lane a draw needs less. The weight you set is the weight you play. |
 | **Sweep** | Hold while the stone runs. The bright solid line is the way your brushes made; the dark dashes and the ghost stone are the way and the end without them, and a bracket measures the distance between. `B`: one brush or two. Sweepers tire. |
 | **Plan** | The signs on the bank ("SUN HERE AT END 7") and the dotted red line show where the shade will end. `M` looks down from above. |
-| **Score** | The club board: points stand in the middle row, and under the total it has reached each club hangs a card with the number of the end. The score itself is written big at the right. |
+| **Score** | The club board: POINTS run along the middle, and at the total it has reached each club hangs a paper tag, END 4, for the end that brought it. The score itself is written big under TOTAL, and the wooden hammer hangs beside the club that throws last. |
+| **First time?** | Four small signs lie on the ice once, at the moment they are true: "YOUR LANE STAYS FAST IN THE SHADE", "THE SUN TAKES YOUR LANE BACK", "IN THE LANE: FASTER, STRAIGHTER", "THE HAMMER: NOBODY CAN ANSWER THIS STONE". |
 | **Other** | `F` faster; a click goes on while the rival gets ready, while an end is counted and in the quiet minute. `P` pause, `U` take back in practice, `Esc` back. |
 
 The curling is the real sport's: eight stones a side, one side scores in an end, the side that scored throws first next, a blank end keeps the

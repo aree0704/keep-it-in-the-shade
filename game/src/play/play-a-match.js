@@ -1,5 +1,5 @@
 // Plays a match on the stage: call, broom, push, sweep, rest, count, and the quiet minute while the shade moves on.
-import { situationFor, situationOf, sideToThrow, letGo, runOneStep, afterTheStone, countTheEnd, clearTheRings, letTheMinutePass, REST_PARTS, hourNow, layOutTheStones, whoseLane } from '../match/whole-match.js';
+import { situationFor, situationOf, sideToThrow, letGo, runOneStep, afterTheStone, countTheEnd, clearTheRings, letTheMinutePass, REST_PARTS, hourNow, layOutTheStones, shadeNow, whoseLane } from '../match/whole-match.js';
 import { streaksAfterAKnock } from '../stones/streaks-after-a-knock.js';
 import { STEP } from '../rules/stone-rests-where-friction-stops-it.js';
 import { whereOnTheSheet } from '../rules/sheet-house-and-hog-lines.js';
@@ -27,6 +27,7 @@ import { bracketBetween, liftTheSweptWay, theWayTheBrushesMade } from './the-way
 import { shoutOver } from './shouts-over-heads.js';
 import { yourHand } from './your-own-hand.js';
 import { measureOverTheStones } from './measure-the-stones.js';
+import { signsForANewcomer } from './signs-for-a-newcomer.js';
 
 const SAFE = { trials: 60 };
 const EMPTY_WAY = -15;
@@ -35,6 +36,8 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
   const { match, rival, humans } = setup;
   const walk = cameraWalk(stage.camera);
   const hand = yourHand(saver);
+  const signs = signsForANewcomer(saver, stage.camera);
+  let readingTime = 0;
   const dice = diceOfTheDay(match.seed * 31 + 7);
   const canvasSize = () => [innerWidth, innerHeight];
   const brushTag = document.getElementById('what-the-brushes-did');
@@ -103,7 +106,11 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     brushTag.hidden = true;
     show.lines.lift('path'); show.lines.lift('coming'); show.lines.lift('broom'); liftTheTwin(show.lines); liftTheSweptWay(show.lines);
     if (saver && setup.keep) saver.keepMatch(setup);
-    if (human()) { change('call'); } else {
+    signs.lift();
+    if (human()) {
+      change('call');
+      if (isHammerStone(match.stonesPlayed) && !setup.oneStone) signs.hammerInHand();
+    } else {
       change('think');
       thinking = planTheShot(situationFor(match, rival), { ...rival, quick: options.level === 0 }, match.dice);
     }
@@ -273,6 +280,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     brushTag.hidden = !run.said;
     brushTag.textContent = run.said;
     match.cheer = null;
+    readingTime = humans[run.side] && metres > 3 && !setup.oneStone ? signs.laneIsMade(run, match.ice, shadeNow(match)) : 0;
     change('settle');
   }
 
@@ -390,7 +398,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
       if (since > 1.1) speed = 1.5 + (thrown.speed - 1.5) * Math.min(1, (since - 1.1) / 0.8);
       if (since > 2) release(thrown.speed);
     } else if (phase === 'run') runOn(dt);
-    else if (phase === 'settle') { if (since > (run.said ? 2.1 : 1.1)) next(); } else if (phase === 'count') { if (since > 5.5) startRest(); } else if (phase === 'rest') {
+    else if (phase === 'settle') { if (since > Math.max(readingTime, run.said ? 2.1 : 1.1)) next(); } else if (phase === 'count') { if (since > 5.5) startRest(); } else if (phase === 'rest') {
       while (restPart < REST_PARTS && since > (restPart + 1) * 0.55) { restPart++; restHour = letTheMinutePass(match, restPart); lanesLeft = metresOfLane(match.ice); if (restPart % 2) sounds.crackle(); }
       if (since > REST_PARTS * 0.55 + 0.6) beginStone();
     }
@@ -417,6 +425,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
       if (!runOneStep(match)) { stopped(); return; }
     }
     if (Math.floor(wasTired * 12) !== Math.floor(sweepers.breath * 12) && sweepers.working) sounds.pant(1 - sweepers.breath);
+    if (run.oldLaneMetres > 2 && run.knocks === 0) signs.stoneRidesALane(run.stone);
     if ((nextReading -= dt) < 0) { nextReading = 0.16; look(); }
     const s = run.stone;
     sounds.running(s.inPlay ? Math.hypot(s.vx, s.vy) : 0, polishAt(match.ice, s.x, s.y), sweepers.working ? 1 : 0, run.seconds);
@@ -493,11 +502,12 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     get aim() { return thrown; },
     get odds() { return odds; },
     get running() { return run; },
-    stop() { ended = true; liftTheStick(); sounds.still(); shoutOver(null); brushTag.hidden = true; helpLine.hidden = true; show.panelsVisible(false); show.lines.liftAll(); input.on = () => {}; },
+    stop() { ended = true; signs.lift(); liftTheStick(); sounds.still(); shoutOver(null); brushTag.hidden = true; helpLine.hidden = true; show.panelsVisible(false); show.lines.liftAll(); input.on = () => {}; },
     replayStone() { layOutTheStones(match); beginStone(); },
     tick(dt) {
       if (!ended) advance(dt);
       if (!ended) eye(dt);
+      signs.move(dt);
       const moving = phase === 'run' && run;
       if (moving) streaks.follow(match.stones);
       show.frame({

@@ -61,6 +61,7 @@ async function match() {
   say(!state.stuck, `never stuck (${state.stuck || 'all phases moved on'})`);
   say(state.over, `a match of four ends is played to its end: ${state.said}`);
   say(/RODE \d+\sm OF YOUR LANE/.test(state.borrowed), `the rival is seen to ride your lane: ${state.borrowed}`);
+  say(['STAYS FAST', 'THE SUN TAKES', 'IN THE LANE', 'THE HAMMER'].every((word) => state.signs.some((s) => s.includes(word))), `a newcomer sees what a lane does and what the hammer is: ${state.signs.join(' | ')}`);
   say(state.reasons.length > 0, `the rival says what its call does to the lanes: ${state.reasons.join(' | ')}`);
   say(state.compared > 0 &&!state.keptWrong.length, `a match kept in the browser comes back the same: ${state.compared} times compared ${state.keptWrong.slice(0, 3).join(' | ')}`);
   console.log(`     ${state.stones} stones thrown, ${state.minutes.toFixed(1)} minutes of play, ${state.seconds.toFixed(0)} s of computing; first end after ${(state.firstEnd / 60).toFixed(1)} minutes; took the other curl ${state.advised} times, heard of the free guard ${state.freeGuards} times; yours: ${state.yours}`);
@@ -179,7 +180,7 @@ function PLAYER_CODE() {
   const press = (code) => { dispatchEvent(new KeyboardEvent('keydown', { code })); dispatchEvent(new KeyboardEvent('keyup', { code })); };
   const buttons = () => [...document.querySelectorAll('#screens button')];
   const click = (what) => { const b = buttons().find((o) => o.dataset.do === what || o.dataset.do.startsWith(`${what}:`)); b?.click(); return Boolean(b); };
-  const totals = { seconds: 0, minutes: 0, stones: 0, firstEnd: 0, yours: '', advised: 0, freeGuards: 0, compared: 0, keptWrong: [], borrowed: '', reasons: [] };
+  const totals = { seconds: 0, minutes: 0, stones: 0, firstEnd: 0, yours: '', advised: 0, freeGuards: 0, compared: 0, keptWrong: [], borrowed: '', reasons: [], signs: [] };
   game.byHand = true;
   let phase = '';
   let oddsUp = 0;
@@ -215,6 +216,7 @@ function PLAYER_CODE() {
     held += dt;
     const tag = document.getElementById('what-the-brushes-did');
     if (phase === 'settle' && held <= dt * 1.5 && !tag.hidden && tag.textContent.includes('LANE')) totals.borrowed = tag.textContent;
+    for (const { textContent } of document.querySelectorAll('#signs-on-the-ice div')) if (!totals.signs.includes(textContent)) totals.signs.push(textContent);
     const why = phase === 'watch' && held > 0.3 && /(to shut|to guard|to open|down|swept).*/.exec(document.getElementById('help-line').innerText)?.[0].replace(/\d+/, 'n');
     if (why && !totals.reasons.includes(why)) totals.reasons.push(why);
     const tee = teeOnly &&game.stage.camera.position.clone().set(0, 0, 0).project(game.stage.camera);

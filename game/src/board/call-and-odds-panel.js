@@ -29,5 +29,5 @@ export function oddsText(odds) {
 // What the shot wins: the most points that lie there in at least one throw of five, and how often.
 function worth({ lies, trials }) {
   const points = lies.findLastIndex((often) => often >= trials / 5);
-  return points > 0 ? `. For <b>${points}</b>: ${lies[points]} in ${trials}` : '';
+  return points > 0 ? `. <span class="worth">For <b>${points}</b>: <b>${lies[points]}</b> in ${trials}</span>` : '';
 }
