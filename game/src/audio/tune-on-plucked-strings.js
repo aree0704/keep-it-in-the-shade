@@ -37,8 +37,8 @@ export function tuneOnPluckedStrings(sounds, options) {
     const now = sounds.context.currentTime;
     if (next < now + 2.5) {
       const start = Math.max(next, now + 0.1);
-      for (const [beat, note] of TUNE) pluck(start + beat * BEAT, note, 0.3);
-      for (const [beat, note] of BASS) pluck(start + beat * BEAT, note, 0.34);
+      for (const [beat, note] of TUNE) pluck(start + beat * BEAT, note, 0.15);
+      for (const [beat, note] of BASS) pluck(start + beat * BEAT, note, 0.17);
       next = start + 24 * BEAT;
     }
     timer = setTimeout(round, 800);

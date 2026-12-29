@@ -27,12 +27,19 @@ export function cameraWalk(camera) {
     camera.lookAt(look.set(p[3], p[4], -p[5]));
     if (Math.abs(camera.fov - p[6]) > 0.01) { camera.fov = p[6]; camera.updateProjectionMatrix(); }
   }
+  let jolt = 0;
+  let since = 0;
   return {
+    // A hard knock is felt through the ice: the camera dips by a few centimetres and is still again in a third of a second.
+    feel(force) { jolt = Math.min(0.09, force * 0.032); since = 0; },
     jump(place) { place.forEach((v, i) => { now[i] = v; }); set(now); },
     walk(place, dt, pace = 2.6) {
       const share = 1 - Math.exp(-dt * pace);
       place.forEach((v, i) => { now[i] += (v - now[i]) * share; });
       set(now);
+      since += dt;
+      if (jolt > 0.001) camera.position.y -= jolt * Math.exp(-since * 11) * Math.cos(since * 46);
+      if (since > 0.5) jolt = 0;
     },
   };
 }

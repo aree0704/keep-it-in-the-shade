@@ -12,7 +12,12 @@ export function soundsOfTheIce(options) {
     if (!Context) return;
     audio = new Context();
     master = audio.createGain();
-    master.connect(audio.destination);
+    // A hard knock over a growling stone would be louder than the loudspeaker can be: hold the peaks down.
+    const lid = audio.createDynamicsCompressor();
+    Object.entries({ threshold: -9, knee: 6, ratio: 12, attack: 0.002, release: 0.12 }).forEach(([name, value]) => { lid[name].value = value; });
+    const room = audio.createGain();
+    room.gain.value = 0.8;
+    master.connect(lid).connect(room).connect(audio.destination);
     hiss = noise(audio, 2);
     growl = loop(170, 'lowpass', 0.8);
     growl.over = loop(620, 'bandpass', 0.6);
@@ -48,7 +53,7 @@ export function soundsOfTheIce(options) {
       if (!audio) return;
       const now = audio.currentTime;
       const rough = 1 - 0.88 * glass;
-      growl.gain.gain.setTargetAtTime(Math.min(0.5, speed * 0.2) * rough, now, 0.07);
+      growl.gain.gain.setTargetAtTime(Math.min(0.4, speed * 0.15) * rough, now, 0.07);
       growl.filter.frequency.setTargetAtTime(110 + speed * 55, now, 0.1);
       growl.over.gain.gain.setTargetAtTime(Math.min(0.13, speed * 0.05) * rough, now, 0.07);
       const rub = brushing ? 0.09 + 0.11 * Math.abs(Math.sin(seconds * 19)) : 0;
@@ -58,7 +63,7 @@ export function soundsOfTheIce(options) {
     knock(force) {
       if (!audio) return;
       const now = audio.currentTime;
-      const loud = Math.min(1, 0.12 + force * 0.42);
+      const loud = Math.min(2.4, 0.3 + force * 0.85);
       for (const [f, share, last] of [[410, 1, 0.09], [905, 0.6, 0.16], [1630, 0.35, 0.22], [2710, 0.16, 0.12]]) {
         const tone = audio.createOscillator();
         const gain = audio.createGain();
@@ -71,10 +76,10 @@ export function soundsOfTheIce(options) {
       }
       burst(1200, 0.03, loud * 0.5);
     },
-    pant(tired) { burst(1500 + tired * 500, 0.16, 0.05 + tired * 0.1); },
+    pant(tired) { burst(1500 + tired * 500, 0.2, 0.16 + tired * 0.34); },
     tick() { burst(2600, 0.018, 0.12); },
     crackle() { burst(4200 + Math.random() * 2500, 0.02, 0.05); },
-    card() { burst(700, 0.05, 0.5); },
+    card() { burst(520, 0.09, 2.6); burst(1900, 0.03, 0.9); },
   };
 
   function burst(frequency, seconds, loud) {

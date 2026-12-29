@@ -61,6 +61,7 @@ All of these run without drawing and print the same figures every time.
 | `node tools/compare-skips.mjs 12 6` | All eight skips meet each other, 336 matches; the table is below. |
 | `node tools/solve-problems.mjs` | The game's own solver finds an answer to **36 of 36** last-stone problems. In 27 of them the answer works only because of an older lane. |
 | `node tools/test-physics.mjs` | Eleven checks of stopping distances, late curl, sweeping, lanes, knocks and the edge of the shade. |
+| `CHROME=<path> node tools/test-sounds.mjs` | Renders every sound off line: none is silent, none clips, a lane is far quieter than frost, a hard knock stands out. |
 | `CHROME=<path> node tools/play-test.mjs match` | Plays a whole match with real mouse events; `menus` and `modes` open everything else. |
 | `CHROME=<path> node tools/shoot.mjs` | Takes the four screenshots: `?shot=<name>&seed=<n>` runs the real game with a scripted player to one fixed step. |
 

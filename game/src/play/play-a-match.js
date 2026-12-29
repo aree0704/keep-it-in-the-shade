@@ -73,6 +73,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
   match.onKnock = (a, b, force) => {
     sounds.knock(force);
     streaks.knock(a, b);
+    if (force > 0.8) walk.feel(force);
     show.life.breath.dust((a.x + b.x) / 2, (a.y + b.y) / 2, Math.round(6 + force * 16), Math.min(1.4, force * 0.6));
   };
   walk.jump(PLACES.call());

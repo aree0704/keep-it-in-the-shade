@@ -22,7 +22,7 @@ export function skipCallsOut(sounds, animal, word) {
     voice.frequency.linearRampToValueAtTime(base * high * 0.9, start + last);
     const loud = audio.createGain();
     loud.gain.setValueAtTime(0.0001, start);
-    loud.gain.linearRampToValueAtTime(0.32, start + 0.04);
+    loud.gain.linearRampToValueAtTime(0.55,start + 0.04);
     loud.gain.setTargetAtTime(0.0001, start + last * 0.7, 0.05);
     for (const [frequency, share] of [[first, 1], [second, 0.55]]) {
       const throat = audio.createBiquadFilter();
