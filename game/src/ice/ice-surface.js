@@ -41,9 +41,10 @@ export function iceSurface(ice, look = ICE_LOOK) {
         mirrored *= vec3( 0.52, 0.98, 0.96 );
         mirrored /= 1.0 + 0.9 * max( mirrored.r, max( mirrored.g, mirrored.b ) );
         float facing = clamp( dot( normalize( vViewPosition ), normal ), 0.0, 1.0 );
-        // Seen from low down the lane mirrors more, but its own deep colour stays: glass over dark water, never a grey stripe.
-        mirrored *= mix( vec3( 1.0 ), vec3( 0.42, 0.72, 0.74 ), smoothstep( 0.45, 0.9, 1.0 - facing ) );
-        float sheen = ice.glass * ice.glass * mirrorStrength * ( 0.52 + 0.44 * pow( 1.0 - facing, 3.0 ) );
+        // Seen from low down the lane is almost all mirror. The dark of the pines stays, the pale sky is held back by the deep water.
+        float low_ = smoothstep( 0.45, 0.9, 1.0 - facing );
+        mirrored = mix( mirrored, mirrored * mirrored * vec3( 1.25, 1.55, 1.5 ), low_ );
+        float sheen = ice.glass * ice.glass * mirrorStrength * ( 0.52 + 0.46 * low_ );
         outgoingLight = mix( outgoingLight, mirrored, clamp( sheen, 0.0, 0.92 ) );
         outgoingLight += ice.sparkle * directLight.color * 0.35;
         if ( mirrorStrength > 5.0 ) outgoingLight = texture2D( mirrorMap, seen.xy / seen.w ).rgb;
@@ -162,7 +163,8 @@ Ice lookAtTheIce( vec2 p ) {
   float bristles = texture2D( noiseMap, vec2( ( p.x - 0.5 * p.y ) * 0.5, ( p.y + 0.95 * p.x ) * 5.0 ) ).b - 0.5;
   float wet = min( 1.0, polish.g * 1.4 );
   float eaten = sun * ( 1.0 - wet * 0.85 );
-  float edge = polish.r + wet * 0.22 + mix( bristles * 0.16, grains * 0.85, eaten ) * ( 1.0 - polish.r * polish.r * 0.55 );
+  float swept = smoothstep( 0.01, 0.09, polish.r );
+  float edge = polish.r + wet * 0.22 + swept * mix( bristles * 0.16, grains * 0.85, eaten ) * ( 1.0 - polish.r * polish.r * 0.55 );
   ice.glass = smoothstep( mix( 0.08, 0.26, eaten ), mix( 0.40, 0.46, eaten ), edge );
   // From its rim inwards the lane clears: a milky skin first, then black water-clear glass.
   float clear_ = smoothstep( 0.24, 0.60, edge );

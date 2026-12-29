@@ -49,9 +49,9 @@ export function twoCrews(scene, rivalKind) {
   // Everybody comes to the rings: to count, or to see where the stones fly.
   function gather(view, mine, other, t) {
     if (view.chase) {
-      put(mine.sweeperA, 0.72, -2.6, -0.3, POSES.cheer(t), 'shout');
-      put(mine.sweeperB, -0.55, -3.0, 0.15, POSES.sweep(t, { reachZ: 0.62, effort: 0.1 }), 'shout');
-      put(other.skip, -1.62, -2.35, 0.55, POSES.groan(t), 'groan');
+      mine.sweeperA.root.visible = false;
+      put(mine.sweeperB, -0.62, -2.9, 0.1, POSES.sweep(t, { reachZ: 0.62, effort: 0.1 }), 'shout');
+      put(other.skip, -1.75, -2.45, 0.5, POSES.groan(t), 'groan');
       return;
     }
     // The side that scored hangs its own card; one of the others lays the stick.
@@ -66,7 +66,8 @@ export function twoCrews(scene, rivalKind) {
     round(won.sweeperB, 2.2, -1.75, POSES.cheer(t + 0.25), 'shout');
     round(lost.sweeperA, 0.55, 2.3, POSES.groan(t), 'groan');
     round(lost.sweeperB, -0.35, 2.5, POSES.watch(t), 'groan');
-    if (view.winner) put(won.sweeperA, far * 2.95, 2.45, far * 2.0, POSES.hangCard(t), 'smile');
+    // The one who hung the card has stepped aside: nobody stands in front of the numbers.
+    if (view.winner) put(won.sweeperA, far * 2.55, 3.6, far * 1.9, POSES.hangCard(t), 'smile');
     else round(won.sweeperA, 2.0, -1.2, POSES.watch(t), 'smile');
   }
 

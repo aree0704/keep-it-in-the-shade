@@ -64,7 +64,7 @@ export function animalInHatAndScarf(kindName, side) {
       whole.center.copy(root.position).y += 0.75;
       const near = window_.intersectsSphere(whole) && away < STANDING_FUR;
       if (near) coats ??= dressed.map(([mesh, bonesOf]) => [mesh, furThatStandsUp(mesh, bonesOf)]);
-      const thick = !near ? 0 : away < STANDING_FUR * 0.6 ? 7 : 3;
+      const thick = !near ? 0 : away < STANDING_FUR * 0.48 ? 7 : 3;
       if (coats && thick !== shown) for (const [mesh, coat] of coats) coat.show(thick, mesh === body ? plainer : mesh.geometry);
       shown = thick;
     },

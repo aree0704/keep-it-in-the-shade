@@ -5,7 +5,7 @@ const COLORS = { LIGHT: '#9fb4bb', GUARD: '#3f7fc4', DRAW: '#0c7a72', HACK: '#c9
 
 export function weightGaugePanel(place) {
   place.innerHTML = `<div class="gauge-title"><small></small><span class="shot"></span></div>
-    <div class="scale"><div class="zones">${Object.keys(COLORS).map((name) => `<div class="zone" style="background:${COLORS[name]}"></div>`).join('')}</div><div class="mark">CALL</div><div class="needle"></div></div>
+    <div class="scale"><div class="mark">CALL</div><div class="zones">${Object.keys(COLORS).map((name) => `<div class="zone"><i style="background:${COLORS[name]}"></i><span style="color:${COLORS[name]}"></span></div>`).join('')}</div><div class="needle"></div></div>
     <div class="brushes"><span class="count">2 BRUSHES</span><div class="breath"><i></i></div><div class="reading"></div></div>`;
   const find = (q) => place.querySelector(q);
   const parts = { shot: find('.shot'), small: find('small'), mark: find('.mark'), needle: find('.needle'), count: find('.count'), breath: find('.breath i'), reading: find('.reading') };
@@ -19,7 +19,8 @@ export function weightGaugePanel(place) {
     fields.forEach((f, i) => {
       const wide = ((fields[i + 1]?.at ?? 1) - f.at) * 100;
       zones[i].style.width = `${wide.toFixed(2)}%`;
-      say(zones[i], wide > 10 ? f.name : '');
+      // A name is written only where it fits under its own field.
+      say(zones[i].lastElementChild, wide > f.name.length * 2.45 ? f.name : '');
     });
   }
   layTheFields(0);

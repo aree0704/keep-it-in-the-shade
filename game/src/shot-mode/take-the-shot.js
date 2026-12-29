@@ -44,9 +44,16 @@ export async function takeTheShot(name, asked) {
   counts.innerHTML = scene.counts ? trueCounts() : '';
   if (asked.has('mirror')) stage.surface.uniforms.mirrorStrength.value = Number(asked.get('mirror'));
   times.dressed = performance.now();
+  const { info } = stage.renderer;
+  info.autoReset = false;
+  // The first frame makes the shadows that the mirror of the second one needs.
   stage.draw();
+  info.reset();
+  stage.draw();
+  const triangles = info.render.triangles;
   await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
   times.drawn = performance.now();
-  window.shotTimes = Object.entries(times).map(([step, at]) => `${step} ${(at / 1000).toFixed(1)}`).join(', ');
+  window.shotTimes = Object.entries(times).map(([step, at]) => `${step} ${(at / 1000).toFixed(1)}`).join(', ') + `; ${(triangles / 1e6).toFixed(2)} million triangles in all passes, ${(stage.inView / 1e6).toFixed(2)} in view`;
+  window.shotStage = stage;
   window.shotReady = true;
 }

@@ -15,7 +15,7 @@ export const WEIGHTS = [
 
 export const GAUGE = {
   fullSeconds: 2.6,
-  scale: [[0, 1.5], [0.14, 1.8], [0.62, 2.14], [0.76, 2.4], [1, 3.6]],
+  scale: [[0, 1.45], [0.2, 1.8], [0.66, 2.14], [0.79, 2.4], [1, 3.6]],
 };
 
 export function speedAt(t) {

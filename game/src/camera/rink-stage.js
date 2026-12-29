@@ -40,7 +40,7 @@ export function rinkStage(canvas, ice) {
   const focus = new THREE.Vector3(0, 0, 0);
 
   const stage = {
-    renderer, scene, camera, surface, film, focus, sunLight, skyLight, sky, footprints: [], reach: 9, curtain: false,
+    renderer, scene, camera, surface, mirror, film, focus, sunLight, skyLight, sky, footprints: [], reach: 9, curtain: false,
     resize(width, height, detail = 1) {
       renderer.setPixelRatio(1);
       renderer.setSize(Math.round(width * detail), Math.round(height * detail), false);
@@ -97,7 +97,9 @@ export function rinkStage(canvas, ice) {
       sunLight.target.updateMatrixWorld();
       sky.dome.position.copy(camera.position);
       mirror.render(renderer, scene, camera, surface);
+      const mirrored = renderer.info.render.triangles;
       film.render(scene, camera);
+      stage.inView = renderer.info.render.triangles - (renderer.info.autoReset ? 0 : mirrored);
     },
   };
   return stage;

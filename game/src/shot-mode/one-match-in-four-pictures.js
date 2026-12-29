@@ -50,16 +50,16 @@ export function endSevenUntilTheTakeOut(seed) {
   return match;
 }
 
-export const GUARD_THE_LANE = { kind: 'guard', x: 1.06, y: -3.05, turn: -1 };
+export const GUARD_THE_LANE = { kind: 'guard', x: 1.26, y: -3.2, turn: -1 };
 export const HAMMER_CALL = { kind: 'draw', x: 0, y: 0, turn: -1, swept: true };
 export const HAMMER_THROW = { broom: 0.57, speed: 1.927, turn: -1 };
 
 const BEFORE_THE_PLAN = [
-  { kind: 'draw', x: -0.75, y: 0.78, turn: 1 }, { kind: 'draw', x: 0.95, y: 1.05, turn: 1 },
-  { kind: 'draw', x: -1.35, y: 0.35, turn: -1 }, { kind: 'draw', x: -0.35, y: 1.6, turn: 1 },
+  { kind: 'draw', x: -0.9, y: 0.98, turn: 1 }, { kind: 'draw', x: 0.95, y: 1.05, turn: 1 },
+  { kind: 'draw', x: -1.32, y: 0.62, turn: -1 }, { kind: 'draw', x: -0.35, y: 1.6, turn: 1 },
   { kind: 'draw', x: 0.4, y: 1.45, turn: 1, skip: 6 },
   // Red's best stone comes down a lane swept from far out: the shade keeps that lane for whoever throws next.
-  { kind: 'draw', x: 0.9, y: -0.42, turn: -1, swept: true, brush: [-22, -1.1] },
+  { kind: 'draw', x: 1.15, y: -0.42, turn: -1, swept: true, brush: [-22, -1.1] },
 ];
 
 // End 7: Bracken holds the hammer, so red throws first. Gold's last stone was swept out into the sun.
