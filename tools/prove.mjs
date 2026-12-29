@@ -14,8 +14,9 @@ const LOOKS = { ...plain, looksAtTheShade: true };
 const BLIND = { ...plain, looksAtTheShade: false };
 
 // `told` hears of every stone: the plan, the run, the side that threw it and the metres it swept.
-export function playMatch(seed, ends, red, gold, told = null) {
+export function playMatch(seed, ends, red, gold, told = null, begun = null) {
   const match = newMatch({ loch: LOCHS[seed % LOCHS.length], ends, seed, hammer: seed % 4 < 2 ? 'red' : 'gold' });
+  begun?.(match);
   const skips = { red, gold };
   while (!match.over) {
     const skip = skips[sideToThrow(match)];

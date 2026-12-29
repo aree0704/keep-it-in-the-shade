@@ -53,8 +53,15 @@ export function nameOfWeight(speed, spared = 0) {
 export function sparedByTheIce(calledSpeed, call) {
   if (!call || !['draw', 'guard', 'freeze'].includes(call.kind)) return 0;
   const onBareFrost = 2.03 + 0.029 * call.y;
-  return Math.min(0.2, Math.max(0, onBareFrost - calledSpeed));
+  const spared = Math.min(0.2, Math.max(0, onBareFrost - calledSpeed));
+  // A guard close to the rings and a draw to their front edge ask for nearly the same weight: the fields give way,
+  // so that the mark stands a clear step inside the field of the shot that was called.
+  const [guard, draw, hack] = WEIGHTS.map((w) => w.from);
+  if (call.kind === 'guard') return Math.min(spared, draw - INSIDE - calledSpeed, 0.2 + guard);
+  return Math.min(Math.max(spared, draw + INSIDE - calledSpeed), hack - INSIDE - calledSpeed);
 }
+
+const INSIDE = 0.035;
 
 // Where each field of the gauge begins, from 0 to 1. A field between two marks never closes.
 export function fieldsOfTheGauge(spared = 0) {

@@ -1,8 +1,7 @@
 // The computer skip: tries guards, draws and take-outs in its head on the real ice, and lays lanes where the shade will still be at the hammer.
 import { broomAndWeight, STOPPING, SWEPT_SHARE } from '../skips/broom-and-weight-for-a-call.js';
 import { playInTheHead } from '../skips/play-it-in-the-head.js';
-import { worthOfTheStones } from '../skips/what-the-stones-are-worth.js';
-import { stonesLeft } from './sixteen-stones-an-end.js';
+import { worthOfTheStones } from '../skips/what-the-stones-are-worth.js';import { stonesLeft } from './sixteen-stones-an-end.js';
 import { polishAt } from './brush-trail-polishes-a-lane.js';
 import { staysShadedUntilTheHammer } from './where-the-shade-will-be-next-end.js';
 
@@ -15,7 +14,7 @@ export function* planTheShot(situation, skip, dice) {
     const seen = playInTheHead(situation, thrown, { dt: skip.quick ? 1 / 16 : 1 / 24, sweep: call.swept ? SWEPT_SHARE : 0, keepPath: true });
     const plan = { call, thrown, way: placesOnTheWay(seen.path) };
     // What does not hang on the hand: the skip's taste, and the roads it finds or leaves on the ice.
-    plan.likes = liking(call, skip, situation) + ridesALane(plan, situation, skip);
+    plan.likes = liking(call, skip, situation) + ridesALane(plan, situation, skip) + (skip.worthOfTheRoad?.(plan, seen.stones, situation) ?? 0);
     plan.value = worthOfTheStones(seen.stones, situation.side, view) + plan.likes;
     firstLook.push(plan);
     yield;
@@ -110,6 +109,8 @@ export function callsWorthTrying(situation, skip) {
       if (!skip.quick) guards.push([0, -4.4]);
       const best = own.filter((s) => Math.hypot(s.x, s.y) < 1.97).sort(byTee)[0];
       if (best) guards.push([best.x * 0.85, -2.6]);
+      // Some skips put their guards on the lanes, wherever those run.
+      for (const x of skip.guardSpots?.(situation.ice) ?? []) guards.push([x, -3.4]);
       for (const [x, y] of guards) calls.push({ kind: 'guard', x, y, turn });
     }
     const guardsHeld = situation.stonesPlayed < 5;

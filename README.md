@@ -36,7 +36,8 @@ Node 22, no install, no build step, no network. `node main.ts` hands in the entr
 | | |
 |---|---|
 | **Call** | Point at the ice and click. `1` guard, `2` draw, `3` freeze, `4` tap, `5` hit, `6` peel. `Q` or the wheel turns the handle. The game plays your call a hundred times with your own hand's error and tells you the odds. |
-| **Look ahead** | If your call comes off, what does the rival do to the stone it leaves? The dashed line in the rival's colour is the best take-out down the ice as it will lie, with its odds: "Then Bracken hits your best stone 73 in 100, 20 m down your lane." Put a guard on it and see the number fall. |
+| **Look ahead** | If your call comes off, what does the rival do to the stone it leaves? The dashed line in the rival's colour is the best take-out down the ice as it will lie, with its odds: "Then Bracken hits your best stone 90 in 100." If it runs down your own lane, it says for how many metres. Put a guard in the way and see the number fall. |
+| **What the rival is up to** | Before its stone the rival calls its shot, with the odds, and says what it does to the lanes: "to shut your lane", "to guard its own lane", "9 m of it down your lane", "swept: a lane the shade keeps for the hammer". |
 | **The price of a lane** | The ice remembers whose brushes made each lane. When a rival's stone comes up yours, the tag says "RODE 8 m OF YOUR LANE", and the end of the match adds it up for both sides. |
 | **Throw** | Move the broom, hold the mouse or `Space` to push out of the hack, let go at the red mark. The gauge is marked GUARD, DRAW, HACK, HIT, PEEL, and its fields shift with the ice: on a lane a draw needs less. The weight you set is the weight you play. |
 | **Sweep** | Hold while the stone runs. The bright solid line is the way your brushes made; the dark dashes and the ghost stone are the way and the end without them, and a bracket measures the distance between. `B`: one brush or two. Sweepers tire. |
@@ -51,7 +52,7 @@ hammer, and until the sixth stone no rival guard may be knocked out. A draw take
 
 - **Quick end**: the last four stones of one end, about two minutes.
 - **A match** of 4, 6, 8 or 10 ends against one of eight skips, or against a friend at the same keyboard. Each skip has a way of its own: Bracken
-  guards every lane, Pip only knows take-outs and never looks at the sun, Morag draws down the lanes *you* swept.
+  puts guards on the lanes, Pip only knows take-outs and never looks at the sun, Morag draws down the lanes *you* swept.
 - **The Bonspiel**: twelve winter days on twelve lochs, each with other silhouettes and so another timetable of shade.
 - **Last stone**: 36 problems with one stone left. The ice, the lanes and the shade are set.
 - **Practice**: throw, look, take it back.
@@ -84,16 +85,16 @@ All of these run without drawing and print the same figures every time.
 
 What the eight skips really do on the ice, counted in those 336 matches (hits include peels):
 
-| Skip | wins | guards | draws | freezes and taps | hits | swept a stone | rode an old lane |
-|---|---|---|---|---|---|---|---|
-| Bracken, holds the centre | 37% | **55%** | 30% | 2% | 12% | 3.7 m | 66% |
-| Pip, knocks everything | 42% | 1% | 18% | 0% | **78%** | 6.9 m | 69% |
-| Morag, steals your lanes | 46% | 8% | 69% | 12% | 11% | **0.7 m** | **75%** |
-| Sorrel, draws all day | 45% | 4% | **74%** | 7% | 16% | 6.4 m | 75% |
-| Fergus, freezes and taps | 48% | 3% | 20% | **70%** | 6% | 3.3 m | 66% |
-| Hazel, reads the clock | 55% | 15% | 59% | 3% | 22% | 5.4 m | 69% |
-| Tam, blanks until it hurts | 56% | 1% | 16% | 1% | 73% | 2.3 m | 58% |
-| Isla, champion of the lochs | **71%** | 18% | 47% | 1% | 32% | 3.6 m | 69% |
+| Skip | wins | guards | of them on a lane | draws | freezes and taps | hits | swept a stone | rode an old lane |
+|---|---|---|---|---|---|---|---|---|
+| Bracken, shuts the lanes | 29% | **31%** | **55%** | 53% | 4% | 11% | 5.7 m | 73% |
+| Pip, knocks everything | 48% | 0% | 39% | 17% | 0% | **79%** | 6.9 m | 69% |
+| Morag, steals your lanes | 43% | 8% | 14% | 67% | 13% | 12% | **0.7 m** | **76%** |
+| Sorrel, draws all day | 45% | 4% | 30% | **74%** | 7% | 15% | 6.5 m | 76% |
+| Fergus, freezes and taps | 48% | 3% | 29% | 18% | **73%** | 6% | 3.3 m | 66% |
+| Hazel, reads the clock | 56% | 16% | 25% | 57% | 3% | 23% | 5.4 m | 69% |
+| Tam, blanks until it hurts | 58% | 1% | 31% | 14% | 1% | 74% | 2.2 m | 58% |
+| Isla, champion of the lochs | **74%** | 19% | 21% | 46% | 2% | 33% | 3.5 m | 69% |
 
 ## Where things are
 

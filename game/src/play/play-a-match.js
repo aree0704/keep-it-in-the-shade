@@ -20,6 +20,7 @@ import { skipCallsOut } from '../audio/skip-calls-out.js';
 import { callFromTheMouse, nameOfCall } from './call-from-the-mouse.js';
 import { brushReading, restFromHere, twinWithoutBrushes, whatTheBrushesChanged } from './what-the-brushes-changed.js';
 import { metresOnTheLane, rivalsReplyDownTheLane } from '../skips/reply-down-your-lane.js';
+import { whyTheRivalCallsIt } from '../skips/why-the-rival-calls-it.js';
 import { liftTheTwin, ringAround, whereItWouldHaveStopped } from './the-stone-nobody-swept.js';
 import { bracketBetween, liftTheSweptWay, theWayTheBrushesMade } from './the-way-the-brushes-made.js';
 import { shoutOver } from './shouts-over-heads.js';
@@ -61,6 +62,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
   let danger = '';
   let thoughts = [];
   let tally = null;
+  let rimeWaits = 0;
   let newest = 0;
   let restPart = 0;
   let restHour = 0;
@@ -80,7 +82,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     sounds.knock(force);
     streaks.knock(a, b);
     if (force > 0.8) walk.feel(force);
-    show.life.breath.dust((a.x + b.x) / 2, (a.y + b.y) / 2, Math.round(6 + force * 16), Math.min(1.4, force * 0.6));
+    show.life.breath.dust((a.x + b.x) / 2, (a.y + b.y) / 2, Math.round(Math.min(330, 8 + force * force * 39)), Math.min(1.9, force * 0.66));
   };
   walk.jump(PLACES.call());
 
@@ -94,7 +96,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
   }
 
   function beginStone() {
-    call = null; thrown = null; odds = null; speed = null; run = null; twin = null; reading = null; plan = null; lastWord = ''; solvedAt = '';
+    call = null; thrown = null; odds = null; speed = null; run = null; twin = null; reading = null; plan = null; lastWord = ''; solvedAt = ''; danger = '';
     match.cheer = null;
     brushTag.hidden = true;
     show.lines.lift('path'); show.lines.lift('coming'); show.lines.lift('broom'); liftTheTwin(show.lines); liftTheSweptWay(show.lines);
@@ -171,7 +173,8 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     if (options.help === 0 || setup.oneStone || match.stonesPlayed >= 15) return;
     if (!human()) {
       const metres = metresOnTheLane(match.ice, playInTheHead(situation, thrown, { dt: 1 / 24, keepPath: true }).path, 0.4, (x, y) => whoseLane(match, x, y) === (situation.side === 'red' ? 'gold' : 'red'));
-      if (metres > 4) danger = `, <b>${metres.toFixed(0)}\u00a0m</b> of it down your lane`;
+      const why = plan ? whyTheRivalCallsIt(plan, situation, { whose: (x, y) => whoseLane(match, x, y), ridden: metres }) : '';
+      danger = why && `, ${why}`;
       return;
     }
     const stones = playInTheHead(situation, thrown, { dt: 1 / 24 }).stones.filter((s) => s.inPlay);
@@ -424,7 +427,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
       call: `<b>Point</b> where the stone should go, <b>click</b> to call it. ${(odds && advice) || blankAdvice() || 'Keys 1-6 the shot, Q the curl, M from above.'}`,
       aim: 'Move the <b>broom</b> left or right, then <b>hold</b> to push out of the hack. Right click: call again.',
       push: 'Let go at the <b>red mark</b>: the weight you set is the weight you play.',
-      run: mine ? '<b>Hold</b> to sweep: farther, straighter, and the lane stays while the shade keeps it. B: one brush or two. F: faster.' : `${who} sweep. F: faster.`,
+      run: mine ? '<b>Hold</b> to sweep: farther, straighter, and the lane stays while the shade keeps it. B: one brush or two. F: faster.' : `${rival.name}: ${call ? nameOfCall(call) : 'on its way'}${danger}. F: faster.`,
       think: `${rival.name} looks at the ice and the clock\u2026`,
       watch: call ? `${rival.name} calls: ${nameOfCall(call)}${odds ? `, ${Math.round(odds.made * 100 / odds.trials)} in 100` : ''}${danger}` : '',
       settle: '', count: endWords(), rest: `The quiet minute: the shade moves on, lanes in the sun cloud over. <b>${lanesLeft.toFixed(0)}\u00a0m</b> of lane are left.`,
@@ -478,10 +481,12 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
         time, seconds: moving ? run.seconds : phase === 'watch' ? since - 1.1 : since,
       }, phase === 'rest' ? restHour : hourNow(match), newest);
       show.life.breath.move(dt);
-      if (moving && match.sweepers[run.side].working && Math.random() < dt * 14) {
-        show.life.breath.dust(run.stone.x + (Math.random() - 0.5) * 0.4, run.stone.y + 0.4, 1, 0.35);
+      // Every tenth of a second each brush throws up its rime, and now and then a sweeper's breath hangs in the air.
+      if (moving && match.sweepers[run.side].working && (rimeWaits -= dt) < 0) {
+        rimeWaits = 0.1;
+        for (const side of match.sweepers[run.side].brushes === 2 ? [-0.16, 0.16] : [0.16]) show.life.breath.dust(run.stone.x + side, run.stone.y + 0.36, 4, 0.5);
         const who = show.crews.crews[run.side][Math.random() < 0.5 ? 'sweeperA' : 'sweeperB'].root.position;
-        if (Math.random() < 0.4) show.life.breath.exhale(who.x, 0.95, -who.z + 0.25, 0, 1);
+        if (Math.random() < 0.5) show.life.breath.exhale(who.x, 0.95, -who.z + 0.25, 0, 1);
       }
       if (dice.roll() < dt * 0.5) for (const { one } of show.life.watchers.slice(0, 1)) show.life.breath.exhale(one.root.position.x, 1.05, -one.root.position.z, -Math.sign(one.root.position.x), 0);
       if (moving) stage.focus.set(run.stone.x * 0.5, 0, -Math.max(-32, Math.min(0, run.stone.y + 2)));
