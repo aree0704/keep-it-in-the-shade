@@ -4,6 +4,7 @@ import { rivalById } from '../skips/eight-rival-skips.js';
 import { countTheEnd, hourNow } from '../match/whole-match.js';
 import { closestCall } from '../rules/score-the-end-nearest-stones-count.js';
 import { matchAtEnd, playList } from './scripted-player.js';
+import { PLACES } from '../camera/where-the-camera-stands.js';
 import { measureOverTheStones } from '../play/measure-the-stones.js';
 
 export const countShot = {
@@ -21,8 +22,8 @@ export const countShot = {
     const count = countTheEnd(match);
     match.cheer = count.side;
     return {
-      match, rival: rivalById('pip'), hour, newest: match.end, panels: { board: true, gauge: false, map: false }, nextShade: false,
-      camera: [-1.0, 3.5, 3.5, 0.0, 0.25, -0.35, 40],
+      match, rival: rivalById('pip'), hour, newest: match.end, panels: { board: false, gauge: false, map: false }, nextShade: false,
+      camera: PLACES.count(-1),
       view: { side: 'red', broom: 0, stone: null, sweeping: false, phase: 'count', time: 0.9, seconds: 1, counting: closestCall(count) },
       dress({ stage, show }) {
         measureOverTheStones(stage.scene, count);
@@ -31,7 +32,7 @@ export const countShot = {
         const close = closestCall(count);
         place.hidden = false;
         place.innerHTML = `END ${match.end}: ${name} SCORE ${count.points}${close ? ` \u00b7 BY ${(close.by * 100).toFixed(0)}\u00a0cm` : ''}<br>THE HAMMER GOES TO ${match.hammer === 'red' ? 'THE OTTERS' : 'PIP'}`;
-        place.style.cssText = 'left:50%;bottom:4%;top:auto;text-align:center';
+        place.style.cssText = 'left:76%;top:4%;text-align:center;font-size:calc(var(--u) * 2.5)';
       },
     };
   },

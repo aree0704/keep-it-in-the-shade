@@ -24,13 +24,13 @@ export function bankLife(loch, rivalKind) {
   // Seen from behind the house the lit bank is the one across from the trees; people there look at the rings.
   const towardsRings = (x, y) => Math.atan2(-x, y + 1);
   const board = standingScoreboard();
-  set(board.group, far * 5.6, -5.4, towardsRings(far * 5.6, -7.5));
+  set(board.group, far * 3.95, 1.75, -far * 1.02);
   set(hut(), far * 8.6, -9.5, towardsRings(far * 8.6, -9.5));
-  set(kettleOnTheFire(), far * 5.1, 0.9);
+  set(kettleOnTheFire(), far * 5.0, -5.1);
   set(sledge(), far * 4.7, -9.4, 0.4);
   const dog = waitingDog();
-  set(dog.group, far * 4.35, 1.75, towardsRings(far * 4.35, 1.0));
-  const watchers = [['otter', 'red', 5.0, -1.2, 0], ['hare', 'gold', 5.45, -2.1, 1], [rivalKind, 'gold', 5.9, 1.9, 2], ['otter', 'red', 4.95, -3.0, 3]].map(([kind, side, x, y, n]) => {
+  set(dog.group, far * 4.2, -0.75, towardsRings(far * 4.2, -0.6));
+  const watchers = [['otter', 'red', 5.0, -1.9, 0], ['hare', 'gold', 5.45, -2.9, 1], [rivalKind, 'gold', 5.3, -4.3, 2], ['otter', 'red', 4.95, -3.7, 3]].map(([kind, side, x, y, n]) => {
     const one = animalInHatAndScarf(kind, side);
     set(one.root, far * x, y, towardsRings(far * x, y));
     one.root.scale.setScalar(1.2);

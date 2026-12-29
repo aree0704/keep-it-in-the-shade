@@ -154,7 +154,7 @@ Ice lookAtTheIce( vec2 p ) {
   frosted = mix( frosted, wild, away );
 
   // Shade on white ice is luminous blue; the paint and the stones keep their own colours.
-  frosted *= mix( mix( vec3( 0.60, 0.835, 1.10 ), vec3( 0.80, 0.92, 1.06 ), paint.a ), vec3( 1.0 ), sun );
+  frosted *= mix( mix( vec3( 0.66, 0.85, 1.07 ), vec3( 0.86, 0.94, 1.05 ), paint.a ), vec3( 1.03, 0.985, 0.90 ), sun );
   ice.color = mix( frosted, deep, ice.glass );
   ice.rough = mix( 0.88, 0.09, ice.glass );
   ice.bump = ( fine.rg - 0.5 ) * mix( 0.10, 0.012, ice.glass ) + ( grain.rb - 0.5 ) * mix( 0.12, 0.0, ice.glass );

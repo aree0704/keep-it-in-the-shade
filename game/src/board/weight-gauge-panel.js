@@ -9,7 +9,7 @@ export function weightGaugePanel(place) {
     const wide = ((stops[i + 1]?.at ?? 1) - s.at) * 100;
     return `<div class="zone" style="width:${wide.toFixed(2)}%;background:${COLORS[s.name]}">${wide > 9 ? s.name : ''}</div>`;
   }).join('');
-  place.innerHTML = `<div class="gauge-title"><span class="shot"></span><small></small></div>
+  place.innerHTML = `<div class="gauge-title"><small></small><span class="shot"></span></div>
     <div class="scale"><div class="zones">${zones}</div><div class="mark">CALL</div><div class="needle"></div></div>
     <div class="brushes"><span class="count">2 BRUSHES</span><div class="breath"><i></i></div><div class="reading"></div></div>`;
   const find = (q) => place.querySelector(q);

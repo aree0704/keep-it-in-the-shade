@@ -22,6 +22,7 @@ export async function takeTheShot(name, asked) {
   times.built = performance.now();
   const [ex, eh, ey, lx, lh, ly, lens] = asked.has('cam') ? asked.get('cam').split(',').map(Number) : scene.camera;
   stage.camera.position.set(ex, eh, -ey);
+  stage.camera.up.set(...(scene.up ?? [0, 1, 0]));
   stage.camera.fov = lens;
   stage.camera.lookAt(lx, lh, -ly);
   stage.camera.updateProjectionMatrix();
@@ -34,7 +35,7 @@ export async function takeTheShot(name, asked) {
   show.life.breath.move(0);
   stage.focus.set(...(scene.focus ?? [0, 0, 1.5]));
   stage.reach = scene.reach ?? 8.5;
-  document.body.classList.toggle('cover', Boolean(scene.hook));
+  document.body.classList.add(name);
   const hook = document.getElementById('hook');
   hook.hidden = !scene.hook;
   hook.innerHTML = scene.hook ?? '';

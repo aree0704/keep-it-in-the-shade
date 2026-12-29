@@ -1,0 +1,169 @@
+// Plays the real game in a browser with real mouse and key events: every menu, a whole match, a problem, practice, saving.
+// CHROME=<path> node tools/play-test.mjs [menus|match|modes ...]
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { openBrowser, serveFolder } from './browser.mjs';
+
+const wanted = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const parts = wanted.length ? wanted : ['menus', 'match', 'modes'];
+mkdirSync('.work/look', { recursive: true });
+const server = await serveFolder();
+const browser = await openBrowser({ width: 768, height: 480 });
+const page = await browser.openPage();
+let failed = 0;
+const say = (ok, what) => { if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
+try {
+  await page.go(`http://127.0.0.1:${server.port}/`);
+  say(await page.until('Boolean(globalThis.keepItInTheShade)', 30), 'the title opens');
+  await page.run(`(${PLAYER_CODE.toString()})()`);
+  if (parts.includes('menus')) await menus();
+  if (parts.includes('match')) await match();
+  if (parts.includes('modes')) await modes();
+  say(page.problems.length === 0, `no console errors ${page.problems.slice(0, 4).join(' | ')}`);
+  const outside = page.requests.filter((u) => !u.startsWith(`http://127.0.0.1:${server.port}/`) && !u.startsWith('data:') && !u.startsWith('blob:'));
+  say(outside.length === 0, `no request leaves the machine ${outside.slice(0, 3).join(' ')}`);
+} catch (error) {
+  say(false, `stopped: ${error.message}`);
+} finally {
+  await browser.close();
+  server.close();
+}
+process.exitCode = failed ? 1 : 0;
+
+async function look(name) {
+  console.log(`     ${name}: ${await page.run('player.drawOne()')}`);
+  writeFileSync(`.work/look/${name}.jpg`, await page.jpeg(72));
+}
+
+async function menus() {
+  await look('play-title');
+  for (const [name, inside] of [['match', 'rival'], ['bonspiel', 'day'], ['problems', 'problem'], ['help', null], ['options', 'help']]) {
+    const found = await page.run(`player.menu('${name}', ${inside ? `'${inside}'` : 'null'})`);
+    say(found, `menu ${name} opens and closes`);
+  }
+}
+
+async function match() {
+  await page.run(`keepItInTheShade.match({ rival: 'bracken', loch: 'tower', ends: 4, friend: 0 })`);
+  let state;
+  await page.run('keepItInTheShade.options.rivalPace = 4');
+  for (let i = 0; i < 16; i++) {
+    state = await page.run('player.play(3)');
+    if (i === 0 || i === 2 || i === 5) await look(`play-${i}`);
+    if (state.over || state.stuck) break;
+  }
+  say(!state.stuck, `never stuck (${state.stuck || 'all phases moved on'})`);
+  say(state.over, `a match of four ends is played to its end: ${state.said}`);
+  say(state.savedSame, 'a match kept in the browser comes back the same');
+  console.log(`     ${state.stones} stones thrown, ${state.minutes.toFixed(1)} minutes of play, ${state.seconds.toFixed(0)} s of computing; first end after ${(state.firstEnd / 60).toFixed(1)} minutes; yours: ${state.yours}`);
+}
+
+async function modes() {
+  await page.run('keepItInTheShade.quick()');
+  const quick = await page.run('player.play(9)');
+  say(quick.over && !quick.stuck, `a quick end: ${quick.said}, ${quick.stones} stones, ${quick.minutes.toFixed(1)} minutes of play`);
+  await page.run('keepItInTheShade.leave()');
+  for (const [what, start] of [['practice', 'keepItInTheShade.practice()'], ['the first problem', 'keepItInTheShade.problem(0)'], ['the last problem', 'keepItInTheShade.problem(35)'], ['a Bonspiel day', 'keepItInTheShade.bonspiel.play(0)'], ['a friend at the keyboard', `keepItInTheShade.match({ rival: 'isla', loch: 'clockhand', ends: 4, friend: 1 })`]]) {
+    await page.run(start);
+    const state = await page.run('player.play(5, 3)');
+    say(!state.stuck && (state.stones > 0 || state.over), `${what}: ${state.stones} stones, ${state.over ? state.said : `phase ${state.phase}`}`);
+    if (what === 'practice') say(await page.run('player.takeBack()'), 'practice: a stone is taken back');
+    say(await page.run('player.pause()'), `${what}: pause and carry on`);
+    await page.run('keepItInTheShade.leave()');
+  }
+}
+
+function PLAYER_CODE() {
+  const game = globalThis.keepItInTheShade;
+  const canvas = document.getElementById('rink');
+  const send = (type, x, y, target = canvas) => target.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, button: 0 }));
+  const press = (code) => { dispatchEvent(new KeyboardEvent('keydown', { code })); dispatchEvent(new KeyboardEvent('keyup', { code })); };
+  const buttons = () => [...document.querySelectorAll('#screens button')];
+  const click = (what) => { const b = buttons().find((o) => o.dataset.do === what || o.dataset.do.startsWith(`${what}:`)); b?.click(); return Boolean(b); };
+  const totals = { seconds: 0, minutes: 0, stones: 0, firstEnd: 0, yours: '', savedSame: false };
+  game.byHand = true;
+  let phase = '';
+  let held = 0;
+  let spot = 0;
+  // Where the test player points, in shares of the window; over the rings and a little before them.
+  const SPOTS = [[0.5, 0.6], [0.44, 0.35], [0.56, 0.66], [0.52, 0.55], [0.4, 0.62]];
+  function turnTheClock(dt) {
+    const p = game.playing;
+    if (p.phase !== phase) { phase = p.phase; held = 0; }
+    held += dt;
+    const [sx, sy] = SPOTS[spot % SPOTS.length];
+    const x = sx * innerWidth;
+    const y = sy * innerHeight;
+    if (phase === 'call') {
+      send('pointermove', x, y, window);
+      if (held > 0.6 && p.odds) { send('pointerdown', x, y); send('pointerup', x, y, window); }
+    } else if (phase === 'aim' && held > 0.3) send('pointerdown', x, y);
+    else if (phase === 'push') {
+      const needle = parseFloat(document.querySelector('.needle').style.left);
+      const mark = parseFloat(document.querySelector('.mark').style.left);
+      if (needle >= mark - 0.4) { send('pointerup', x, y, window); spot++; totals.stones++; totals.yours += `${p.call.kind[0]}${p.odds?.made ?? '?'} `; }
+    } else if (phase === 'run' && p.running?.side === 'red') {
+      const wants = p.running.stone.y > -18 && p.running.stone.y < -8;
+      if (wants !== p.sweepsNow) { send(wants ? 'pointerdown' : 'pointerup', x, y, wants ? canvas : window); p.sweepsNow = wants; }
+    }
+    game.tick(dt);
+    totals.minutes += dt / 60;
+    if (!totals.firstEnd && p.match.card.length) totals.firstEnd = totals.minutes * 60;
+    return held > 70 ? phase : '';
+  }
+  globalThis.player = {
+    // Draws one frame and waits until it is really there; the rest of the test plays behind the curtain.
+    drawOne() {
+      const { stage } = game;
+      const { info } = stage.renderer;
+      info.autoReset = false;
+      info.reset();
+      stage.curtain = false;
+      const start = performance.now();
+      game.tick(1 / 60);
+      const gl = stage.renderer.getContext();
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+      stage.curtain = true;
+      return `${(info.render.triangles / 1e6).toFixed(2)} million triangles, ${info.render.calls} calls, ${((performance.now() - start) / 1000).toFixed(1)} s in software`;
+    },
+    menu(what, inside) {
+      if (!click(what)) return false;
+      const there = !inside || buttons().some((b) => b.dataset.do.startsWith(inside));
+      const back = click('back');
+      return there && back && buttons().some((b) => b.dataset.do === 'match');
+    },
+    // Plays for some seconds of computing; `most` stops after so many stones of the test player.
+    play(seconds, most = Infinity) {
+      game.stage.curtain = true;
+      const start = performance.now();
+      const before = totals.stones;
+      let stuck = '';
+      while (performance.now() - start < seconds * 1000 && !stuck) {
+        stuck = turnTheClock(1 / 30);
+        if (document.querySelector('#screens h1')) break;
+        if (totals.stones - before >= most && game.playing.phase === 'call') break;
+      }
+      totals.seconds += (performance.now() - start) / 1000;
+      const p = game.playing;
+      const kept = game.saver.recallMatch();
+      if (kept && p.phase === 'call') {
+        const same = kept.match.ice.polish.reduce((worst, v, i) => Math.max(worst, Math.abs(v - p.match.ice.polish[i])), 0);
+        totals.savedSame = same < 0.05 && kept.match.stonesPlayed === p.match.stonesPlayed && kept.match.score.red === p.match.score.red && kept.match.stones.every((s, i) => s.inPlay === p.match.stones[i].inPlay && (!s.inPlay || Math.hypot(s.x - p.match.stones[i].x, s.y - p.match.stones[i].y) < 0.01));
+      }
+      return { ...totals, stones: most === Infinity ? totals.stones : totals.stones - before, phase: p.phase, stuck, over: Boolean(document.querySelector('#screens h1')), said: document.querySelector('#screens h1')?.innerText.replace(/\s+/g, ' ') ?? '' };
+    },
+    takeBack() {
+      const p = game.playing;
+      const before = p.match.stonesPlayed;
+      press('KeyU');
+      return p.match.stonesPlayed === before - 1;
+    },
+    pause() {
+      press('KeyP');
+      const there = buttons().some((b) => b.dataset.do === 'on');
+      if (!there) return Boolean(document.querySelector('#screens h1'));
+      click('on');
+      return !buttons().length;
+    },
+  };
+  return true;
+}

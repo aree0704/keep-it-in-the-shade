@@ -34,5 +34,5 @@ export function xAt(path, y) {
 }
 
 export function brushReading({ farther, straighter }) {
-  return `+${Math.max(0, farther).toFixed(1)}\u00a0m FARTHER, ${straighter.toFixed(1)}\u00a0m STRAIGHTER`;
+  return `+${Math.max(0, farther).toFixed(1)}\u00a0m FARTHER\n${straighter.toFixed(1)}\u00a0m STRAIGHTER`;
 }

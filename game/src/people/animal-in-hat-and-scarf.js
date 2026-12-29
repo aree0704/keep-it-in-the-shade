@@ -19,9 +19,9 @@ export function animalInHatAndScarf(kindName, side) {
   const place = `${kindName}/${side}`;
   if (!skins.has(place)) {
     const { blobs, paint, kind } = blobsOf(kindName, colors.main);
-    skins.set(place, { geometry: skinOverBlobs(blobs, { paint, cell: 0.02 }), kind });
+    skins.set(place, { geometry: skinOverBlobs(blobs, { paint, cell: 0.02 }), plainer: skinOverBlobs(blobs, { paint, cell: 0.036 }), kind });
   }
-  const { geometry, kind } = skins.get(place);
+  const { geometry, plainer, kind } = skins.get(place);
   const { bones, skeleton } = boneSet();
   const root = new THREE.Group();
   const body = new THREE.SkinnedMesh(geometry, furry());
@@ -45,7 +45,16 @@ export function animalInHatAndScarf(kindName, side) {
   bones[BONE.chest].add(scarf);
   bones[BONE.head].scale.setScalar(HEAD_SIZE);
   strikePose(bones, {});
-  return { root, bones, side, kind: kindName, face: face.show, pose: (p) => strikePose(bones, p) };
+  return {
+    root, bones, side, kind: kindName, face: face.show, pose: (p) => strikePose(bones, p),
+    // Far from the eye a plainer skin does, and nobody sees the difference.
+    seenFrom(eye) {
+      const away = root.position.distanceTo(eye);
+      const wanted = away > 11 ? plainer : geometry;
+      if (body.geometry !== wanted) body.geometry = wanted;
+      body.castShadow = away < 24;
+    },
+  };
 }
 
 let fur = null;

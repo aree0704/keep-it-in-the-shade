@@ -4,6 +4,7 @@ import { showTheMatch } from './show-the-match.js';
 import { playAMatch } from './play-a-match.js';
 import { followTheHead } from './shouts-over-heads.js';
 import { newMatch } from '../match/whole-match.js';
+import { theLastFourStones } from '../match/the-last-four-stones.js';
 import { mouseAndKeys } from '../input/mouse-and-keys.js';
 import { soundsOfTheIce } from '../audio/sounds-of-the-ice.js';
 import { tuneOnPluckedStrings } from '../audio/tune-on-plucked-strings.js';
@@ -19,7 +20,7 @@ import { aGameOnTheTitle } from '../screens/a-game-on-the-title.js';
 
 export function openTheRink() {
   const saver = keptInTheBrowser();
-  const options = { help: 1, level: 1, rivalPace: 2, sound: 80, music: 60, detail: 1, ...(saver.recall('options') ?? {}) };
+  const options = { help: 1, level: 1, rivalPace: 3, sound: 80, music: 60, detail: 1, ...(saver.recall('options') ?? {}) };
   const canvas = document.getElementById('rink');
   const first = newMatch({ loch: lochById('tower'), ends: 8, seed: 11 });
   const stage = rinkStage(canvas, first.ice);
@@ -33,7 +34,7 @@ export function openTheRink() {
   let title = null;
 
   const game = {
-    saver, options, sounds, tune, problems: LAST_STONE_PROBLEMS,
+    saver, options, sounds, tune, stage, byHand: false, problems: LAST_STONE_PROBLEMS,
     optionsChanged() { saver.keep('options', options); sounds.loudness(); fit(); },
     start(setup) {
       playing?.stop();
@@ -48,6 +49,12 @@ export function openTheRink() {
     match(pick) {
       const seed = (Date.now() % 100000) + 1;
       game.start({ mode: 'match', keep: true, match: newMatch({ loch: lochById(pick.loch), ends: pick.ends, seed, hammer: seed % 2 ? 'red' : 'gold' }), rival: rivalById(pick.rival), humans: { red: true, gold: Boolean(pick.friend) }, again: () => game.match(pick) });
+    },
+    quick() {
+      const seed = (Date.now() % 9973) + 1;
+      const rival = rivalById(['bracken', 'sorrel', 'fergus'][seed % 3]);
+      const loch = lochById(['tower', 'longwood', 'crows'][seed % 3]);
+      game.start({ mode: 'quick', oneEnd: true, match: theLastFourStones({ loch, seed, rival }), rival, humans: { red: true, gold: false }, again: () => game.quick() });
     },
     practice() {
       game.start({ mode: 'practice', practice: true, match: newMatch({ loch: lochById('longwood'), ends: 10, seed: 5, hammer: 'gold' }), rival: rivalById('sorrel'), humans: { red: true, gold: true }, again: () => game.practice() });
@@ -80,6 +87,11 @@ export function openTheRink() {
       screens.over(solved ? 'SOLVED' : 'NOT YET', `${problem.goalText}. ${count.side === 'red' ? `You score ${count.points}.` : count.side ? `They count ${count.points}.` : 'Nobody scores.'}`, again, next);
       return;
     }
+    if (mode === 'quick') {
+      const title = count.side === 'red' ? `THE OTTERS SCORE ${count.points}` : count.side ? `${lastSetup.rival.name.toUpperCase()} STEALS ${count.points}` : 'A BLANK END';
+      screens.over(title, 'That was one end. A match is four to ten of them, and the lanes stay.', again, { title: 'PLAY A MATCH', act: () => { game.leave(); screens.match(); } });
+      return;
+    }
     saver.forget('match');
     const won = match.score.red > match.score.gold;
     if (mode === 'bonspiel') game.bonspiel.finished(lastSetup.bonspiel, match);
@@ -103,11 +115,15 @@ export function openTheRink() {
   function frame(now) {
     const dt = Math.min(0.05, Math.max(0, (now - before) / 1000));
     before = now;
+    if (!game.byHand) game.tick(dt);
+    requestAnimationFrame(frame);
+  }
+  // One step of the clock; the play test sets `byHand` and turns this itself.
+  game.tick = (dt) => {
     if (playing && !paused) playing.tick(dt);
     else if (title) title.tick(dt, stage, walk);
     followTheHead();
-    requestAnimationFrame(frame);
-  }
+  };
   requestAnimationFrame(frame);
   globalThis.keepItInTheShade = game;
   return game;

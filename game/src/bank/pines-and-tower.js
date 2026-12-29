@@ -1,8 +1,9 @@
-// What throws the shade: snowy pines and old stone towers, built to exactly the silhouettes the rules use.
+// What throws the shade: snowy pines, old stone towers and round hills, built to exactly the silhouettes the rules use.
 import * as THREE from 'three';
 import { litByTheSameSun, SHADE_GLSL } from '../sun-and-shade/shade-in-the-shaders.js';
 import { cloudyNoise } from '../ice/cloudy-noise.js';
 import { snow } from './lie-of-the-land.js';
+import { plantPines } from './snowy-pine.js';
 
 export function pinesAndTower(casters) {
   const group = new THREE.Group();
@@ -15,86 +16,22 @@ export function pinesAndTower(casters) {
   return group;
 }
 
-export function plantPines(places) {
-  const needles = litByTheSameSun(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }));
-  const trees = new THREE.InstancedMesh(pineShape(), needles, places.length);
-  const spot = new THREE.Object3D();
-  const tint = new THREE.Color();
-  places.forEach((p, i) => {
-    spot.position.set(p.x, 0, -p.y);
-    spot.scale.set(p.radius, p.height, p.radius);
-    spot.rotation.y = i * 2.4;
-    spot.updateMatrix();
-    trees.setMatrixAt(i, spot.matrix);
-    trees.setColorAt(i, tint.setHSL(0.4 + 0.03 * Math.sin(i * 7), 0.12, 0.86 + 0.12 * Math.sin(i * 3.7)));
-  });
-  trees.castShadow = false;
-  trees.receiveShadow = false;
-  trees.frustumCulled = false;
-  return [trees];
-}
-
-let pine = null;
-// A pine of height 1 and radius 1: tiers of drooping boughs, dark beneath, snow on top.
-function pineShape() {
-  if (pine) return pine;
-  const positions = [];
-  const colors = [];
-  const faces = [];
-  const dark = new THREE.Color('#17352b');
-  const green = new THREE.Color('#2c5a43');
-  const white = new THREE.Color('#e9f0f4');
-  const normals = [];
-  const push = (r, a, y, c, dim = 1, lift = 0.6) => {
-    positions.push(Math.cos(a) * r, y, Math.sin(a) * r);
-    colors.push(c.r * dim, c.g * dim, c.b * dim);
-    normals.push(Math.cos(a) * (1 - lift), lift, Math.sin(a) * (1 - lift));
-  };
-  const chance = (n) => { const v = Math.sin(n * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };
-  const tiers = 15;
-  let n = 0;
-  for (let t = 0; t < tiers; t++) {
-    const low = 0.07 + 0.88 * Math.pow(t / tiers, 0.94);
-    const wide = Math.min(1, 1.12 * (1 - low));
-    const boughs = Math.round(15 - t * 0.55);
-    for (let b = 0; b < boughs; b++) {
-      n++;
-      const a = (b + chance(n) * 0.5) / boughs * Math.PI * 2 + t * 1.1;
-      const long = wide * (0.84 + 0.18 * chance(n + 500));
-      const spread = 0.34 + 0.12 * chance(n + 90);
-      const snowy = chance(n + 200) < 0.72;
-      const y = low + (chance(n + 300) - 0.5) * 0.02;
-      const base = positions.length / 3;
-      // One bough: a ridge that droops, three fingers to each side, white on the ridge and green at the tips.
-      const ridge = [[0.02, 0.075], [0.36, 0.06], [0.7, 0.03], [1, 0]];
-      ridge.forEach(([out, up], k) => {
-        const half = spread * [0.1, 0.9, 0.72, 0.05][k];
-        const c = snowy && k < 3 ? white : green;
-        push(long * out, a, y + up, c, k === 3 ? 0.9 : 1, 0.75);
-        push(long * out * 0.96, a - half, y + up - 0.032, k === 1 && snowy ? white : green, 0.82, 0.35);
-        push(long * out * 0.96, a + half, y + up - 0.032, k === 2 && snowy ? white : green, 0.82, 0.35);
-        push(long * out * 0.8, a, y + up - 0.05, dark, 0.65, 0.05);
-      });
-      for (let k = 0; k < 3; k++) {
-        const c = base + k * 4;
-        faces.push(c, c + 4, c + 1, c + 1, c + 4, c + 5, c, c + 2, c + 4, c + 2, c + 6, c + 4);
-        faces.push(c + 1, c + 5, c + 3, c + 3, c + 5, c + 7, c + 2, c + 3, c + 6, c + 3, c + 7, c + 6);
-      }
-    }
+// Woods that throw no shade on the sheet: a dark band on the slopes behind both banks and beyond the ends.
+export function farWoods(loch) {
+  const places = [];
+  const sunny = Math.sign(loch.casters.reduce((sum, c) => sum + c.x, 0)) || 1;
+  const chance = (n, m) => { const v = Math.sin(n * m) * 43758.5453; return v - Math.floor(v); };
+  for (let i = 0; i < 120; i++) {
+    const u = chance(i + 1, 78.233);
+    const v = chance(i + 1, 12.9898);
+    places.push({ x: -sunny * (17 + u * 26), y: -75 + v * 105, radius: 2.2 + u * 1.3, height: 11 + v * 8 });
   }
-  const core = positions.length / 3;
-  for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI * 2; push(0.42, a, 0.1, dark, 0.5, 0.1); push(0.004, a, 0.99, dark, 0.9, 0.5); }
-  for (let i = 0; i < 10; i++) { const c = core + i * 2; faces.push(c, c + 1, c + 2, c + 1, c + 3, c + 2); }
-  const trunk = positions.length / 3;
-  const bark = new THREE.Color('#4a382c');
-  for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI * 2; push(0.085, a, 0, bark, 1, 0); push(0.07, a, 0.12, bark, 1, 0); }
-  for (let i = 0; i < 8; i++) { const c = trunk + i * 2; faces.push(c, c + 1, c + 2, c + 1, c + 3, c + 2); }
-  pine = new THREE.BufferGeometry();
-  pine.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  pine.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  pine.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-  pine.setIndex(faces);
-  return pine;
+  for (let i = 0; i < 90; i++) {
+    const u = chance(i + 1, 39.425);
+    const v = chance(i + 1, 91.17);
+    places.push({ x: (u - 0.5) * 120, y: i % 2 ? 46 + v * 26 : -84 - v * 26, radius: 2.4 + v, height: 10 + u * 9 });
+  }
+  return plantPines(places, { far: true });
 }
 
 function oldTower({ x, y, radius, height }) {
@@ -108,11 +45,12 @@ function oldTower({ x, y, radius, height }) {
   const teeth = Math.round(radius * 5);
   for (let i = 0; i < teeth; i++) {
     const a = i / teeth * Math.PI * 2;
-    const tooth = new THREE.Mesh(new THREE.BoxGeometry(radius * 0.72, i % 5 === 2 ? 0.5 : 0.9, 0.34), wall);
+    const broken = i % 5 === 2;
+    const tooth = new THREE.Mesh(new THREE.BoxGeometry(radius * 0.72, broken ? 0.5 : 0.9, 0.34), wall);
     tooth.position.set(Math.cos(a) * radius * 0.92, height - 0.45, Math.sin(a) * radius * 0.92);
     tooth.rotation.y = Math.PI / 2 - a;
     const cap = new THREE.Mesh(new THREE.BoxGeometry(radius * 0.74, 0.09, 0.37), snow());
-    cap.position.set(tooth.position.x, tooth.position.y + (i % 5 === 2 ? 0.27 : 0.48), tooth.position.z);
+    cap.position.set(tooth.position.x, tooth.position.y + (broken ? 0.27 : 0.48), tooth.position.z);
     cap.rotation.y = tooth.rotation.y;
     tower.add(tooth, cap);
   }

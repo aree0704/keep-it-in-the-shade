@@ -23,7 +23,7 @@ export function furAndKnitting({ stitches = 1 } = {}) {
       .replace('#include <opaque_fragment>', `
         float rim = pow( 1.0 - clamp( dot( normalize( vViewPosition ), normal ), 0.0, 1.0 ), 2.6 );
         float open = sunReaching( whereInTheWorld() );
-        outgoingLight += diffuseColor.rgb * rim * mix( vec3( 0.38, 0.52, 0.70 ), vec3( 1.5, 1.05, 0.62 ), open ) * 0.75;
+        outgoingLight += diffuseColor.rgb * rim * mix( vec3( 0.38, 0.52, 0.70 ), vec3( 1.0, 0.70, 0.40 ), open ) * 0.62;
         #include <opaque_fragment>`);
   });
 }

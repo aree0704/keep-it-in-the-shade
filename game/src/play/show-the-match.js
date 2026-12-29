@@ -27,6 +27,9 @@ export function showTheMatch(stage) {
     lines, panels, places,
     get crews() { return crews; },
     get life() { return life; },
+    get posts() { return posts; },
+    // Which bank the watchers and the board stand on: the one across from the trees.
+    get far() { return -(Math.sign(match.loch.casters.reduce((sum, c) => sum + c.x, 0)) || 1); },
     begin(next, rival) {
       match = next;
       names = { red: 'OTTERS', gold: rival.name.toUpperCase() };
@@ -58,8 +61,10 @@ export function showTheMatch(stage) {
       const stamp = Math.floor(view.time * 20);
       if (stamp !== polishShown) { polishShown = stamp; stage.surface.showPolish(); }
       stage.showStones(match.stones);
-      crews.stand(view);
+      crews.stand({ far: show.far, winner: match.cheer, ...view });
       life.breathe(view.time, match, newest);
+      for (const crew of Object.values(crews.crews)) for (const one of Object.values(crew)) one.seenFrom(stage.camera.position);
+      for (const { one } of life.watchers) one.seenFrom(stage.camera.position);
       stage.footprints.push(...crews.feet, ...life.feet);
       panels.board.show(match, names, newest);
       panels.map.show(match, shadeNow(match), hour);

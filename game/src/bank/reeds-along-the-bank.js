@@ -4,8 +4,8 @@ import { litByTheSameSun } from '../sun-and-shade/shade-in-the-shaders.js';
 import { groundHeight } from './lie-of-the-land.js';
 
 export function reedsAlongTheBank() {
-  const blade = new THREE.CylinderGeometry(0.004, 0.011, 1, 5).translate(0, 0.5, 0);
-  const head = new THREE.CapsuleGeometry(0.02, 0.09, 4, 8).translate(0, 1.0, 0);
+  const blade = new THREE.CylinderGeometry(0.004, 0.011, 1, 4, 1, true).translate(0, 0.5, 0);
+  const head = new THREE.CapsuleGeometry(0.02, 0.09, 2, 6).translate(0, 1.0, 0);
   const places = [];
   const chance = (n) => { const v = Math.sin(n * 91.345 + 7.1) * 47453.5453; return v - Math.floor(v); };
   for (let clump = 0; clump < 46; clump++) {
@@ -21,7 +21,7 @@ export function reedsAlongTheBank() {
   const straw = litByTheSameSun(new THREE.MeshStandardMaterial({ color: '#cda55c', roughness: 0.8 }));
   const brown = litByTheSameSun(new THREE.MeshStandardMaterial({ color: '#7a4c28', roughness: 0.9 }));
   const blades = new THREE.InstancedMesh(blade, straw, places.length);
-  const heads = new THREE.InstancedMesh(head, brown, places.length);
+  const heads = new THREE.InstancedMesh(head, brown, Math.ceil(places.length / 3));
   const spot = new THREE.Object3D();
   places.forEach((p, i) => {
     spot.position.set(p.x, Math.max(-0.02, groundHeight(p.x, p.y) - 0.03), -p.y);
@@ -29,9 +29,7 @@ export function reedsAlongTheBank() {
     spot.scale.set(1, p.tall, 1);
     spot.updateMatrix();
     blades.setMatrixAt(i, spot.matrix);
-    if (i % 3) spot.scale.setScalar(0.0001);
-    spot.updateMatrix();
-    heads.setMatrixAt(i, spot.matrix);
+    if (i % 3 === 0) heads.setMatrixAt(i / 3, spot.matrix);
   });
   blades.castShadow = heads.castShadow = true;
   const group = new THREE.Group();

@@ -11,7 +11,7 @@ export function clubScoreboardPanel(place) {
       const text = JSON.stringify([match.end, match.score, match.hammer, match.card.length, newest, names]);
       if (text === shown) return;
       shown = text;
-      const points = pointsAlongTheMiddle(board);
+      const points = pointsAlongTheMiddle(board, 8);
       const row = (side) => {
         const cards = Object.fromEntries(board[side].map((c) => [c.under, c.end]));
         const hammer = match.hammer === side ? `${HAMMER_PICTURE}<span class="hammer-word">HAMMER</span>` : '';

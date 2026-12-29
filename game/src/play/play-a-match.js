@@ -16,8 +16,10 @@ import { callFromTheMouse, nameOfCall } from './call-from-the-mouse.js';
 import { brushReading, restFromHere, twinWithoutBrushes, whatTheBrushesChanged } from './what-the-brushes-changed.js';
 import { shoutOver } from './shouts-over-heads.js';
 import { yourHand } from './your-own-hand.js';
+import { measureOverTheStones } from './measure-the-stones.js';
 
 const SAFE = { trials: 60 };
+const EMPTY_WAY = -15;
 
 export function playAMatch({ stage, show, input, sounds, options, saver, setup, onOver, onEndCounted, onBack }) {
   const { match, rival, humans } = setup;
@@ -54,6 +56,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
   let lastWord = '';
   let mapView = false;
   let ended = false;
+  let liftTheStick = () => {};
   const callPanel = callAndOddsPanel(show.places.call, pick);
 
   show.begin(match, rival);
@@ -63,7 +66,6 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     show.life.breath.dust((a.x + b.x) / 2, (a.y + b.y) / 2, Math.round(6 + force * 16), Math.min(1.4, force * 0.6));
   };
   walk.jump(PLACES.call());
-  if (setup.phase === 'counted') startRest(); else beginStone();
 
   function change(next) { phase = next; since = 0; }
   const human = () => humans[sideToThrow(match)];
@@ -173,8 +175,10 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     brushTag.hidden = true;
     show.lines.lift('path'); show.lines.lift('twin');
     count = countTheEnd(match);
-    newest = match.card[match.card.length - 1].end;
+    if (setup.oneEnd) match.over = true;
+    newest =match.card[match.card.length - 1].end;
     match.cheer = count.side;
+    liftTheStick = measureOverTheStones(stage.scene, count);
     sounds.card();
     if (count.side) skipCallsOut(sounds, count.side === 'red' ? 'otter' : rival.animal, 'YES');
     onEndCounted?.(match, count);
@@ -182,6 +186,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
   }
 
   function startRest() {
+    liftTheStick();
     if (match.over) { ended = true; onOver?.(match, count); return; }
     newest = 0;
     match.cheer = null;
@@ -268,7 +273,8 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
 
   function runOn(dt) {
     const mine = humans[run.side];
-    const fast = input.keys.has('KeyF') ? 4 : mine ? 1 : options.rivalPace;
+    // The empty way up the sheet goes quickly; the last fifteen metres, where it is decided, run at true speed.
+    const fast = input.keys.has('KeyF') ? 4 : !mine ? options.rivalPace : run.stone.y < EMPTY_WAY ? 2 : 1;
     steps += dt * fast / STEP;
     const sweepers = match.sweepers[run.side];
     const wasTired = sweepers.breath;
@@ -293,7 +299,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     if (mapView && phase !== 'push') { walk.walk(PLACES.plan(), dt, 4); return; }
     if (phase === 'push' || (phase === 'watch' && since > 0.9)) walk.walk(PLACES.push(), dt, 7);
     else if (phase === 'run') walk.walk(PLACES.run(run.stone), dt, run.stone.y < -27 ? 5 : 3);
-    else if (phase === 'count') walk.walk(PLACES.count(), dt, 2);
+    else if (phase === 'count') walk.walk(PLACES.count(show.far), dt, 2);
     else if (phase === 'rest') walk.walk(PLACES.rest(), dt, 1.6);
     else walk.walk(PLACES.call(), dt, 2.8);
   }
@@ -302,7 +308,8 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     const side = sideToThrow(match);
     const mine = human();
     const playing = ['call', 'aim', 'push', 'think', 'watch', 'run', 'settle'].includes(phase);
-    show.panelsVisible({ board: true, map: phase !== 'push', gauge: playing, call: mine && (phase === 'call' || phase === 'aim') });
+    // While the end is counted the painted board on the bank does the talking.
+    show.panelsVisible({ board: phase !== 'count', map: phase !== 'push' && phase !== 'count', gauge: playing, call: mine && (phase === 'call' || phase === 'aim') });
     const sweepers = match.sweepers[run ? run.side : side];
     const who = side === 'red' ? 'OTTERS' : rival.name.toUpperCase();
     show.panels.gauge.show({
@@ -340,6 +347,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     return `<b>${name} ${how} ${count.points}</b>. The hammer goes to ${match.hammer === 'red' ? 'the otters' : rival.name}.`;
   }
 
+  beginStone();
   return {
     match,
     get phase() { return phase; },
@@ -347,7 +355,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     get aim() { return thrown; },
     get odds() { return odds; },
     get running() { return run; },
-    stop() { ended = true; sounds.still(); shoutOver(null); brushTag.hidden = true; helpLine.hidden = true; show.panelsVisible(false); show.lines.liftAll(); input.on = () => {}; },
+    stop() { ended = true; liftTheStick(); sounds.still(); shoutOver(null); brushTag.hidden = true; helpLine.hidden = true; show.panelsVisible(false); show.lines.liftAll(); input.on = () => {}; },
     replayStone() { layOutTheStones(match); beginStone(); },
     tick(dt) {
       if (!ended) advance(dt);

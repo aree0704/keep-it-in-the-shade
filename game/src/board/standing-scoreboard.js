@@ -15,7 +15,7 @@ export function standingScoreboard() {
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;
   const face = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.12), litByTheSameSun(new THREE.MeshStandardMaterial({ map: texture, roughness: 0.75 })));
-  face.position.set(0, 1.35, 0.052);
+  face.position.set(0, 1.35, 0.11);
   const back = new THREE.Mesh(roundedBlock(2.8, 1.32, 0.09, 0.03), plain('#7c4a25', 0.8));
   back.position.set(0, 1.35, 0);
   const roof = new THREE.Mesh(roundedBlock(3.05, 0.1, 0.42, 0.04), plain('#f3f6f8', 0.95));

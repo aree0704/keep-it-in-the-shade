@@ -27,12 +27,13 @@ export function titleAndMenus(game) {
       const kept = game.saver.recallMatch();
       open(`<h1>KEEP IT IN<br>THE SHADE<small>SWEPT ICE STAYS FAST UNTIL THE SUN FINDS IT</small></h1><div class="menu">
         ${kept ? button('carryOn', 'CARRY ON', `End ${kept.match.end}, ${plainScore(kept.match)}`) : ''}
-        ${button('match', 'PLAY A MATCH', 'against a skip or a friend')}${button('bonspiel', 'BONSPIEL', 'twelve lochs, twelve days')}
+        ${button('quick', 'QUICK END', 'the last four stones, two minutes')}${button('match', 'PLAY A MATCH', 'against a skip or a friend')}${button('bonspiel', 'BONSPIEL', 'twelve lochs, twelve days')}
         ${button('problems', 'LAST STONE', '36 problems to solve')}${button('practice', 'PRACTICE', 'throw, look, take it back')}
         ${button('help', 'HOW IT WORKS')}${button('options', 'OPTIONS')}</div>`, {
-        carryOn: () => game.start(kept), match: () => screens.match(), bonspiel: () => screens.bonspiel(),
+        carryOn: () => game.start(kept), quick: () => game.quick(), match: () => screens.match(), bonspiel: () => screens.bonspiel(),
         problems: () => screens.problems(), practice: () => game.practice(), help: () => screens.help(() => screens.title()), options: () => screens.options(() => screens.title()),
       });
+      place.firstChild.className = 'front';
       counts.hidden = false;
       counts.innerHTML = trueCounts();
       game.tune.play();
@@ -82,7 +83,7 @@ export function titleAndMenus(game) {
       open(`<div class="sheet"><h2>Options</h2>
         <div class="line"><b>Help on the ice</b>${choice('help', 2, o.help, 'long path')}${choice('help', 1, o.help, 'last third')}${choice('help', 0, o.help, 'broom only')}</div>
         <div class="line"><b>Your hand</b>${choice('level', 0, o.level, 'steady')}${choice('level', 1, o.level, 'human')}</div>
-        <div class="line"><b>Rival\u2019s stones run</b>${choice('rivalPace', 1, o.rivalPace, 'true speed')}${choice('rivalPace', 2, o.rivalPace, 'twice')}${choice('rivalPace', 4, o.rivalPace, 'four times')}</div>
+        <div class="line"><b>Rival\u2019s stones run</b>${choice('rivalPace', 1, o.rivalPace, 'true speed')}${choice('rivalPace', 3, o.rivalPace, 'three times')}${choice('rivalPace', 5, o.rivalPace, 'five times')}</div>
         <div class="line"><b>Sound</b>${[0, 40, 80, 100].map((n) => choice('sound', n, o.sound, n || 'off')).join('')}</div>
         <div class="line"><b>Music</b>${[0, 30, 60, 100].map((n) => choice('music', n, o.music, n || 'off')).join('')}</div>
         <div class="line"><b>Picture</b>${choice('detail', 1, o.detail, 'full')}${choice('detail', 0.75, o.detail, 'lighter')}${choice('detail', 0.5, o.detail, 'lightest')}</div>

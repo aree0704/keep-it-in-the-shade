@@ -9,15 +9,18 @@ const at = (flag) => { const i = args.indexOf(flag); return i < 0 ? null : args[
 mkdirSync('.work/look', { recursive: true });
 mkdirSync('screenshots', { recursive: true });
 
+const picked = args.filter((a, i) => !a.startsWith('--') && !['--size', '--wait', '--query', '--out'].includes(args[i - 1]));
 const free = args.flatMap((a, i) => (a === '--query' ? [{ query: args[i + 1] }] : []));
 const names = args.flatMap((a, i) => (a === '--out' ? [args[i + 1]] : []));
 const jobs = free.length
   ? free.map((f, i) => ({ query: f.query, name: `${names[i] ?? `free-${i}`}.jpg`, keep: false }))
   : JSON.parse(readFileSync('shots.json', 'utf8'))
-    .filter((s) => args.length === 0 || args.some((a) => s.name.includes(a)))
+    .filter((s) => picked.length === 0 || picked.some((a) => s.name.includes(a)))
     .map((s) => ({ ...s, keep: true }));
 
-const [width, height] = (at('--size') ?? '1280x800').split('x').map(Number);
+// --draft draws at look size only: a third of the pixels, for trying cameras and light.
+const draft = args.includes('--draft');
+const [width, height] = (at('--size') ?? (draft ? '768x480' : '1280x800')).split('x').map(Number);
 const server = await serveFolder();
 let browser = await openBrowser({ width, height });
 let bad = 0;
@@ -45,15 +48,20 @@ async function take(job) {
     await page.go(`http://127.0.0.1:${server.port}/${job.query}`);
     const ready = await page.until('window.shotReady === true', Number(at('--wait') ?? 25));
     let quality = 88;
-    let full = await page.jpeg(quality);
-    while (full.length > 255000 && quality > 60) full = await page.jpeg(quality -= Math.max(3, Math.round((full.length / 255000 - 1) * 40)));
-    writeFileSync(job.keep ? `screenshots/${job.name}` : `.work/tmp/${job.name}`, full);
-    let lookQuality = 60;
-    let look = await page.jpeg(lookQuality, 0.6);
-    while (look.length > 88000) look = await page.jpeg(lookQuality -= 12, 0.6);
+    let full = '';
+    if (!draft) {
+      full = await page.jpeg(quality);
+      while (full.length > 255000 && quality > 60) full = await page.jpeg(quality -= Math.max(3, Math.round((full.length / 255000 - 1) * 40)));
+      writeFileSync(job.keep ? `screenshots/${job.name}` : `.work/tmp/${job.name}`, full);
+    }
+    let lookQuality = draft ? 78 : 60;
+    const lookScale = draft ? 1 : 0.6;
+    let look = await page.jpeg(lookQuality, lookScale);
+    while (look.length > 88000) look = await page.jpeg(lookQuality -= 12, lookScale);
     writeFileSync(`.work/look/${job.name}`, look);
     if (!ready) bad++;
-    console.log(`${job.name} ${ready ? 'ready' : 'NOT READY'} ${full.length} bytes at q${quality}, look ${look.length}, ${((Date.now() - started) / 1000).toFixed(1)} s`);
+    const size = draft ? 'draft' : `${full.length} bytes at q${quality}`;
+    console.log(`${job.name} ${ready ? 'ready' : 'NOT READY'} ${size}, look ${look.length}, ${((Date.now() - started) / 1000).toFixed(1)} s`);
     console.log(`  ${await page.run('window.shotTimes ?? "no times"')}`);
     for (const problem of page.problems.slice(0, 6)) { bad++; console.log(`  ! ${problem}`); }
   } finally {

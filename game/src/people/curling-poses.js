@@ -1,14 +1,14 @@
 // How curlers stand: leaning over the brush, sliding out of the hack, holding the broom for the line, cheering, groaning.
 export const POSES = {
   // The brush head is at [reachX, 0.03, reachZ] in the sweeper's own space; the hands run up the handle.
-  sweep(t, { reachX = 0, reachZ = 0.62, effort = 1, stride = 0 } = {}) {
+  sweep(t, { reachX = 0, reachZ = 0.62, effort = 1, stride = 0, gaze = 0 } = {}) {
     const rub = Math.sin(t * 19) * 0.055 * effort;
     const bob = Math.abs(Math.sin(t * 9.5)) * 0.02 * effort;
     const low = [reachX + rub * 0.5, 0.36 + bob, reachZ - 0.2 + rub];
     const high = [reachX * 0.35 - 0.05 + rub * 0.3, 0.71 + bob, 0.2 + rub * 0.6];
     const step = Math.sin(stride) * 0.12;
     return {
-      hips: [0, 0.39 - bob, -0.14], hipsTurn: [0.5, 0, 0], chestTurn: [0.36, reachX * 0.35, 0], headTurn: [-1.3, 0, 0],
+      hips: [0, 0.39 - bob, -0.14], hipsTurn: [0.5, 0, 0], chestTurn: [0.36, reachX * 0.35, 0], headTurn: [-1.2, gaze, 0],
       hands: [low, high], feet: [[0.17, 0.045, 0.06 + step], [-0.17, 0.045, -0.24 - step]], tail: [0.7, 0, Math.sin(t * 9) * 0.2],
       brush: { head: [reachX + rub * 0.6, 0.03, reachZ + rub], through: high },
     };

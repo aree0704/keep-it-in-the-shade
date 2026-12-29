@@ -22,10 +22,10 @@ function ease(t) {
 }
 
 export function snowyLand() {
-  const xs = spread(150, 120);
+  const xs = spread(150, 76);
   const ys = [];
-  for (let i = 0; i <= 150; i++) ys.push(-190 + 320 * i / 150);
-  for (let y = -44; y <= 10; y += 0.42) ys.push(y);
+  for (let i = 0; i <= 70; i++) ys.push(-190 + 320 * i / 70);
+  for (let y = -44; y <= 10; y += 0.6) ys.push(y);
   ys.sort((a, b) => a - b);
   const positions = [];
   const faces = [];
@@ -68,7 +68,7 @@ export function snow() {
         float far = smoothstep( 60.0, 130.0, length( here.xz ) );
         float heather = smoothstep( 0.5, 0.62, broad.g + broad.b * 0.35 - 0.12 ) * far;
         diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.32, 0.36, 0.40 ), heather * 0.75 );
-        diffuseColor.rgb *= mix( vec3( 0.66, 0.86, 1.09 ), vec3( 1.0 ), sunReaching( here ) );`)
+        diffuseColor.rgb *= mix( vec3( 0.69, 0.86, 1.07 ), vec3( 1.03, 0.985, 0.91 ), sunReaching( here ) );`)
       .replace('#include <normal_fragment_maps>', `
         normal = normalize( normal + ( viewMatrix * vec4( ( near_.r - 0.5 ) * 0.42 + ( broad.a - 0.5 ) * 0.4, 0.0, ( near_.g - 0.5 ) * 0.42 + ( broad.b - 0.5 ) * 0.4, 0.0 ) ).xyz );`);
   });
