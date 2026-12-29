@@ -20,7 +20,7 @@ export const coverShot = {
     const changed = whatTheBrushesChanged(twin, coming, [...run.path, ...path]);
     return {
       match, rival: RIVAL, hour: hourNow(match), hook: HOOK, counts: true, nextShade: false, panels: { board: true, gauge: true, map: false },
-      camera: (asked.get('camera') ?? '0.1,7.3,4.5,-0.1,0,-2.15,38.5').split(',').map(Number),
+      camera: (asked.get('camera') ?? '0.1,8.7,4.3,-0.1,0,-1.42,38.6').split(',').map(Number),
       view: {
         side: 'red', broom: thrown.broom, stone: run.stone, sweeping: true, offset: 0, brushes: 2, phase: 'running', time: 0.37, seconds: run.seconds,
         skipAt: [2.25, 0.35, -0.95], otherSkipAt: [2.2, 3.4], onlyNextPost: true,
@@ -28,9 +28,15 @@ export const coverShot = {
       dress({ show, stage }) {
         whereItWouldHaveStopped(show.lines, twin, -20);
         theWayTheBrushesMade(show.lines, run.path, run.stone, -20);
-        // One of each club watches by the kettle; the rest have gone for tea.
-        for (const { one, n } of show.life.watchers) one.root.visible = n > 1;
+        // One of Bracken's club has come down to the edge of the ice to see it; the rest have gone for tea.
+        for (const { one, n } of show.life.watchers) {
+          one.root.visible = n === 2;
+          if (n === 2) one.root.position.set(Math.sign(one.root.position.x) * 4.05, 0, 3.05);
+        }
         show.life.dog.group.visible = false;
+        show.life.kettle.visible = false;
+        // The painted board hangs in the corner of the picture already.
+        show.life.board.group.visible = false;
         const beside = twin.rest.x - 1.02;
         bracketBetween(show.lines, twin.rest.y, coming.y, beside, 0.34);
         const tag = (kind, words, x, y) => {

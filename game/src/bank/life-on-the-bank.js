@@ -26,7 +26,8 @@ export function bankLife(loch, rivalKind) {
   const board = standingScoreboard();
   set(board.group, far * 3.95, 1.75, -far * 1.02);
   set(hut(), far * 8.6, -9.5, towardsRings(far * 8.6, -9.5));
-  set(kettleOnTheFire(), far * 4.6, -5.1);
+  const kettle = kettleOnTheFire();
+  set(kettle, far * 4.6, -5.1);
   set(sledge(), far * 4.7, -9.4, 0.4);
   const dog = waitingDog();
   set(dog.group, far * 3.95, -0.4, towardsRings(far * 3.95, -0.3));
@@ -43,7 +44,7 @@ export function bankLife(loch, rivalKind) {
   group.add(breath.points);
   const feet = [];
   return {
-    group, board, watchers, dog, feet, breath,
+    group, board, watchers, dog, kettle, feet, breath,
     breathe(time, match, newest, names) {
       board.show(match, newest, names);
       dog.wag(time);
