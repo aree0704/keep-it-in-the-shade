@@ -18,7 +18,7 @@ export const POSES = {
   holdBroom(t, { shout = 0, reach = 0.5 } = {}) {
     const breathe = Math.sin(t * 2.2) * 0.008;
     return {
-      hips: [0, 0.33 + breathe, -0.05], hipsTurn: [0.32, 0, 0], chestTurn: [0.18, 0, 0], headTurn: [-0.62, 0, 0],
+      hips: [0, 0.33 + breathe, -0.05], hipsTurn: [0.32, 0, 0], chestTurn: [0.18, 0, 0], headTurn: [-0.62 - shout * 0.42, 0, 0],
       hands: [[0.13, 0.62, 0.36], [-0.3 - shout * 0.16, 0.82 + shout * 0.42, 0.26 - shout * 0.1]],
       feet: [[0.19, 0.045, 0.07], [-0.2, 0.045, -0.02]], tail: [0.4, 0, 0],
       brush: { head: [0.05, 0.03, reach], through: [0.13, 0.62, 0.36] },

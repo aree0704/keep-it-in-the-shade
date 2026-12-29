@@ -23,7 +23,7 @@ export const coverShot = {
       camera: (asked.get('camera') ?? '0.1,8.7,4.3,-0.1,0,-1.42,38.6').split(',').map(Number),
       view: {
         side: 'red', broom: thrown.broom, stone: run.stone, sweeping: true, offset: 0, brushes: 2, phase: 'running', time: 0.37, seconds: run.seconds,
-        skipAt: [2.25, 0.35, -0.95], otherSkipAt: [2.2, 3.4], onlyNextPost: true,
+        skipAt: [2.35, 0.3, -0.72], otherSkipAt: [2.2, 3.4], onlyNextPost: true,
       },
       dress({ show, stage }) {
         whereItWouldHaveStopped(show.lines, twin, -20);
