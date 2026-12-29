@@ -2,6 +2,7 @@
 import { shadeAtEnd, shadePosts } from '../rules/where-the-shade-will-be-next-end.js';
 import { clockText } from '../sun-and-shade/sun-over-the-loch.js';
 import { HOUSE, LINES } from '../rules/sheet-house-and-hog-lines.js';
+import { polishAt } from '../rules/brush-trail-polishes-a-lane.js';
 
 const FROM = -30.5;
 const TO = 2.5;
@@ -17,6 +18,16 @@ export function shadeMapPanel(place) {
   const py = (y) => 6 + (y - FROM) / (TO - FROM) * (h - 12);
   const unit = (h - 12) / (TO - FROM);
   let last = '';
+  let dottedFor = null;
+  let dots = [];
+  const shadePainted = smallPicture((shade, x, y, out) => {
+    const sun = shade.sunAt(x, y);
+    out[0] = 122 + 133 * sun; out[1] = 176 + 72 * sun; out[2] = 230 + 2 * sun; out[3] = 255;
+  });
+  const lanesPainted = smallPicture((ice, x, y, out) => {
+    const polish = polishAt(ice, x, y);
+    out[0] = 4; out[1] = 74; out[2] = 74; out[3] = polish < 0.22 ? 0 : Math.min(255, polish * 330);
+  });
   return {
     show(match, shade, hour) {
       const next = Math.min(match.ends, match.end + 1);
@@ -26,19 +37,16 @@ export function shadeMapPanel(place) {
       title.innerHTML = `SHADE ${clockText(hour)}${next > match.end ? `<small>dotted: at end ${next}</small>` : ''}`;
       pen.fillStyle = '#f3e9d2';
       pen.fillRect(0, 0, w, h);
-      const coming = shadeAtEnd(match.day, next);
-      const cell = 0.25;
-      for (let y = FROM; y < TO; y += cell) for (let x = -2.5; x < 2.5; x += cell) {
-        const sun = shade.sunAt(x + cell / 2, y + cell / 2);
-        pen.fillStyle = `rgb(${Math.round(122 + 133 * sun)},${Math.round(176 + 72 * sun)},${Math.round(230 + 2 * sun)})`;
-        pen.fillRect(px(x + cell), py(y), w * 0.72 * cell / 5 + 1, unit * cell + 1);
-      }
+      const sheet = [px(2.5), py(FROM), px(-2.5) - px(2.5), py(TO) - py(FROM)];
+      pen.drawImage(shadePainted(shade), ...sheet);
       house(pen, px, py, unit);
-      lanes(pen, match.ice, px, py, unit);
+      pen.drawImage(lanesPainted(match.ice), ...sheet);
+      const coming = shadeAtEnd(match.day, next);
+      if (coming !== dottedFor) { dottedFor = coming; dots = edgeOf(coming); }
       pen.fillStyle = '#d14a1c';
-      for (let x = -2.4; x <= 2.41; x += 0.3) for (let y = FROM; y < TO; y += 0.12) {
-        if ((coming.sunAt(x, y) < 0.5) !== (coming.sunAt(x, y + 0.12) < 0.5)) { pen.beginPath(); pen.arc(px(x), py(y), 2.7, 0, 7); pen.fill(); }
-      }
+      pen.beginPath();
+      for (const [x, y] of dots) { pen.moveTo(px(x) + 2.7, py(y)); pen.arc(px(x), py(y), 2.7, 0, 7); }
+      pen.fill();
       for (const s of match.stones) {
         if (!s.inPlay || s.y < FROM) continue;
         pen.beginPath(); pen.arc(px(s.x), py(s.y), 5.6, 0, 7);
@@ -65,16 +73,32 @@ function house(pen, px, py, unit) {
   for (const y of [LINES.hog, LINES.throwingHog]) pen.fillRect(px(2.5), py(y) - 1, px(-2.5) - px(2.5), 2);
 }
 
-function lanes(pen, ice, px, py, unit) {
-  const step = 3;
-  for (let r = 0; r < ice.rows; r += step) {
-    const y = ice.start + r * ice.cell;
-    if (y < FROM || y > TO) continue;
-    for (let c = 0; c < ice.columns; c += 2) {
-      const polish = ice.polish[r * ice.columns + c];
-      if (polish < 0.22) continue;
-      pen.fillStyle = `rgba(4,74,74,${Math.min(1, polish * 1.3)})`;
-      pen.fillRect(px(ice.left + (c + 2) * ice.cell), py(y), px(0) - px(ice.cell * 2) + 0.6, unit * ice.cell * step + 0.6);
+// Paints the sheet as one small image, 10 cm of ice across and 15 cm along to a dot: the map is drawn while stones run and must cost nothing.
+function smallPicture(paintDot) {
+  const across = 50;
+  const along = 220;
+  const canvas = document.createElement('canvas');
+  canvas.width = across;
+  canvas.height = along;
+  // Kept in plain memory, not on the graphics card: it is written far more often than anything reads it.
+  const pen = canvas.getContext('2d', { willReadFrequently: true });
+  const picture = pen.createImageData(across, along);
+  const out = [0, 0, 0, 0];
+  return (what) => {
+    for (let r = 0; r < along; r++) for (let c = 0; c < across; c++) {
+      // Seen from behind the house: the thrower's right is on the left of the map.
+      paintDot(what, 2.5 - (c + 0.5) * 5 / across, FROM + (r + 0.5) * (TO - FROM) / along, out);
+      picture.data.set(out, (r * across + c) * 4);
     }
+    pen.putImageData(picture, 0, 0);
+    return canvas;
+  };
+}
+
+function edgeOf(shade) {
+  const dots = [];
+  for (let x = -2.4; x <= 2.41; x += 0.3) for (let y = FROM; y < TO; y += 0.12) {
+    if ((shade.sunAt(x, y) < 0.5) !== (shade.sunAt(x, y + 0.12) < 0.5)) dots.push([x, y]);
   }
+  return dots;
 }

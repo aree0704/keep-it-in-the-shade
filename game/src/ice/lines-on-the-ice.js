@@ -3,12 +3,21 @@ import * as THREE from 'three';
 
 export function linesOnTheIce(scene) {
   const lines = new Map();
+  const chalked = new Map();
   return {
     // points: [[x, y], ...]; dash: metres of line and gap; fade: share at the start that fades in
     lay(name, points, { color = '#ffffff', wide = 0.035, dash = [0, 0], strength = 1, height = 0.006, fade = 0 } = {}) {
       this.lift(name);
       if (!points || points.length < 2) return;
-      const mesh = new THREE.Mesh(ribbon(points, wide), chalk(color, dash, strength, fade));
+      // A line that is laid again takes up its old chalk: a new one would have to be compiled at every move of the mouse.
+      const mesh = chalked.get(name) ?? new THREE.Mesh(undefined, chalk());
+      chalked.set(name, mesh);
+      const { uniforms } = mesh.material;
+      uniforms.color.value.set(color);
+      uniforms.dash.value.set(dash[0], dash[0] + dash[1]);
+      uniforms.strength.value = strength;
+      uniforms.fade.value = fade;
+      mesh.geometry = ribbon(points, wide);
       mesh.position.y = height;
       mesh.renderOrder = 3;
       mesh.userData.notMirrored = true;
@@ -24,10 +33,8 @@ export function linesOnTheIce(scene) {
       const mesh = lines.get(name);
       if (!mesh) return;
       scene.remove(mesh);
-      if (!mesh.isMesh) { lines.delete(name); return; }
-      mesh.geometry.dispose();
-      mesh.material.dispose();
       lines.delete(name);
+      if (chalked.get(name) === mesh) mesh.geometry.dispose();
     },
     liftAll() { for (const name of [...lines.keys()]) this.lift(name); },
   };
@@ -57,9 +64,9 @@ function ribbon(points, wide) {
   return geometry;
 }
 
-function chalk(color, [line, gap], strength, fade) {
+function chalk() {
   return new THREE.ShaderMaterial({
-    uniforms: { color: { value: new THREE.Color(color) }, dash: { value: new THREE.Vector2(line, line + gap) }, strength: { value: strength }, fade: { value: fade } },
+    uniforms: { color: { value: new THREE.Color() }, dash: { value: new THREE.Vector2() }, strength: { value: 1 }, fade: { value: 0 } },
     transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2,
     vertexShader: 'attribute vec3 along; varying vec3 vAlong; void main() { vAlong = along; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
     fragmentShader: /* glsl */`

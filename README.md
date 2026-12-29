@@ -37,6 +37,7 @@ Node 22, no install, no build step, no network. `node main.ts` hands in the entr
 |---|---|
 | **Call** | Point at the ice and click. `1` guard, `2` draw, `3` freeze, `4` tap, `5` hit, `6` peel. `Q` or the wheel turns the handle. The game plays your call a hundred times with your own hand's error and tells you the odds. |
 | **Look ahead** | If your call comes off, what does the rival do to the stone it leaves? The dashed line in the rival's colour is the best take-out down the ice as it will lie, with its odds: "Then Bracken hits your best stone 73 in 100, 20 m down your lane." Put a guard on it and see the number fall. |
+| **The price of a lane** | The ice remembers whose brushes made each lane. When a rival's stone comes up yours, the tag says "RODE 8 m OF YOUR LANE", and the end of the match adds it up for both sides. |
 | **Throw** | Move the broom, hold the mouse or `Space` to push out of the hack, let go at the red mark. The gauge is marked GUARD, DRAW, HACK, HIT, PEEL, and its fields shift with the ice: on a lane a draw needs less. The weight you set is the weight you play. |
 | **Sweep** | Hold while the stone runs. The bright solid line is the way your brushes made; the dark dashes and the ghost stone are the way and the end without them, and a bracket measures the distance between. `B`: one brush or two. Sweepers tire. |
 | **Plan** | The signs on the bank ("SUN HERE AT END 7") and the dotted red line show where the shade will end. `M` looks down from above. |

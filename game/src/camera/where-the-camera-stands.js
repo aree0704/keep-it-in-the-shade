@@ -3,7 +3,7 @@ import * as THREE from 'three';
 
 // Each place: eye x, height, y; looking at x, height, y; lens in degrees. y runs along the sheet, the tee is 0.
 export const PLACES = {
-  call: () => [-1.1, 10.2, 5.6, 0.0, 0, -2.0, 37],
+  call: () => [-1.1, 10.4, 5.8, 0.0, 0, -1.5, 37.5],
   plan: () => [0, 13.4, -2.05, 0, 0, -2.0, 40],
   push: () => [-1.15, 1.5, -33.4, 0.1, 0.62, -38.2, 38],
   run: (stone) => {

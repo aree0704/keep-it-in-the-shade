@@ -90,7 +90,7 @@ export function letGo(match, thrown, hand) {
   match.sweepers[side].metres = 0;
   match.sweepers[side].offset = 0;
   const run = {
-    stone, side, thrown: actual, seconds: 0, share: 0, knocks: 0, sunLooked: 0, oldLaneMetres: 0, wantsBrushes: false,
+    stone, side, thrown: actual, seconds: 0, share: 0, knocks: 0, sunLooked: 0, oldLaneMetres: 0, borrowedMetres: 0, wantsBrushes: false,
     guarded: guardsUnderProtection(match.stones, match.stonesPlayed, side),
     was: match.stones.map((s) => ({ stone: s, x: s.x, y: s.y, inPlay: s.inPlay })),
     iceBefore: match.ice.polish.slice(),
@@ -122,7 +122,11 @@ export function runOneStep(match) {
   if (gone > 0 && run.stone.inPlay) {
     const c = Math.round((run.stone.x - match.ice.left) / match.ice.cell - 0.5);
     const r = Math.round((run.stone.y - match.ice.start) / match.ice.cell - 0.5);
-    if (run.iceBefore[Math.max(0, r) * match.ice.columns + Math.min(99, Math.max(0, c))] > 0.4) run.oldLaneMetres += gone;
+    const under = Math.max(0, r) * match.ice.columns + Math.min(99, Math.max(0, c));
+    if (run.iceBefore[under] > 0.4) {
+      run.oldLaneMetres += gone;
+      if (match.sweptBy[under] === (run.side === 'red' ? 2 : 1)) run.borrowedMetres += gone;
+    }
     if (Math.floor(run.seconds * 10) !== Math.floor((run.seconds - STEP) * 10)) run.path.push([run.stone.x, run.stone.y]);
   }
   if (moving) return true;
@@ -145,6 +149,9 @@ export function afterTheStone(match) {
   match.told.stones++;
   match.told.sweptMetres += match.sweepers[run.side].metres;
   if (run.oldLaneMetres > 5) match.told.laneRides++;
+  // The metres each side has ridden in lanes that the other side's brushes made.
+  match.told.borrowed ??= { red: 0, gold: 0 };
+  match.told.borrowed[run.side] += run.borrowedMetres;
   for (const side of ['red', 'gold']) match.sweepers[side].breath = Math.min(1, match.sweepers[side].breath + 0.22);
   letTheSunWork(match.ice, shadeNow(match), STONE_MINUTES * (1 - run.sunLooked / SUN_LOOKS));
   match.running = null;

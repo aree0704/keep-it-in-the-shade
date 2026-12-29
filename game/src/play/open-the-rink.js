@@ -104,7 +104,7 @@ export function openTheRink() {
     saver.forget('match');
     const won = match.score.red > match.score.gold;
     if (mode === 'bonspiel') game.bonspiel.finished(lastSetup.bonspiel, match);
-    screens.over(won ? 'THE OTTERS WIN' : `${lastSetup.rival.name.toUpperCase()} WINS`, `RED ${match.score.red}, GOLD ${match.score.gold} \u00b7 ${match.told.laneRides} of ${match.told.stones} stones rode an older lane`,
+    screens.over(won ? 'THE OTTERS WIN' : `${lastSetup.rival.name.toUpperCase()} WINS`, `RED ${match.score.red}, GOLD ${match.score.gold} \u00b7 ${match.told.laneRides} of ${match.told.stones} stones rode an older lane${whoBorrowed(match, lastSetup)}`,
       () => game.restart(), mode === 'bonspiel' ? { title: 'BACK TO THE BONSPIEL', act: () => { playing?.stop(); playing = null; toTitle(); screens.bonspiel(); } } : null);
   }
 
@@ -138,4 +138,12 @@ export function openTheRink() {
   requestAnimationFrame(frame);
   globalThis.keepItInTheShade = game;
   return game;
+}
+
+// A lane serves both sides: who made more of the other side's sweeping?
+function whoBorrowed({ told: { borrowed } }, { rival, humans }) {
+  if (!borrowed) return '';
+  const gold = borrowed.gold.toFixed(0);
+  const red = borrowed.red.toFixed(0);
+  return humans.gold ? `. Gold rode ${gold}\u00a0m of red lanes, red ${red}\u00a0m of gold ones` : `. ${rival.name} rode ${gold}\u00a0m of your lanes, you ${red}\u00a0m of theirs`;
 }

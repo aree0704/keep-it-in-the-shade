@@ -55,6 +55,7 @@ async function match() {
   }
   say(!state.stuck, `never stuck (${state.stuck || 'all phases moved on'})`);
   say(state.over, `a match of four ends is played to its end: ${state.said}`);
+  say(/RODE \d+\sm OF YOUR LANE/.test(state.borrowed), `the rival is seen to ride your lane: ${state.borrowed}`);
   say(state.compared > 0 && !state.keptWrong.length, `a match kept in the browser comes back the same: ${state.compared} times compared ${state.keptWrong.slice(0, 3).join(' | ')}`);
   console.log(`     ${state.stones} stones thrown, ${state.minutes.toFixed(1)} minutes of play, ${state.seconds.toFixed(0)} s of computing; first end after ${(state.firstEnd / 60).toFixed(1)} minutes; took the other curl ${state.advised} times, heard of the free guard ${state.freeGuards} times; yours: ${state.yours}`);
 }
@@ -127,7 +128,7 @@ function PLAYER_CODE() {
   const press = (code) => { dispatchEvent(new KeyboardEvent('keydown', { code })); dispatchEvent(new KeyboardEvent('keyup', { code })); };
   const buttons = () => [...document.querySelectorAll('#screens button')];
   const click = (what) => { const b = buttons().find((o) => o.dataset.do === what || o.dataset.do.startsWith(`${what}:`)); b?.click(); return Boolean(b); };
-  const totals = { seconds: 0, minutes: 0, stones: 0, firstEnd: 0, yours: '', advised: 0, freeGuards: 0,compared: 0,keptWrong: [] };
+  const totals = { seconds: 0, minutes: 0, stones: 0, firstEnd: 0, yours: '', advised: 0, freeGuards: 0, compared: 0, keptWrong: [], borrowed: '' };
   game.byHand = true;
   let phase = '';
   let held = 0;
@@ -158,6 +159,8 @@ function PLAYER_CODE() {
     const p = game.playing;
     if (p.phase !== phase) { phase = p.phase; held = 0; turned = false; if (phase === 'call') { compareWithTheKept(p); press(`Digit${CALLS_IN_TURN[totals.stones % CALLS_IN_TURN.length]}`); } }
     held += dt;
+    const tag = document.getElementById('what-the-brushes-did');
+    if (phase === 'settle' && held <= dt * 1.5 && !tag.hidden && tag.textContent.includes('LANE')) totals.borrowed = tag.textContent;
     const [sx, sy] = SPOTS[spot % SPOTS.length];
     const x = sx * innerWidth;
     const y = sy * innerHeight;

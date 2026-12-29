@@ -59,6 +59,8 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
   let count = null;
   let advice = '';
   let danger = '';
+  let thoughts = [];
+  let tally = null;
   let newest = 0;
   let restPart = 0;
   let restHour = 0;
@@ -115,6 +117,8 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     const situation = situationOf(match);
     thrown = broomAndWeight(call, situation);
     odds = null;
+    tally = null;
+    thoughts = [];
     danger = '';
     liftTheReply();
     oddsWaits = 0.14;
@@ -130,12 +134,24 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     show.lines.lay('broom', [[thrown.broom, 0.3], [thrown.broom * 0.86, -5.4]], { color: '#16323b', wide: 0.022, strength: 0.4 });
   }
 
-  function countOdds() {
+  // `portion`: so many trials now, the rest in the next frames; without it all of them at once.
+  function countOdds(portion = Infinity) {
     const situation = situationOf(match);
-    const oddsOf = (what, throwIt, trials) => trueOdds(what, throwIt, situation, human() ? hand.spread() : rival.hand, (s, attempt, sweep) => playInTheHead(s, attempt, { sweep, dt: 1 / 20 }), diceOfTheDay(match.seed + match.stonesPlayed * 17 + match.end), trials);
-    odds = oddsOf(call, thrown, human() ? 100 : SAFE.trials);
+    const newDice = () => diceOfTheDay(match.seed + match.stonesPlayed * 17 + match.end);
+    const oddsOf = (what, throwIt, trials, dice = newDice()) => trueOdds(what, throwIt, situation, human() ? hand.spread() : rival.hand, (s, attempt, sweep) => playInTheHead(s, attempt, { sweep, dt: 1 / 20 }), dice, trials);
+    const wanted = human() ? 100 : SAFE.trials;
+    tally ??= { made: 0, swept: 0, trials: 0, dice: newDice() };
+    const part = oddsOf(call, thrown, Math.min(portion, wanted - tally.trials), tally.dice);
+    for (const n of ['made', 'swept', 'trials']) tally[n] += part[n];
+    if (tally.trials < wanted) return;
+    odds = { ...part, made: tally.made, swept: tally.swept, trials: tally.trials };
+    tally = null;
     advice = '';
-    lookOneStoneAhead(situation);
+    // The rest of the thinking waits for the next frames, one thought in each, so that the picture never stands still.
+    thoughts = [() => lookOneStoneAhead(situation), () => adviseOnTheCall(situation, oddsOf)];
+  }
+
+  function adviseOnTheCall(situation, oddsOf) {
     if (!human() || odds.made > 25 || setup.oneStone) return;
     if (guardsUnderProtection(match.stones, match.stonesPlayed, sideToThrow(match)).some((g) => g.stone.id === call.target) && call.kind !== 'freeze') {
       advice = 'A <b>free guard</b>: until the sixth stone of the end it may not be knocked out. Draw round it.';
@@ -178,6 +194,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
   }
 
   function release(finalSpeed) {
+    thoughts = [];
     liftTheReply();
     undo = { stones: match.stones.map((s) => ({ ...s })), polish: match.ice.polish.slice(), fresh: match.ice.fresh.slice(), dice: match.dice.state, breath: { ...match.sweepers } };
     const mine = human();
@@ -225,7 +242,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     streaks.lift();
     const metres = match.sweepers[run.side].metres;
     const changed = metres > 0.5 && run.knocks === 0 && run.stone.inPlay ? whatTheBrushesChanged(twin, run.stone, run.path) : null;
-    run.said = run.ruleBroken ? 'FREE GUARD: PUT BACK' : run.stone.short ? 'SHORT OF THE HOG LINE' : changed ? `SWEPT ${metres.toFixed(0)}\u00a0m: ${changed.farther.toFixed(1)}\u00a0m FARTHER, ${changed.straighter.toFixed(1)}\u00a0m STRAIGHTER` : run.stone.inPlay && run.stone.y > -6.4 ? `RESTS: ${whereOnTheSheet(run.stone.x, run.stone.y).toUpperCase()}` : '';
+    run.said = run.ruleBroken ? 'FREE GUARD: PUT BACK' : run.stone.short ? 'SHORT OF THE HOG LINE' : borrowedLane() ? borrowedLane() : changed ? `SWEPT ${metres.toFixed(0)}\u00a0m: ${changed.farther.toFixed(1)}\u00a0m FARTHER, ${changed.straighter.toFixed(1)}\u00a0m STRAIGHTER` : run.stone.inPlay && run.stone.y > -6.4 ? `RESTS: ${whereOnTheSheet(run.stone.x, run.stone.y).toUpperCase()}` : '';
     // Now the distance can be seen on the ice: from the ghost to the stone, beside the lane.
     if (changed && changed.farther > 0.4 && twin.rest.y > -6.4) {
       const side = Math.sign(twin.rest.x - run.stone.x) || 1;
@@ -235,6 +252,13 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     brushTag.textContent = run.said;
     match.cheer = null;
     change('settle');
+  }
+
+  // The rival's stone came up a lane that your brushes made: say so, it is the price of every lane.
+  function borrowedLane() {
+    if (run.borrowedMetres < 6 || (humans[run.side] && !humans[run.side === 'red' ? 'gold' : 'red'])) return '';
+    const whose = humans[run.side] ? (run.side === 'red' ? 'GOLD\u2019S' : 'RED\u2019S') : 'YOUR';
+    return `RODE ${run.borrowedMetres.toFixed(0)}\u00a0m OF ${whose} LANE`;
   }
 
   function next() {
@@ -308,6 +332,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     if (plan && since > 0.7) {
       ({ call, thrown } = plan);
       odds = null;
+      tally = null;
       countOdds();
       drawPath();
       change('watch');
@@ -317,9 +342,10 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
   function advance(dt) {
     since += dt;
     time += dt;
+    thoughts.shift()?.();
     if (phase === 'call') {
       solve();
-      if (call && !odds && (oddsWaits -= dt) < 0) countOdds();
+      if (call && !odds && (oddsWaits -= dt) < 0) countOdds(25);
     } else if (phase === 'aim') {
       const [w] = canvasSize();
       const moved = (lockedX - input.x) / w * 7;
