@@ -47,7 +47,8 @@ export const coverShot = {
           one.style.cssText = `left:${place.x}px;top:${place.y}px`;
           document.getElementById('skip-shouts').append(one);
         };
-        tag('unswept', 'WITHOUT BRUSHES', twin.rest.x - 0.3, twin.rest.y - 0.12);
+        // On two lines it leaves the sun's sign on the bank free.
+        tag('unswept', 'WITHOUT\nBRUSHES', twin.rest.x - 0.3, twin.rest.y - 0.12);
         tag('farther', `+${changed.farther.toFixed(1)}\u00a0m`, beside - 0.32, (twin.rest.y + coming.y) / 2 - 0.75);
         // What the skip calls while a stone still needs its brushes, as in play.
         tag('hurry', 'HURRY!', 2.4, -1.3);
