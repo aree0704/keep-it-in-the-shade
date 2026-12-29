@@ -7,9 +7,8 @@ const FROM = -30.5;
 const TO = 2.5;
 
 export function shadeMapPanel(place) {
-  place.innerHTML = '<h2></h2><canvas width="250" height="560"></canvas><p></p>';
+  place.innerHTML = '<h2></h2><canvas width="250" height="560"></canvas>';
   const title = place.querySelector('h2');
-  const words = place.querySelector('p');
   const canvas = place.querySelector('canvas');
   const pen = canvas.getContext('2d');
   const w = canvas.width;
@@ -55,7 +54,6 @@ export function shadeMapPanel(place) {
         pen.fillText(`${post.end}`, w * 0.86, at);
         pen.fillRect(w * 0.79, py(post.y) - 1, 11, 2.4);
       }
-      words.textContent = next === match.end ? 'Last end: this is the shade for the hammer.' : 'Lanes outside the shade will die.';
     },
   };
 }

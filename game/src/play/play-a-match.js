@@ -159,6 +159,8 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
 
   function stopped() {
     sounds.still();
+    lastWord = '';
+    shoutOver(null);
     show.lines.lift('coming');
     const metres = match.sweepers[run.side].metres;
     const changed = metres > 0.5 && run.knocks === 0 && run.stone.inPlay ? whatTheBrushesChanged(twin, run.stone, run.path) : null;
@@ -285,7 +287,9 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
         run.wantsBrushes = input.held;
         const [w, h] = canvasSize();
         const point = iceUnderTheMouse(stage.camera, input.x, input.y, w, h);
-        const wish = point && options.level > 0 && run.stone.y > -20 ? Math.max(-0.45, Math.min(0.45, point.x - run.stone.x)) : 0;
+        // Near the stone the mouse leads the brushes a little to one side; far from it they sweep straight ahead of the stone.
+        const beside = point ? point.x - run.stone.x : 9;
+        const wish = options.level > 0 && Math.abs(beside) < 0.8 && Math.abs(point.y - run.stone.y) < 2.5 ? Math.max(-0.24, Math.min(0.24, beside * 0.6)) : 0;
         sweepers.offset += (wish - sweepers.offset) * 0.05;
       } else if (Math.floor(run.seconds / STEP) % 24 === 0) run.wantsBrushes = sweepersJudge(run.stone, call, situationFor(match, rival).ice, rival);
       if (!runOneStep(match)) { stopped(); return; }
@@ -301,7 +305,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     if (phase === 'push' || (phase === 'watch' && since > 0.9)) walk.walk(PLACES.push(), dt, 7);
     else if (phase === 'run') walk.walk(PLACES.run(run.stone), dt, run.stone.y < -27 ? 5 : 3);
     else if (phase === 'count') walk.walk(PLACES.count(show.far), dt, 2);
-    else if (phase === 'rest') walk.walk(PLACES.rest(), dt, 1.6);
+    else if (phase === 'rest') walk.walk(PLACES.rest(show.far), dt, 1.6);
     else walk.walk(PLACES.call(), dt, 2.8);
   }
 
@@ -344,7 +348,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     if (!count) return '';
     if (!count.side) return 'Blank end: the hammer stays where it was.';
     const name = count.side === 'red' ? 'Otters' : rival.name;
-    const how = count.was === 'steal' ? 'steal' : 'score';
+    const how = `${count.was === 'steal' ? 'steal' : 'score'}${count.side === 'red' ? '' : 's'}`;
     return `<b>${name} ${how} ${count.points}</b>. The hammer goes to ${match.hammer === 'red' ? 'the otters' : rival.name}.`;
   }
 

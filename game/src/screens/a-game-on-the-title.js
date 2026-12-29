@@ -36,7 +36,7 @@ export function aGameOnTheTitle(show) {
     tick(dt, stage, walk) {
       time += dt;
       for (steps += dt / STEP; steps >= 1; steps--) step();
-      show.frame({ side: run.side, broom: thrown.broom, stone: run.stone, sweeping: match.sweepers[run.side].working, offset: 0, brushes: 2, phase: 'running', time, seconds: run.seconds }, hourNow(match));
+      show.frame({ side: run.side, broom: thrown.broom, stone: run.stone, sweeping: match.sweepers[run.side].working, offset: 0, brushes: 2, phase: 'running', time, seconds: run.seconds, skipAt: [1.75, -1.5, -2.6], otherSkipAt: [-1.95, -0.9] }, hourNow(match));
       show.life.breath.move(dt);
       walk.walk(PLACES.title(run.stone, time), dt, 1);
       stage.focus.set(0, 0, 4);

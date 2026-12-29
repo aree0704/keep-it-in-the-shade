@@ -1,5 +1,5 @@
 // Plays the real game in a browser with real mouse and key events: every menu, a whole match, a problem, practice, saving.
-// CHROME=<path> node tools/play-test.mjs [menus|match|modes ...]
+// CHROME=<path> node tools/play-test.mjs [menus|match|modes|views ...]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { openBrowser, serveFolder } from './browser.mjs';
 
@@ -18,6 +18,7 @@ try {
   if (parts.includes('menus')) await menus();
   if (parts.includes('match')) await match();
   if (parts.includes('modes')) await modes();
+  if (parts.includes('views')) await views();
   say(page.problems.length === 0, `no console errors ${page.problems.slice(0, 4).join(' | ')}`);
   const outside = page.requests.filter((u) => !u.startsWith(`http://127.0.0.1:${server.port}/`) && !u.startsWith('data:') && !u.startsWith('blob:'));
   say(outside.length === 0, `no request leaves the machine ${outside.slice(0, 3).join(' ')}`);
@@ -69,6 +70,16 @@ async function modes() {
     if (what === 'practice') say(await page.run('player.takeBack()'), 'practice: a stone is taken back');
     say(await page.run('player.pause()'), `${what}: pause and carry on`);
     await page.run('keepItInTheShade.leave()');
+  }
+}
+
+// Every view a player meets in a match, one look copy each: view-call, view-push, view-run and so on.
+async function views() {
+  await page.run(`keepItInTheShade.match({ rival: 'sorrel', loch: 'tower', ends: 4, friend: 0 })`);
+  await page.run('keepItInTheShade.options.rivalPace = 5');
+  for (const [name, phase, held, side] of [['call', 'call', 0.55], ['push', 'push', 0.62], ['run', 'run', 7, 'red'], ['house', 'run', 15, 'red'], ['settle', 'settle', 0.6, 'red'], ['count', 'count', 2.2], ['rest', 'rest', 2.6]]) {
+    say(await page.run(`player.until('${phase}', ${held}, ${side ? `'${side}'` : 'null'})`), `view ${name}`);
+    await look(`view-${name}`);
   }
 }
 
@@ -150,6 +161,16 @@ function PLAYER_CODE() {
         totals.savedSame = same < 0.05 && kept.match.stonesPlayed === p.match.stonesPlayed && kept.match.score.red === p.match.score.red && kept.match.stones.every((s, i) => s.inPlay === p.match.stones[i].inPlay && (!s.inPlay || Math.hypot(s.x - p.match.stones[i].x, s.y - p.match.stones[i].y) < 0.01));
       }
       return { ...totals, stones: most === Infinity ? totals.stones : totals.stones - before, phase: p.phase, stuck, over: Boolean(document.querySelector('#screens h1')), said: document.querySelector('#screens h1')?.innerText.replace(/\s+/g, ' ') ?? '' };
+    },
+    // Plays on until a phase has lasted so long, so that it can be looked at; `side` waits for a stone of that side.
+    until(want, heldFor, side = null) {
+      game.stage.curtain = true;
+      for (let i = 0; i < 9000; i++) {
+        if (turnTheClock(1 / 30)) return false;
+        if (phase === want && held >= heldFor && (!side || game.playing.running?.side === side)) return true;
+        if (document.querySelector('#screens h1')) return false;
+      }
+      return false;
     },
     takeBack() {
       const p = game.playing;

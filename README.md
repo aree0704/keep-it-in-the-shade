@@ -57,7 +57,7 @@ All of these run without drawing and print the same figures every time.
 
 | | |
 |---|---|
-| `node tools/prove.mjs 400 8` | 400 matches of 8 ends, a skip against its own twin with the same hand. One looks at the shade, the other forgets the sun and plays every lane as it was swept. **The one that looks at the shade wins 252 of 400 (63%).** The hammer side scores in 66.1% of the ends, 16.1% are blank, 17.9% are stolen. 78% of all stones rode an older lane for five metres or more. |
+| `node tools/prove.mjs 400 8` | 400 matches of 8 ends, a skip against its own twin with the same hand. One looks at the shade, the other forgets the sun and plays every lane as it was swept. **The one that looks at the shade wins 240 of 400 (60%).** The hammer side scores in 65.7% of the ends, 16.4% are blank, 17.9% are stolen. 76% of all stones rode an older lane for five metres or more. |
 | `node tools/solve-problems.mjs` | The game's own solver finds an answer to **36 of 36** last-stone problems. In 27 of them the answer works only because of an older lane. |
 | `node tools/test-physics.mjs` | Eleven checks of stopping distances, late curl, sweeping, lanes, knocks and the edge of the shade. |
 | `CHROME=<path> node tools/play-test.mjs match` | Plays a whole match with real mouse events; `menus` and `modes` open everything else. |

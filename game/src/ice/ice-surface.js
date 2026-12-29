@@ -37,6 +37,8 @@ export function iceSurface(ice, look = ICE_LOOK) {
         vec4 seen = mirrorMatrix * vec4( world, 1.0 );
         vec2 at = seen.xy / seen.w + ice.bump * 0.05;
         vec3 mirrored = texture2D( mirrorMap, at ).rgb * vec3( 0.52, 0.90, 0.92 );
+        // A bright low sky must not wash the lane out: glass stays darker than frost from every side.
+        mirrored /= 1.0 + 1.5 * max( mirrored.r, max( mirrored.g, mirrored.b ) );
         float facing = clamp( dot( normalize( vViewPosition ), normal ), 0.0, 1.0 );
         float sheen = ice.glass * mirrorStrength * ( 0.5 + 0.5 * pow( 1.0 - facing, 3.0 ) );
         outgoingLight = mix( outgoingLight, mirrored, clamp( sheen, 0.0, 0.92 ) );
@@ -69,7 +71,7 @@ export function iceSurface(ice, look = ICE_LOOK) {
 
 export const ICE_LOOK = {
   frost: '#f3f7f9', glassDeep: '#02302f', glassPale: '#0a6460',
-  ringOuter: '#123c9b', ringInner: '#123c9b', button: '#bf4a1c', mirror: 0.75,
+  ringOuter: '#123c9b', ringInner: '#123c9b', button: '#bf4a1c', mirror: 0.9,
 };
 
 const MOST_FOOTPRINTS = 48;

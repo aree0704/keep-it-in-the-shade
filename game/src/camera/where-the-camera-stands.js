@@ -12,10 +12,10 @@ export const PLACES = {
     const beside = [-1.7, 4.3, stone.y + 7.2, stone.x * 0.6, 0.2, stone.y + 0.9, 40];
     return house.map((h, i) => beside[i] + (h - beside[i]) * near);
   },
-  knock: () => [1.7, 1.25, 3.4, 0, 0.15, -0.6, 40],
   // Over the rings to the board on the bank: the stick, the stones that count, the card being hung.
   count: (far = -1) => [-far * 1.9, 2.35, -3.0, far * 1.75, 0.55, 0.72, 48],
-  rest: () => [-11, 8.4, 5.5, 1.2, 0, -9, 44],
+  // The quiet minute is seen over the heads of the watchers: the whole sheet, the shade that moves, the lanes that die.
+  rest: (far = -1) => [far * 9.5, 9.2, 0.4, -far * 1.3, 0, -9.6, 46],
   title: (stone, t) => [-1.4 + Math.sin(t * 0.07) * 1.1, 4.3 + Math.sin(t * 0.05) * 0.4, 5.6, 0.25, 0.4, -4.6, 44],
 };
 

@@ -25,16 +25,17 @@ export function twoCrews(scene, rivalKind) {
       sweeperAt(mine.sweeperB, stone, view, -1, t + 0.09, speed);
       put(mine.thrower, stone.releasedX ?? 0, Math.min(-26.4, -29 + view.seconds * 0.9), 0, POSES.slide(t, { spread: Math.max(0.2, 1 - view.seconds * 0.12) }), 'grit');
     } else {
-      put(mine.sweeperA, 0.85, -36.2, -0.25, POSES.watch(t, { lean: 0.3 }), 'smile');
-      put(mine.sweeperB, -0.85, -36, 0.25, POSES.watch(t + 1, { lean: -0.3 }), 'smile');
+      // The sweepers wait to the left and right of the hack, so that the thrower is seen between them.
+      put(mine.sweeperA, 1.5, -37.7, -0.45, POSES.watch(t, { lean: 0.3 }), 'smile');
+      put(mine.sweeperB, -1.7, -38.5, 0.35, POSES.watch(t + 1, { lean: -0.3 }), 'smile');
       const pushed = view.phase === 'pushing' ? Math.min(1, view.seconds / 2.6) : 0;
       put(mine.thrower, 0, -38.6 + pushed * 1.2, 0, pushed ? POSES.slide(t, { spread: pushed }) : POSES.crouch(), pushed ? 'grit' : 'smile');
     }
     if (view.phase === 'count' || view.chase) { gather(view, mine, other, t); return; }
     const shout = view.sweeping ? 1 : 0;
-    const [skipX, skipY, skipTurn] = view.skipAt ?? [(view.broom ?? 0) - 0.05, 0.75, Math.PI];
+    const [skipX, skipY, skipTurn] = view.skipAt ?? [(view.broom ?? 0) - 0.05, 1.95, Math.PI];
     put(mine.skip, skipX, skipY, skipTurn, POSES.holdBroom(t, { shout, reach: 0.5 }), shout ? 'shout' : 'smile');
-    const [waitX, waitY] = view.otherSkipAt ?? [view.side === 'red' ? 1.35 : -1.35, 2.75];
+    const [waitX, waitY] = view.otherSkipAt ?? [view.side === 'red' ? 2.2 : -2.2, 2.35];
     put(other.skip, waitX, waitY, Math.PI + (view.side === 'red' ? 0.25 : -0.25), POSES.watch(t + 2, { lean: 0.2 }), view.sweeping ? 'groan' : 'smile');
     const wing = view.side === 'red' ? 1 : -1;
     const back = view.waitFartherBack ?? 0;
@@ -46,7 +47,7 @@ export function twoCrews(scene, rivalKind) {
   // Everybody comes to the rings: to count, or to see where the stones fly.
   function gather(view, mine, other, t) {
     if (view.chase) {
-      put(mine.sweeperA, 1.0, -2.75, -0.35, POSES.cheer(t), 'shout');
+      put(mine.sweeperA, 0.72, -2.6, -0.3, POSES.cheer(t), 'shout');
       put(mine.sweeperB, -0.55, -3.0, 0.15, POSES.sweep(t, { reachZ: 0.62, effort: 0.1 }), 'shout');
       put(other.skip, -1.62, -2.35, 0.55, POSES.groan(t), 'groan');
       return;

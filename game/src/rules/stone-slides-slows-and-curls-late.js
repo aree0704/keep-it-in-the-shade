@@ -2,9 +2,10 @@
 export function slideTheStone(stone, polish, dt, swept = 0) {
   const speed = Math.hypot(stone.vx, stone.vy);
   if (speed < SLIDE.restSpeed) return comeToRest(stone);
-  const glass = polish + (1 - polish) * swept;
+  // Brushes do most on wild frost; on a lane that is glass already they still warm it, half as much.
+  const glass = polish + (1 - polish * 0.5) * swept;
   // Wild frost is never twice the same (stone.luck, a few parts in a hundred); a polished lane is always true.
-  const frostToday = 1 + (stone.luck ?? 0) * (1 - glass);
+  const frostToday = 1 + (stone.luck ?? 0) * Math.max(0, 1 - glass);
   const slowing = SLIDE.friction * frostToday / Math.sqrt(speed + 0.04) * (1 - SLIDE.laneSpares * glass);
   const next = speed - slowing * dt;
   if (next <= 0) return comeToRest(stone);
