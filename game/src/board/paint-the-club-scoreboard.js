@@ -6,7 +6,7 @@ export const BOARD_SIZE = [1200, 500];
 export function paintTheClubScoreboard(pen, match, names, newest = 0) {
   const [wide, high] = BOARD_SIZE;
   const board = hangTheCards(match.card);
-  const points = pointsAlongTheMiddle(board, 6);
+  const points = pointsAlongTheMiddle(board, 5);
   const slot = (TOTAL - SLOTS) / points.length;
   pen.fillStyle = '#fbf5e6';
   pen.fillRect(0, 0, wide, high);
@@ -36,7 +36,7 @@ export function paintTheClubScoreboard(pen, match, names, newest = 0) {
       pen.arc(x, side === 'red' ? top + ROW - 16 : top + 16, 6, 0, 7);
       pen.fill();
       const card = board[side].find((c) => c.under === p);
-      if (card) paperTag(pen, x, top, Math.min(104, slot - 6), side === 'red', card.end, paint, card.end === newest);
+      if (card) paperTag(pen, x, top, Math.min(98, slot - 5), side === 'red', card.end, paint, card.end === newest);
     });
   }
 }

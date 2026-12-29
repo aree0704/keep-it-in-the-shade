@@ -210,7 +210,7 @@ Ice lookAtTheIce( vec2 p ) {
   float worn = onSheet > 0.0 ? texture2D( iceMap, uv ).b * onSheet : 0.0;
   float scuffs = texture2D( noiseMap, vec2( p.x * 2.6 + p.y * 0.03, p.y * 0.09 ) + 0.52 ).g * 0.6 + bristles * 0.35 + 0.17;
   worn *= smoothstep( 0.28, 0.62, scuffs );
-  frosted *= 1.0 - worn * vec3( 0.27, 0.15, 0.07 );
+  frosted *= 1.0 - worn * mix( vec3( 0.40, 0.23, 0.11 ), vec3( 0.27, 0.15, 0.07 ), sun );
 
   vec4 paint = paintedHouse( p, blur ) + paintedHouse( p - vec2( 0.0, ${LINES.throwingTee.toFixed(2)} ), blur );
   vec3 linePaint = ringOuter * 0.8;
