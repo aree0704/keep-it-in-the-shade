@@ -30,6 +30,8 @@ export const planShot = {
         skipAt: [0.62, 2.5, Math.PI], otherSkipAt: [-0.62, 2.5], waitFartherBack: 3,
       },
       dress({ stage, show }) {
+        // From straight above reeds are only a smudge on the snow.
+        show.life.reeds.visible = false;
         const place = document.getElementById('skip-shouts');
         const tag = (kind, words, x, y) => {
           const at = onTheScreen(stage.camera, x, 0, y, innerWidth, innerHeight);
