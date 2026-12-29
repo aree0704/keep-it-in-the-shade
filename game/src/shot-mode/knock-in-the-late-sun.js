@@ -19,19 +19,21 @@ export const knockShot = {
     const { thrown, run } = playCall(match, call, { brush: [-24, target.y - 0.4], until: (r) => knocked && r.seconds > knocked.at + Number(asked.get('after') ?? 0.42) });
     return {
       match, rival: RIVAL, hour: hourNow(match), panels: { board: true, gauge: false, map: false }, nextShade: false,
-      camera: (asked.get('camera') ?? '-0.9,1.15,2.3,0.0,0.2,-1.3,46').split(',').map(Number), focus: [0, 0, 1], reach: 7,
+      camera: (asked.get('camera') ?? '-1.35,1.3,2.1,0.08,0.3,-1.15,46').split(',').map(Number), focus: [0, 0, 1], reach: 7,
       view: { side: 'red', broom: thrown.broom, stone: run.stone, sweeping: false, phase: 'running', time: 0.2, seconds: run.seconds, chase: true, onlyNextPost: true },
       dress({ show }) {
         const dice = diceOfTheDay(seed + 5);
         show.life.breath.dust(knocked.x, knocked.y, 330, 1.9, dice.roll);
-        for (let i = 0; i < 9; i++) show.life.breath.move(0.016);
+        // The dust is as old as the way the stones have gone since they met.
+        const steps = Math.round((Number(asked.get('dust') ?? run.seconds - knocked.at)) / 0.016);
+        for (let i = 0; i < steps; i++) show.life.breath.move(0.016);
         const streaks = streaksAfterAKnock(show.lines);
         streaks.knock(...hit);
         streaks.follow(match.stones);
         const place = document.getElementById('what-the-brushes-did');
         place.hidden = false;
         place.textContent = `TAKE-OUT! KNOCK AT ${knocked.force.toFixed(1)}\u00a0m/s`;
-        place.style.cssText = 'left:50%;bottom:3%;top:auto;font-size:calc(var(--u) * 4.4)';
+        place.style.cssText = 'left:69%;bottom:3%;top:auto;font-size:calc(var(--u) * 4.4)';
       },
     };
   },

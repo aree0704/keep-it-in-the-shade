@@ -37,7 +37,13 @@ export const coverShot = {
         // The planks lie along the side line, whichever way their guest is turned.
         guest.planks.rotation.y = -guest.one.root.rotation.y;
         stage.footprints.push({ x: guest.one.root.position.x, y: -guest.one.root.position.z, radius: 0.55, dark: 0.45 });
-        show.life.dog.group.visible = false;
+        // The dog has come along and sits beside the planks, looking at the rings.
+        const dog = show.life.dog.group;
+        const [dogAside, dogBack] = [4.65, 2.95];
+        dog.position.set(Math.sign(guest.one.root.position.x) * dogAside, 0.03, dogBack);
+        dog.rotation.y = -2.6;
+        dog.scale.setScalar(1.5);
+        stage.footprints.push({ x: dog.position.x, y: -dogBack, radius: 0.3, dark: 0.4 });
         show.life.kettle.visible = false;
         // The painted board hangs in the corner of the picture already.
         show.life.board.group.visible = false;
