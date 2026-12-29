@@ -25,7 +25,7 @@ export function furAndKnitting({ stitches = 1 } = {}) {
         float open = sunReaching( whereInTheWorld() );
         outgoingLight += diffuseColor.rgb * rim * mix( vec3( 0.38, 0.52, 0.70 ), vec3( 1.0, 0.70, 0.40 ), open ) * 0.62;
         #include <opaque_fragment>`);
-  });
+  }, 0.56);
 }
 
 const WOOL_GLSL = /* glsl */`

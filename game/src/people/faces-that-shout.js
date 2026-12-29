@@ -5,7 +5,7 @@ import { litByTheSameSun } from '../sun-and-shade/shade-in-the-shaders.js';
 const stuff = new Map();
 export function plain(color, roughness = 0.5, name = '') {
   const place = `${color}/${roughness}/${name}`;
-  if (!stuff.has(place)) stuff.set(place, litByTheSameSun(new THREE.MeshStandardMaterial({ color, roughness })));
+  if (!stuff.has(place)) stuff.set(place, litByTheSameSun(new THREE.MeshStandardMaterial({ color, roughness }), undefined, 0.6));
   return stuff.get(place);
 }
 

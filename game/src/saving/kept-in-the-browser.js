@@ -36,6 +36,7 @@ function unpackMatch(kept) {
   match.sweepers.gold.breath = kept.breath[1];
   kept.stones.forEach(([x, y, angle, inPlay], i) => Object.assign(match.stones[i], { x, y, angle, inPlay: inPlay === 1 }));
   unpackPolish(kept.polish, match.ice.polish);
+  match.lanesAsSwept.set(match.ice.polish);
   return { mode: kept.mode, humans: kept.humans, bonspiel: kept.bonspiel, rival: rivalById(kept.rival), match, keep: true };
 }
 

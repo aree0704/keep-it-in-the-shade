@@ -2,13 +2,14 @@
 // node tools/prove.mjs [matches 200] [ends 8] [parts 4]   parts run side by side in child processes
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { newMatch, situationOf, sideToThrow, letGo, runOneStep, afterTheStone, countTheEnd, goToTheNextEnd } from '../game/src/match/whole-match.js';
+import { newMatch, situationFor, sideToThrow, letGo, runOneStep, afterTheStone, countTheEnd, goToTheNextEnd } from '../game/src/match/whole-match.js';
 import { planTheShot } from '../game/src/rules/skip-plans-the-end-around-the-shade.js';
 import { sweepersJudge } from '../game/src/skips/when-the-sweepers-sweep.js';
 import { handThatShakes } from '../game/src/skips/eight-rival-skips.js';
 import { LOCHS } from '../game/src/lochs/twelve-lochs.js';
 
-const plain = { taste: { guards: 1, draws: 1, hits: 1 }, lanes: 0.14, trials: 5, quick: true, hand: handThatShakes(0.8) };
+// The same skip twice, with the same hand. One looks at the shade; the other forgets the sun and plays every lane as it was swept.
+const plain = { taste: { guards: 1, draws: 1, hits: 1.15 }, lanes: 0.14, trials: 5, quick: true, hand: handThatShakes(0.8) };
 const LOOKS = { ...plain, looksAtTheShade: true };
 const BLIND = { ...plain, looksAtTheShade: false };
 
@@ -17,10 +18,11 @@ export function playMatch(seed, ends, red, gold) {
   const skips = { red, gold };
   while (!match.over) {
     const skip = skips[sideToThrow(match)];
-    const plan = lastOf(planTheShot(situationOf(match), skip, match.dice));
+    const seen = situationFor(match, skip);
+    const plan = lastOf(planTheShot(seen, skip, match.dice));
     const run = letGo(match, plan.thrown, skip.hand);
     let step = 0;
-    do { if (step++ % 24 === 0) run.wantsBrushes = sweepersJudge(run.stone, plan.call, match.ice, skip); } while (runOneStep(match));
+    do { if (step++ % 24 === 0) run.wantsBrushes = sweepersJudge(run.stone, plan.call, seen.ice, skip); } while (runOneStep(match));
     if (afterTheStone(match)) continue;
     countTheEnd(match);
     if (!match.over) goToTheNextEnd(match);

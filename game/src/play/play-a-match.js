@@ -1,5 +1,5 @@
 // Plays a match on the stage: call, broom, push, sweep, rest, count, and the quiet minute while the shade moves on.
-import { situationOf, sideToThrow, letGo, runOneStep, afterTheStone, countTheEnd, clearTheRings, letTheMinutePass, REST_PARTS, hourNow, layOutTheStones } from '../match/whole-match.js';
+import { situationFor, situationOf, sideToThrow, letGo, runOneStep, afterTheStone, countTheEnd, clearTheRings, letTheMinutePass, REST_PARTS, hourNow, layOutTheStones } from '../match/whole-match.js';
 import { STEP } from '../rules/stone-rests-where-friction-stops-it.js';
 import { polishAt } from '../rules/brush-trail-polishes-a-lane.js';
 import { weightOnTheGauge, GAUGE, nameOfWeight } from '../rules/weight-gauge-guard-draw-hit-peel.js';
@@ -14,6 +14,7 @@ import { CALLS, callAndOddsPanel, oddsText } from '../board/call-and-odds-panel.
 import { skipCallsOut } from '../audio/skip-calls-out.js';
 import { callFromTheMouse, nameOfCall } from './call-from-the-mouse.js';
 import { brushReading, restFromHere, twinWithoutBrushes, whatTheBrushesChanged } from './what-the-brushes-changed.js';
+import { liftTheTwin, whereItWouldHaveStopped } from './the-stone-nobody-swept.js';
 import { shoutOver } from './shouts-over-heads.js';
 import { yourHand } from './your-own-hand.js';
 import { measureOverTheStones } from './measure-the-stones.js';
@@ -80,11 +81,11 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     call = null; thrown = null; odds = null; speed = null; run = null; twin = null; reading = null; plan = null; lastWord = ''; solvedAt = '';
     match.cheer = null;
     brushTag.hidden = true;
-    show.lines.lift('path'); show.lines.lift('twin'); show.lines.lift('coming'); show.lines.lift('broom');
+    show.lines.lift('path'); show.lines.lift('coming'); show.lines.lift('broom'); liftTheTwin(show.lines);
     if (saver && setup.keep) saver.keepMatch(setup);
     if (human()) { change('call'); } else {
       change('think');
-      thinking = planTheShot(situationOf(match), { ...rival, quick: options.level === 0 }, match.dice);
+      thinking = planTheShot(situationFor(match, rival), { ...rival, quick: options.level === 0 }, match.dice);
     }
   }
 
@@ -138,7 +139,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     reading = whatTheBrushesChanged(twin, coming, [...run.path, ...path]);
     if (run.stone.y > -20 && options.help > 0) show.lines.lay('coming', path.filter((_, i) => i % 3 === 0), { color: '#ffffff', wide: 0.04, strength: 0.7 });
     if (match.sweepers[run.side].metres > 1 && run.knocks === 0) {
-      show.lines.lay('twin', twin.path.filter((p, i) => i % 12 === 0 && p[1] > run.stone.y - 0.4), { color: '#16323b', wide: 0.035, dash: [0.07, 0.1], strength: 0.55 });
+      whereItWouldHaveStopped(show.lines, twin, run.stone.y - 0.4);
     }
     if (!STOPPING.has(call.kind) || run.knocks) return;
     const short = call.y - coming.y;
@@ -173,7 +174,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     if (setup.oneStone) { count = countTheEnd(match); ended = true; brushTag.hidden = true; onOver?.(match, count); return; }
     if (more) { beginStone(); return; }
     brushTag.hidden = true;
-    show.lines.lift('path'); show.lines.lift('twin');
+    show.lines.lift('path'); liftTheTwin(show.lines);
     count = countTheEnd(match);
     if (setup.oneEnd) match.over = true;
     newest =match.card[match.card.length - 1].end;
@@ -286,7 +287,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
         const point = iceUnderTheMouse(stage.camera, input.x, input.y, w, h);
         const wish = point && options.level > 0 && run.stone.y > -20 ? Math.max(-0.45, Math.min(0.45, point.x - run.stone.x)) : 0;
         sweepers.offset += (wish - sweepers.offset) * 0.05;
-      } else if (Math.floor(run.seconds / STEP) % 24 === 0) run.wantsBrushes = sweepersJudge(run.stone, call, match.ice, rival);
+      } else if (Math.floor(run.seconds / STEP) % 24 === 0) run.wantsBrushes = sweepersJudge(run.stone, call, situationFor(match, rival).ice, rival);
       if (!runOneStep(match)) { stopped(); return; }
     }
     if (Math.floor(wasTired * 12) !== Math.floor(sweepers.breath * 12) && sweepers.working) sounds.pant(1 - sweepers.breath);

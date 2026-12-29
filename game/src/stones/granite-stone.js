@@ -54,7 +54,7 @@ function roundTheEnd(tube, curve, along, around) {
 }
 
 function paint(color) {
-  return litByTheSameSun(new THREE.MeshPhysicalMaterial({ color, roughness: 0.36, clearcoat: 0.7, clearcoatRoughness: 0.18 }));
+  return litByTheSameSun(new THREE.MeshPhysicalMaterial({ color, roughness: 0.36, clearcoat: 0.7, clearcoatRoughness: 0.18 }), undefined, 0.78);
 }
 
 function granite() {
@@ -74,5 +74,5 @@ function granite() {
         diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.80, 0.72, 0.68 ), smoothstep( 0.62, 0.7, h.b ) * 0.8 );
         float worn = smoothstep( 0.052, 0.058, vRest.y ) * smoothstep( 0.076, 0.07, vRest.y );
         diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.66, 0.69, 0.71 ) * ( 0.85 + 0.3 * g.g ), worn * 0.85 );`);
-  });
+  }, 0.62);
 }

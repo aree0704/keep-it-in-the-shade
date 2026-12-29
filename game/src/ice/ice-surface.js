@@ -38,7 +38,7 @@ export function iceSurface(ice, look = ICE_LOOK) {
         vec2 at = seen.xy / seen.w + ice.bump * 0.05;
         vec3 mirrored = texture2D( mirrorMap, at ).rgb;
         float facing = clamp( dot( normalize( vViewPosition ), normal ), 0.0, 1.0 );
-        float sheen = ice.glass * mirrorStrength * ( 0.34 + 0.66 * pow( 1.0 - facing, 3.0 ) );
+        float sheen = ice.glass * mirrorStrength * ( 0.5 + 0.5 * pow( 1.0 - facing, 3.0 ) );
         outgoingLight = mix( outgoingLight, mirrored, clamp( sheen, 0.0, 0.92 ) );
         outgoingLight += ice.sparkle * directLight.color * 0.35;
         #include <opaque_fragment>`);
@@ -69,7 +69,7 @@ export function iceSurface(ice, look = ICE_LOOK) {
 
 export const ICE_LOOK = {
   frost: '#f3f7f9', glassDeep: '#02302f', glassPale: '#0a6460',
-  ringOuter: '#1d4fa8', ringInner: '#1d4fa8', button: '#b4522a', mirror: 0.75,
+  ringOuter: '#123c9b', ringInner: '#123c9b', button: '#bf4a1c', mirror: 0.75,
 };
 
 const MOST_FOOTPRINTS = 48;
@@ -127,7 +127,12 @@ Ice lookAtTheIce( vec2 p ) {
   float edge = polish.r + wet * 0.3 + grains * mix( 0.05, 0.62, sun * ( 1.0 - wet * 0.8 ) ) * ( 1.0 - polish.r * polish.r * 0.55 );
   ice.glass = smoothstep( 0.2, mix( 0.42, 0.62, sun * ( 1.0 - wet ) ), edge );
 
-  vec3 frosted = frost * ( 0.97 + 0.05 * ( wide.r - 0.5 ) + 0.035 * ( fine.r - 0.5 ) );
+  // Matt frost: soft clouds, the long marks of the scraper along the sheet, and small feathers of rime.
+  vec4 scraped = texture2D( noiseMap, vec2( p.x * 1.9, p.y * 0.055 ) + 0.13 );
+  vec4 feather = texture2D( noiseMap, vec2( p.x * 2.3 + p.y * 0.5, p.y * 1.7 - p.x * 0.4 ) );
+  vec3 frosted = frost * ( 0.955 + 0.13 * ( wide.r - 0.5 ) + 0.07 * ( fine.r - 0.5 ) );
+  frosted *= 1.0 - 0.11 * smoothstep( 0.52, 0.78, scraped.r ) * onSheet;
+  frosted += 0.055 * smoothstep( 0.55, 0.85, feather.g );
   float crystals = smoothstep( 0.45, 0.85, grain.g ) * 0.05;
   frosted -= crystals * vec3( 0.9, 0.5, 0.28 );
 
@@ -139,7 +144,7 @@ Ice lookAtTheIce( vec2 p ) {
   float hog = stripe( p.y - ( ${LINES.hog.toFixed(2)} ), 0.05, blur ) + stripe( p.y - ( ${LINES.throwingHog.toFixed(2)} ), 0.05, blur );
   paint = mix( paint, vec4( linePaint, 0.8 ), clamp( lines, 0.0, 1.0 ) * ( 1.0 - paint.a ) * onSheet );
   paint = mix( paint, vec4( ringOuter, 1.0 ), clamp( hog, 0.0, 1.0 ) * onSheet );
-  frosted = mix( frosted, mix( paint.rgb, frost, 0.1 + 0.16 * fine.b ), paint.a );
+  frosted = mix( frosted, mix( paint.rgb, frost, 0.03 + 0.13 * fine.b * feather.g ), paint.a );
 
   float depth = wide.g * 0.6 + fine.b * 0.4;
   vec3 deep = mix( glassDeep, glassPale, smoothstep( 0.35, 0.8, depth ) * 0.7 );
@@ -154,7 +159,10 @@ Ice lookAtTheIce( vec2 p ) {
   frosted = mix( frosted, wild, away );
 
   // Shade on white ice is luminous blue; the paint and the stones keep their own colours.
-  frosted *= mix( mix( vec3( 0.66, 0.85, 1.07 ), vec3( 0.86, 0.94, 1.05 ), paint.a ), vec3( 1.03, 0.985, 0.90 ), sun );
+  frosted *= mix( mix( vec3( 0.61, 0.82, 1.08 ), vec3( 0.86, 0.94, 1.05 ), paint.a ), vec3( 1.05, 0.985, 0.875 ), sun );
+  // The brushes push the rime aside: a thin white ridge of powder lies along both edges of a lane.
+  float powder = smoothstep( 0.02, 0.12, polish.r ) * ( 1.0 - smoothstep( 0.16, 0.40, polish.r ) ) * ( 0.45 + 0.9 * grain.r ) * onSheet;
+  frosted = mix( frosted, vec3( 1.02 ) * mix( vec3( 0.86, 0.95, 1.08 ), vec3( 1.05, 1.0, 0.94 ), sun ), clamp( powder, 0.0, 0.85 ) );
   ice.color = mix( frosted, deep, ice.glass );
   ice.rough = mix( 0.88, 0.09, ice.glass );
   ice.bump = ( fine.rg - 0.5 ) * mix( 0.10, 0.012, ice.glass ) + ( grain.rb - 0.5 ) * mix( 0.12, 0.0, ice.glass );

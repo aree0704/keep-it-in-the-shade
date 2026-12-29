@@ -1,18 +1,19 @@
 // Gives every material the same shade the rules use: the sunlight of each pixel is cut by the silhouettes on the bank.
 import * as THREE from 'three';
 
-export function litByTheSameSun(material, extend) {
+// `share`: a low sun hits upright things five times harder than the ice; they take only a part of it, or they burn out.
+export function litByTheSameSun(material, extend, share = 1) {
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, SHADE_UNIFORMS);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${SHADE_GLSL}`)
       .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace(
         'getDirectionalLightInfo( directionalLight, directLight );',
-        'getDirectionalLightInfo( directionalLight, directLight ); directLight.color *= sunReaching( whereInTheWorld() );',
-      ));
+        'getDirectionalLightInfo( directionalLight, directLight ); directLight.color *= sunReaching( whereInTheWorld() ) * SUN_SHARE;',
+      ).replaceAll('SUN_SHARE', share.toFixed(2)));
     extend?.(shader);
   };
-  material.customProgramCacheKey = () => (extend ? extend.name + material.type + (material.userData.variant ?? '') : `shade-${material.type}`);
+  material.customProgramCacheKey = () => `${extend?.name ?? 'shade'}-${material.type}-${share}${material.userData.variant ?? ''}`;
   return material;
 }
 

@@ -24,7 +24,7 @@ export function shadeMapPanel(place) {
       const place_ = `${match.end}/${match.stonesPlayed}/${Math.round(hour * 30)}/${match.running ? Math.floor(match.running.seconds * 3) : 'still'}/${match.stones.filter((s) => s.inPlay).length}`;
       if (place_ === last) return;
       last = place_;
-      title.textContent = `SHADE AT ${clockText(hour)}`;
+      title.innerHTML = `SHADE ${clockText(hour)}${next > match.end ? `<small>dotted: at end ${next}</small>` : ''}`;
       pen.fillStyle = '#f3e9d2';
       pen.fillRect(0, 0, w, h);
       const coming = shadeAtEnd(match.day, next);
@@ -55,7 +55,7 @@ export function shadeMapPanel(place) {
         pen.fillText(`${post.end}`, w * 0.86, at);
         pen.fillRect(w * 0.79, py(post.y) - 1, 11, 2.4);
       }
-      words.textContent = next === match.end ? 'Last end: this is the shade for the hammer.' : `Dotted: the shade at end ${next}. Lanes outside it will die.`;
+      words.textContent = next === match.end ? 'Last end: this is the shade for the hammer.' : 'Lanes outside the shade will die.';
     },
   };
 }

@@ -47,5 +47,5 @@ function painted(number) {
   texture.repeat.set(1 / 0.36, 1 / 0.36);
   texture.offset.set(0.5, 0.5);
   texture.anisotropy = 8;
-  return litByTheSameSun(new THREE.MeshStandardMaterial({ map: texture, roughness: 0.7 }));
+  return litByTheSameSun(new THREE.MeshStandardMaterial({ map: texture, roughness: 0.7 }), undefined, 0.7);
 }

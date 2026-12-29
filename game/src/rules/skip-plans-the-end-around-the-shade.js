@@ -40,7 +40,8 @@ function tryWithAShakyHand({ call, thrown }, situation, skip, dice, view) {
 // What a swept lane is still worth when the hammer is thrown. A skip that does not look at the shade believes it all stays.
 export function laneWorth(plan, situation, skip) {
   if (!plan.call.swept || !skip.lanes) return 0;
-  const mine = situation.hammer === situation.side ? 1 : -0.55;
+  const [hammerRoad, rivalRoad] = skip.roads ?? ROADS;
+  const mine = situation.hammer === situation.side ? hammerRoad : rivalRoad;
   let kept = 0;
   let count = 0;
   for (let y = -21; y < Math.min(-1, plan.call.y); y += 1.5) {
@@ -49,9 +50,13 @@ export function laneWorth(plan, situation, skip) {
     kept += fresh * (skip.looksAtTheShade ? staysShadedUntilTheHammer(situation.day, situation.end, x, y) : 1);
     count++;
   }
-  const late = situation.stonesPlayed / 16;
-  return kept / count * mine * skip.lanes * (0.35 + 0.65 * late);
+  // A lane serves both sides, so it is worth most when few stones are left before the hammer.
+  const late = situation.stonesPlayed / 14;
+  return kept / count * mine * skip.lanes * late * late;
 }
+
+// What a lane that lasts is worth to the side with the hammer, and what it costs the side that must hand the rival the last stone.
+const ROADS = [0.6, -1.6];
 
 function liking(call, skip) {
   const taste = skip.taste;
@@ -78,7 +83,7 @@ export function callsWorthTrying(situation, skip) {
   for (const turn of [1, -1]) {
     for (const [x, y] of spots) {
       calls.push({ kind: 'draw', x, y, turn });
-      if (skip.lanes && situation.breath > 0.45) calls.push({ kind: 'draw', x, y, turn, swept: true });
+      if (skip.lanes && situation.breath > (skip.restedFrom ?? 0.75)) calls.push({ kind: 'draw', x, y, turn, swept: true });
     }
     if (situation.stonesPlayed < 13) {
       const guards = [[0, -3], [1.05, -3], [-1.05, -3]];

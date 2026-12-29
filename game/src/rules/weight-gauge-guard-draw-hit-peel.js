@@ -7,7 +7,7 @@ export function weightOnTheGauge(secondsHeld) {
 // Speeds in metres a second as the stone passes the near hog line. The gauge climbs slowly where a draw is decided.
 export const WEIGHTS = [
   { name: 'GUARD', from: 1.86, speed: 1.94 },
-  { name: 'DRAW', from: 1.995, speed: 2.05 },
+  { name: 'DRAW', from: 1.96, speed: 2.05 },
   { name: 'HACK', from: 2.115, speed: 2.18 },
   { name: 'HIT', from: 2.3, speed: 2.7 },
   { name: 'PEEL', from: 3.05, speed: 3.35 },

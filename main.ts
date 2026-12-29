@@ -1,14 +1,11 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// Hands in KEEP IT IN THE SHADE: outdoor curling on a frozen loch, where swept ice stays fast until the
+// sun finds it. The game itself is game/ (plain ES modules, three.js vendored, no network request);
+// its rules of play are the first files game/src/start-game.js loads. This program copies game/ and
+// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the judge
+// reads, with the vendored make.fun library. It hands in nothing half done: the four pictures are taken
+// from the running game by tools/shoot.mjs, and without three or four of them it stops and says so.
 //
-// Serve it locally with `node serve.ts`, then open http://localhost:8080.
+// Play it with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
@@ -22,10 +19,16 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+const pictures = existsSync(join(here, 'screenshots')) ? readdirSync(join(here, 'screenshots')).filter((name) => /\.(jpe?g|png)$/.test(name)).sort() : [];
+if (pictures.length < 3 || pictures.length > 4) {
+  console.error(`main.ts: screenshots/ holds ${pictures.length} pictures, the game is shown in 3 or 4 (CHROME=<path> node tools/shoot.mjs takes them)`);
+  process.exit(1);
+}
+
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
-if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+for (const name of pictures) cpSync(join(here, 'screenshots', name), join(out, 'screenshots', name));
 
 // The scorer's own caps (reference/gate.json): only text_max_bytes shapes the bytes; the others refuse an entry the
 // scorer would refuse (more than 4 screenshots or one over 256 KiB; more than 993 files in game/ or 48 MiB of game

@@ -27,6 +27,7 @@ export function newMatch({ loch, ends = 8, seed = 1, hammer = 'gold' }) {
     sweepers: { red: freshSweepers(), gold: freshSweepers() },
     told: { lanes: 0, laneRides: 0, sweptMetres: 0, stones: 0, knocks: 0 }, over: false,
   };
+  match.lanesAsSwept = match.ice.polish.slice();
   layOutTheStones(match);
   return match;
 }
@@ -56,6 +57,13 @@ export function situationOf(match) {
     stones: match.stones, ice: match.ice, side, stonesPlayed: match.stonesPlayed, hammer: match.hammer, score: match.score,
     end: match.end, ends: match.ends + match.extra, day: match.day, breath: match.sweepers[side].breath,
   };
+}
+
+// The match as one skip sees it. A skip that forgets the sun plays every lane as it was swept, not as it is now.
+export function situationFor(match, skip) {
+  const situation = situationOf(match);
+  if (skip.looksAtTheShade !== false) return situation;
+  return { ...situation, ice: { ...match.ice, polish: match.lanesAsSwept } };
 }
 
 // Lets a stone go. The hand's error is put on here, once, and the wild frost gets its luck.
@@ -119,6 +127,8 @@ export function runOneStep(match) {
 
 export function afterTheStone(match) {
   const run = match.running;
+  const { polish } = match.ice;
+  for (let i = 0; i < polish.length; i++) if (polish[i] > match.lanesAsSwept[i]) match.lanesAsSwept[i] = polish[i];
   match.told.stones++;
   match.told.sweptMetres += match.sweepers[run.side].metres;
   if (run.oldLaneMetres > 5) match.told.laneRides++;

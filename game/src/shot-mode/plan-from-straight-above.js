@@ -6,12 +6,14 @@ import { matchAtEnd, playList } from './scripted-player.js';
 import { broomAndWeight } from '../skips/broom-and-weight-for-a-call.js';
 import { playInTheHead } from '../skips/play-it-in-the-head.js';
 import { trueOdds } from '../rules/take-out-or-draw-with-true-odds.js';
+import { scoreTheEnd } from '../rules/score-the-end-nearest-stones-count.js';
 import { shadePosts } from '../rules/where-the-shade-will-be-next-end.js';
 import { diceOfTheDay } from '../skips/dice-of-the-day.js';
+import { ringAround } from '../play/the-stone-nobody-swept.js';
 import { nameOfCall } from '../play/call-from-the-mouse.js';
 import { onTheScreen } from '../camera/where-the-camera-stands.js';
 
-const CLUB_HAND = handThatShakes(0.8);
+const CLUB_HAND = handThatShakes(1.2);
 
 export const planShot = {
   play(seed, asked) {
@@ -19,14 +21,14 @@ export const planShot = {
     match.ice.polish.fill(0);
     match.hammer = 'red';
     playList(match, [
-      { kind: 'draw', x: 0.22, y: 0.12, turn: 1 }, { kind: 'draw', x: 1.3, y: 0.75, turn: -1, swept: true, brush: [-24, 0.6] },
-      { kind: 'draw', x: -1.25, y: 0.6, turn: 1, swept: true, brush: [-24, 0.6] }, { kind: 'draw', x: -0.55, y: 0.95, turn: -1 },
-      { kind: 'guard', x: 0.1, y: -3.1, turn: 1 }, { kind: 'draw', x: 0.7, y: -0.75, turn: 1 },
+      { kind: 'draw', x: 0.34, y: 0.45, turn: 1 }, { kind: 'draw', x: 1.3, y: 0.75, turn: -1, swept: true, brush: [-24, 0.6] },
+      { kind: 'draw', x: -0.4, y: 2.6, turn: 1, swept: true, brush: [-24, -1.7] }, { kind: 'draw', x: -0.75, y: 1.0, turn: -1 },
+      { kind: 'guard', x: 0.42, y: -2.9, turn: 1 }, { kind: 'draw', x: -1.3, y: 0.1, turn: 1 },
     ]);
     match.stonesPlayed = 13;
     const situation = situationOf(match);
     const best = match.stones.filter((s) => s.inPlay && s.side === 'gold').sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y))[0];
-    const draw = bestOf([-1, 1].flatMap((turn) => [-0.4, -0.15, 0.1].map((x) => ({ kind: 'draw', x, y: -0.25, turn }))), situation, seed);
+    const draw = bestOf([-0.35, -0.25, -0.15].map((x) => ({ kind: 'draw', x, y: -0.15, turn: 1 })), situation, seed);
     const hit = bestOf([-1, 1].flatMap((turn) => [-0.1, 0, 0.1].map((dx) => ({ kind: 'hit', x: best.x + dx, y: best.y - 0.27, turn, target: best.id }))), situation, seed + 1);
     const calls = [draw, hit];
     return {
@@ -43,13 +45,16 @@ export const planShot = {
           one.style.cssText = `left:${at.x}px;top:${at.y}px`;
           place.append(one);
         };
-        calls.forEach(({ call, path, odds }, i) => {
+        calls.forEach(({ call, path, odds, lies }, i) => {
           const color = i ? '#ff7a1a' : '#c4161f';
-          show.lines.lay(`call-${i}`, path.filter((p, n) => n % 3 === 0 && p[1] > -11), { color, wide: 0.085, dash: i ? [0.16, 0.12] : [0, 0], strength: 0.97 });
-          const [x, y] = path[path.length - 1];
-          if (!i) show.lines.lay('rest', Array.from({ length: 41 }, (_, n) => [x + Math.cos(n * Math.PI / 20) * 0.19, y + Math.sin(n * Math.PI / 20) * 0.19]), { color, wide: 0.05 });
+          // The hit is drawn as far as the knock, with a ring around the stone it is meant for; the draw to where it rests.
+          const knock = i ? path.findIndex((p) => Math.hypot(p[0] - best.x, p[1] - best.y) < 0.32) : -1;
+          const way = knock > 0 ? path.slice(0, knock + 1) : path;
+          show.lines.lay(`call-${i}`, way.filter((p, n) => (n % 3 === 0 || n === way.length - 1) && p[1] > -11), { color, wide: 0.085, dash: i ? [0.16, 0.12] : [0, 0], strength: 0.97 });
+          const [x, y] = i ? [best.x, best.y] : path[path.length - 1];
+          show.lines.lay(`ring-${i}`, ringAround(x, y, i ? 0.24 : 0.17), { color, wide: 0.05 });
           const from = path.find((p) => p[1] > -6.6);
-          tag(i ? 'hit' : 'draw', `${nameOfCall(call)}: ${odds.made} IN ${odds.trials}`, from[0], from[1]);
+          tag(i ? 'hit' : 'draw', `${i ? nameOfCall(call) : 'DRAW DOWN THE LANE'} FOR ${lies}: ${odds.made} IN ${odds.trials}`, from[0] - (i ? -0.45 : 0.42), from[1]);
         });
         // Seen from straight above the posts show their numbers as flat plates; close neighbours stand one behind the other.
         show.posts.visible = false;
@@ -71,6 +76,8 @@ function bestOf(calls, situation, seed) {
   return calls.map((call, i) => {
     const thrown = broomAndWeight(call, situation);
     const odds = trueOdds(call, thrown, situation, CLUB_HAND, (s, a, sweep) => playInTheHead(s, a, { sweep, dt: 1 / 24 }), diceOfTheDay(seed * 31 + i));
-    return { call, thrown, odds, path: playInTheHead(situation, thrown, { dt: 1 / 30, keepPath: true }).path };
+    const asMeant = playInTheHead(situation, thrown, { dt: 1 / 30, keepPath: true });
+    const count = scoreTheEnd(asMeant.stones);
+    return { call, thrown, odds, path: asMeant.path, lies: count.side === 'red' ? count.points : 0 };
   }).sort((a, b) => b.odds.made - a.odds.made)[0];
 }
