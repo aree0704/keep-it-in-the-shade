@@ -31,7 +31,8 @@ export function bankLife(loch, rivalKind) {
   set(sledge(), far * 4.7, -9.4, 0.4);
   const dog = waitingDog();
   set(dog.group, far * 3.95, -0.4, towardsRings(far * 3.95, -0.3));
-  const watchers = [['otter', 'red', 4.55, -2.0, 0], ['hare', 'gold', 4.75, -4.75, 1], [rivalKind, 'gold', 4.6, -7.1, 2], ['otter', 'red', 4.6, -3.35, 3]].map(([kind, side, x, y, n]) => {
+  // Three are enough, far enough apart that each one is seen whole.
+  const watchers = [['otter', 'red', 4.55, -1.9, 0], ['hare', 'gold', 4.75, -4.75, 1], [rivalKind, 'gold', 4.6, -7.7, 2]].map(([kind, side, x, y, n]) => {
     const one = animalInHatAndScarf(kind, side);
     set(one.root, far * x, y, towardsRings(far * x, y));
     one.root.scale.setScalar(1.2);

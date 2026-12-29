@@ -17,7 +17,7 @@ export const countShot = {
         measureOverTheStones(stage.scene, count);
         show.posts.visible = false;
         // Whoever would be cut by the frame or stand hidden behind another waits outside the picture.
-        for (const { one, n } of show.life.watchers) if (n === 0 || n === 3) one.root.visible = false;
+        for (const { one, n } of show.life.watchers) if (n === 0) one.root.visible = false;
         show.crews.crews.gold.sweeperB.root.visible = false;
         const place = document.getElementById('what-the-brushes-did');
         const name = (side) => (side === 'red' ? 'THE OTTERS' : RIVAL.name.toUpperCase());

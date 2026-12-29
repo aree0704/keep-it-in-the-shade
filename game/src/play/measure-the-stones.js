@@ -36,7 +36,7 @@ function foundBeside(stone, words) {
   pen.fillStyle = '#16323b'; pen.font = '400 74px Slab'; pen.textAlign = 'center'; pen.textBaseline = 'middle'; pen.fillText(words, 320, 69, 600);
   // It hangs outside the stone, seen from the tee, so that the counting stones and the stick stay free.
   const out = 1 + 0.42 / (Math.hypot(stone.x, stone.y) || 1);
-  return signOver(canvas, stone.x * out, stone.y * out, 1.05, 0.21);
+  return signOver(canvas, stone.x * out, stone.y * out, 1.5, 0.3);
 }
 
 function numberOver(number, stone) {

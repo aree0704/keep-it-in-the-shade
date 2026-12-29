@@ -175,7 +175,8 @@ Ice lookAtTheIce( vec2 p ) {
     vec2 aside = vec2( 0.09 / ${SHEET.width.toFixed(1)}, 0.0 );
     float slopeAcross = smoothIce( uv + aside ).r - smoothIce( uv - aside ).r;
     float inwards = slopeAcross / ( abs( slopeAcross ) + 0.06 );
-    float reach = max( there.x, back.x ) * 0.085 - 0.03;
+    // Only a breath of the single strokes is left at the rim: a lane has the long smooth edge of poured glass.
+    float reach = max( there.x, back.x ) * 0.026 - 0.008;
     polish = smoothIce( uv + vec2( inwards * reach / ${SHEET.width.toFixed(1)}, 0.0 ) ) * onSheet;
   }
 
@@ -185,7 +186,7 @@ Ice lookAtTheIce( vec2 p ) {
   float wet = min( 1.0, polish.g * 1.4 );
   float eaten = sun * ( 1.0 - wet * 0.85 );
   float swept = smoothstep( 0.01, 0.09, polish.r );
-  float edge = polish.r + wet * 0.22 + swept * mix( bristles * 0.16, grains * 0.85, eaten ) * ( 1.0 - polish.r * polish.r * 0.55 );
+  float edge = polish.r + wet * 0.22 + swept * mix( bristles * 0.08, grains * 0.85, eaten ) * ( 1.0 - polish.r * polish.r * 0.55 );
   ice.glass = smoothstep( mix( 0.08, 0.26, eaten ), mix( 0.40, 0.46, eaten ), edge );
   // From its rim inwards the lane clears: a milky skin first, then black water-clear glass.
   float clear_ = smoothstep( 0.24, 0.60, edge );
