@@ -12,8 +12,12 @@ export function* planTheShot(situation, skip, dice) {
   const firstLook = [];
   for (const call of calls) {
     const thrown = broomAndWeight(call, situation);
-    const seen = playInTheHead(situation, thrown, { dt: skip.quick ? 1 / 16 : 1 / 24, sweep: call.swept ? SWEPT_SHARE : 0 });
-    firstLook.push({ call, thrown, value: worthOfTheStones(seen.stones, situation.side, view) + liking(call, skip) });
+    const seen = playInTheHead(situation, thrown, { dt: skip.quick ? 1 / 16 : 1 / 24, sweep: call.swept ? SWEPT_SHARE : 0, keepPath: true });
+    const plan = { call, thrown, way: placesOnTheWay(seen.path) };
+    // What does not hang on the hand: the skip's taste, and the roads it finds or leaves on the ice.
+    plan.likes = liking(call, skip, situation) + ridesALane(plan, situation, skip);
+    plan.value = worthOfTheStones(seen.stones, situation.side, view) + plan.likes;
+    firstLook.push(plan);
     yield;
   }
   firstLook.sort((a, b) => b.value - a.value);
@@ -21,7 +25,7 @@ export function* planTheShot(situation, skip, dice) {
   for (const plan of firstLook.slice(0, skip.quick ? 5 : 8)) {
     let sum = 0;
     for (let i = 0; i < skip.trials; i++) sum += tryWithAShakyHand(plan, situation, skip, dice, view);
-    plan.value = sum / skip.trials + liking(plan.call, skip) + laneWorth(plan, situation, skip);
+    plan.value = sum / skip.trials + plan.likes + laneWorth(plan, situation, skip);
     if (!best || plan.value > best.value) best = plan;
     yield;
   }
@@ -40,28 +44,41 @@ function tryWithAShakyHand({ call, thrown }, situation, skip, dice, view) {
 
 // What a swept lane is still worth when the hammer is thrown. A skip that does not look at the shade believes it all stays.
 export function laneWorth(plan, situation, skip) {
-  if (!plan.call.swept || !skip.lanes) return 0;
+  if (!plan.call.swept || !skip.lanes || !plan.way.length) return 0;
   const [hammerRoad, rivalRoad] = skip.roads ?? ROADS;
   const mine = situation.hammer === situation.side ? hammerRoad : rivalRoad;
   let kept = 0;
-  let count = 0;
-  for (let y = -21; y < Math.min(-1, plan.call.y); y += 1.5) {
-    const x = plan.thrown.broom * 0.9 + (plan.call.x - plan.thrown.broom * 0.9) * Math.pow((y + 28) / 28, 3);
+  for (const [x, y] of plan.way) {
     const fresh = (1 - polishAt(situation.ice, x, y)) * 0.55;
     kept += fresh * (skip.looksAtTheShade ? staysShadedUntilTheHammer(situation.day, situation.end, x, y) : 1);
-    count++;
   }
   // A lane serves both sides, so it is worth most when few stones are left before the hammer.
   const late = situation.stonesPlayed / 14;
-  return kept / count * mine * skip.lanes * late * late;
+  return kept / plan.way.length * mine * skip.lanes * late * late;
 }
 
 // What a lane that lasts is worth to the side with the hammer, and what it costs the side that must hand the rival the last stone.
 const ROADS = [0.6, -1.6];
 
-function liking(call, skip) {
+// Some skips look for the roads others have swept: the share of the way that already lies in an old lane.
+function ridesALane({ call, way }, situation, skip) {
+  if (!skip.rides || !STOPPING.has(call.kind) || !way.length) return 0;
+  return way.filter(([x, y]) => polishAt(situation.ice, x, y) > 0.35).length / way.length * skip.rides;
+}
+
+// Every metre and a half of the stone's way, from where the brushes can begin to where the rings do.
+function placesOnTheWay(path) {
+  const places = [];
+  let next = -21;
+  for (const place of path) if (place[1] >= next && place[1] < -1) { places.push(place); next += 1.5; }
+  return places;
+}
+
+function liking(call, skip, situation) {
   const taste = skip.taste;
-  const kind = call.kind === 'hit' || call.kind === 'peel' ? taste.hits : call.kind === 'guard' ? taste.guards : taste.draws;
+  if (call.kind === 'through') return taste.blanks && situation.stonesPlayed === 15 ? (taste.blanks - 1) * 0.05 : 0;
+  const soft = call.kind === 'freeze' || call.kind === 'tap' ? taste.freezes : 0;
+  const kind = soft || (call.kind === 'hit' || call.kind === 'peel' ? taste.hits : call.kind === 'guard' ? taste.guards : taste.draws);
   return (kind - 1) * 0.05;
 }
 
@@ -106,7 +123,7 @@ export function callsWorthTrying(situation, skip) {
     const lies = rivals.filter((s) => Math.hypot(s.x, s.y) < 1.2).sort(byTee)[0];
     if (lies) calls.push({ kind: 'freeze', x: lies.x, y: lies.y - 0.31, turn, target: lies.id });
     const front = own.filter((s) => s.y < -0.8 && Math.abs(s.x) < 1).sort(byTee)[0];
-    if (front && !skip.quick) calls.push({ kind: 'tap', x: front.x, y: front.y - 0.28, turn, target: front.id });
+    if (front && (!skip.quick || skip.taste.freezes)) calls.push({ kind: 'tap', x: front.x, y: front.y - 0.28, turn, target: front.id });
   }
   if (situation.hammer === situation.side) calls.push({ kind: 'through', x: 2.1, y: 3, turn: 1 });
   return calls;

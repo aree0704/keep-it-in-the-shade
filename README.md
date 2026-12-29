@@ -57,11 +57,25 @@ All of these run without drawing and print the same figures every time.
 
 | | |
 |---|---|
-| `node tools/prove.mjs 400 8` | 400 matches of 8 ends, a skip against its own twin with the same hand. One looks at the shade, the other forgets the sun and plays every lane as it was swept. **The one that looks at the shade wins 240 of 400 (60%).** The hammer side scores in 65.7% of the ends, 16.4% are blank, 17.9% are stolen. 76% of all stones rode an older lane for five metres or more. |
+| `node tools/prove.mjs 400 8` | 400 matches of 8 ends, a skip against its own twin with the same hand. One looks at the shade, the other forgets the sun and plays every lane as it was swept. **The one that looks at the shade wins 238 of 400 (59.5%).** The hammer side scores in 65.0% of the ends, 17.1% are blank, 17.9% are stolen. 76% of all stones rode an older lane for five metres or more. |
+| `node tools/compare-skips.mjs 12 6` | All eight skips meet each other, 336 matches; the table is below. |
 | `node tools/solve-problems.mjs` | The game's own solver finds an answer to **36 of 36** last-stone problems. In 27 of them the answer works only because of an older lane. |
 | `node tools/test-physics.mjs` | Eleven checks of stopping distances, late curl, sweeping, lanes, knocks and the edge of the shade. |
 | `CHROME=<path> node tools/play-test.mjs match` | Plays a whole match with real mouse events; `menus` and `modes` open everything else. |
 | `CHROME=<path> node tools/shoot.mjs` | Takes the four screenshots: `?shot=<name>&seed=<n>` runs the real game with a scripted player to one fixed step. |
+
+What the eight skips really do on the ice, counted in those 336 matches (hits include peels):
+
+| Skip | wins | guards | draws | freezes and taps | hits | swept a stone | rode an old lane |
+|---|---|---|---|---|---|---|---|
+| Bracken, holds the centre | 37% | **57%** | 29% | 2% | 12% | 3.5 m | 66% |
+| Pip, knocks everything | 36% | 1% | 17% | 0% | **78%** | 7.0 m | 69% |
+| Morag, steals your lanes | 37% | 8% | 69% | 11% | 11% | **0.7 m** | **76%** |
+| Sorrel, draws all day | 57% | 4% | **73%** | 7% | 15% | 6.2 m | 75% |
+| Fergus, freezes and taps | 45% | 3% | 21% | **71%** | 5% | 3.4 m | 65% |
+| Hazel, reads the clock | 63% | 15% | 59% | 3% | 23% | 5.3 m | 69% |
+| Tam, blanks until it hurts | 51% | 1% | 17% | 1% | 71% | 2.3 m | 57% |
+| Isla, champion of the lochs | **74%** | 18% | 46% | 2% | 32% | 3.9 m | 70% |
 
 ## Where things are
 

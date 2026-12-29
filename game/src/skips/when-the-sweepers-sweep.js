@@ -7,7 +7,8 @@ export function sweepersJudge(stone, call, ice, skip) {
   if (STOPPING.has(call.kind)) {
     const rest = slideAlone(stone, ice, { dt: 1 / 12 });
     if (call.swept) return rest.y < call.y + 0.1 || stone.y < -9;
-    return rest.y < call.y - (call.kind === 'guard' ? 0.5 : 0.18);
+    // A skip that spares the brushes lets a stone come up a little short before it calls for them.
+    return rest.y < call.y - (call.kind === 'guard' ? 0.5 : 0.18) - (skip.sparesTheBrushes ?? 0);
   }
   if (call.kind === 'through') return false;
   if (stone.y > call.y) return false;

@@ -13,7 +13,8 @@ const plain = { taste: { guards: 1, draws: 1, hits: 1.15 }, lanes: 0.14, trials:
 const LOOKS = { ...plain, looksAtTheShade: true };
 const BLIND = { ...plain, looksAtTheShade: false };
 
-export function playMatch(seed, ends, red, gold) {
+// `told` hears of every stone: the plan, the run, the side that threw it and the metres it swept.
+export function playMatch(seed, ends, red, gold, told = null) {
   const match = newMatch({ loch: LOCHS[seed % LOCHS.length], ends, seed, hammer: seed % 4 < 2 ? 'red' : 'gold' });
   const skips = { red, gold };
   while (!match.over) {
@@ -23,6 +24,7 @@ export function playMatch(seed, ends, red, gold) {
     const run = letGo(match, plan.thrown, skip.hand);
     let step = 0;
     do { if (step++ % 24 === 0) run.wantsBrushes = sweepersJudge(run.stone, plan.call, seen.ice, skip); } while (runOneStep(match));
+    told?.(plan, run, run.side, match.sweepers[run.side].metres);
     if (afterTheStone(match)) continue;
     countTheEnd(match);
     if (!match.over) goToTheNextEnd(match);
