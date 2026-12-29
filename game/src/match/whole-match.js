@@ -28,8 +28,16 @@ export function newMatch({ loch, ends = 8, seed = 1, hammer = 'gold' }) {
     told: { lanes: 0, laneRides: 0, sweptMetres: 0, stones: 0, knocks: 0 }, over: false,
   };
   match.lanesAsSwept = match.ice.polish.slice();
+  match.sweptBy = new Uint8Array(match.ice.polish.length);
   layOutTheStones(match);
   return match;
+}
+
+// The side whose brushes made the lane at a place; nothing on bare frost or on a lane that nobody remembers.
+export function whoseLane({ ice, sweptBy }, x, y) {
+  const c = Math.min(ice.columns - 1, Math.max(0, Math.round((x - ice.left) / ice.cell - 0.5)));
+  const r = Math.min(ice.rows - 1, Math.max(0, Math.round((y - ice.start) / ice.cell - 0.5)));
+  return [null, 'red', 'gold'][sweptBy[r * ice.columns + c]];
 }
 
 export function layOutTheStones(match) {
@@ -128,7 +136,12 @@ export function runOneStep(match) {
 export function afterTheStone(match) {
   const run = match.running;
   const { polish } = match.ice;
-  for (let i = 0; i < polish.length; i++) if (polish[i] > match.lanesAsSwept[i]) match.lanesAsSwept[i] = polish[i];
+  const mark = run.side === 'red' ? 1 : 2;
+  for (let i = 0; i < polish.length; i++) {
+    if (polish[i] > match.lanesAsSwept[i]) match.lanesAsSwept[i] = polish[i];
+    // Whoever brushed a cell last has made that piece of the lane.
+    if (polish[i] > run.iceBefore[i] + 0.02) match.sweptBy[i] = mark;
+  }
   match.told.stones++;
   match.told.sweptMetres += match.sweepers[run.side].metres;
   if (run.oldLaneMetres > 5) match.told.laneRides++;

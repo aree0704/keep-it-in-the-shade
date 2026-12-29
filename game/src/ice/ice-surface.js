@@ -186,6 +186,11 @@ Ice lookAtTheIce( vec2 p ) {
   // Frost flowers: loose rosettes of rime, thickest where nobody has swept for days.
   float rosette = smoothstep( 0.50, 0.72, texture2D( noiseMap, bent * 0.31 + 0.19 ).r ) * smoothstep( 0.42, 0.7, feather.r );
   frosted -= ( 1.0 - rosette ) * 0.045 * vec3( 1.0, 0.72, 0.45 );
+  // Wind has blown the rime into long loose drifts across the sheet; between them the loch shows through a little darker.
+  vec2 blown = vec2( bent.x * 0.34 + bent.y * 0.10, bent.y * 0.10 - bent.x * 0.05 );
+  float drifts = texture2D( noiseMap, blown + 0.43 ).b * 0.7 + feather.b * 0.3;
+  frosted *= 1.0 - 0.13 * smoothstep( 0.56, 0.36, drifts ) * vec3( 1.0, 0.72, 0.5 );
+  frosted += 0.05 * smoothstep( 0.60, 0.78, drifts );
 
   vec4 paint = paintedHouse( p, blur ) + paintedHouse( p - vec2( 0.0, ${LINES.throwingTee.toFixed(2)} ), blur );
   vec3 linePaint = ringOuter * 0.8;

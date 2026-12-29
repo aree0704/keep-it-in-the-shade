@@ -1,5 +1,5 @@
 // Plays a match on the stage: call, broom, push, sweep, rest, count, and the quiet minute while the shade moves on.
-import { situationFor, situationOf, sideToThrow, letGo, runOneStep, afterTheStone, countTheEnd, clearTheRings, letTheMinutePass, REST_PARTS, hourNow, layOutTheStones } from '../match/whole-match.js';
+import { situationFor, situationOf, sideToThrow, letGo, runOneStep, afterTheStone, countTheEnd, clearTheRings, letTheMinutePass, REST_PARTS, hourNow, layOutTheStones, whoseLane } from '../match/whole-match.js';
 import { streaksAfterAKnock } from '../stones/streaks-after-a-knock.js';
 import { STEP } from '../rules/stone-rests-where-friction-stops-it.js';
 import { whereOnTheSheet } from '../rules/sheet-house-and-hog-lines.js';
@@ -19,7 +19,8 @@ import { CALLS, callAndOddsPanel, oddsText } from '../board/call-and-odds-panel.
 import { skipCallsOut } from '../audio/skip-calls-out.js';
 import { callFromTheMouse, nameOfCall } from './call-from-the-mouse.js';
 import { brushReading, restFromHere, twinWithoutBrushes, whatTheBrushesChanged } from './what-the-brushes-changed.js';
-import { liftTheTwin, whereItWouldHaveStopped } from './the-stone-nobody-swept.js';
+import { metresOnTheLane, rivalsReplyDownTheLane } from '../skips/reply-down-your-lane.js';
+import { liftTheTwin, ringAround, whereItWouldHaveStopped } from './the-stone-nobody-swept.js';
 import { bracketBetween, liftTheSweptWay, theWayTheBrushesMade } from './the-way-the-brushes-made.js';
 import { shoutOver } from './shouts-over-heads.js';
 import { yourHand } from './your-own-hand.js';
@@ -57,6 +58,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
   let steps = 0;
   let count = null;
   let advice = '';
+  let danger = '';
   let newest = 0;
   let restPart = 0;
   let restHour = 0;
@@ -113,6 +115,8 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     const situation = situationOf(match);
     thrown = broomAndWeight(call, situation);
     odds = null;
+    danger = '';
+    liftTheReply();
     oddsWaits = 0.14;
     drawPath();
   }
@@ -131,6 +135,7 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     const oddsOf = (what, throwIt, trials) => trueOdds(what, throwIt, situation, human() ? hand.spread() : rival.hand, (s, attempt, sweep) => playInTheHead(s, attempt, { sweep, dt: 1 / 20 }), diceOfTheDay(match.seed + match.stonesPlayed * 17 + match.end), trials);
     odds = oddsOf(call, thrown, human() ? 100 : SAFE.trials);
     advice = '';
+    lookOneStoneAhead(situation);
     if (!human() || odds.made > 25 || setup.oneStone) return;
     if (guardsUnderProtection(match.stones, match.stonesPlayed, sideToThrow(match)).some((g) => g.stone.id === call.target) && call.kind !== 'freeze') {
       advice = 'A <b>free guard</b>: until the sixth stone of the end it may not be knocked out. Draw round it.';
@@ -143,7 +148,37 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
     else if (odds.made <= 10 && STOPPING.has(call.kind) && match.stonesPlayed >= 5) advice = 'Blocked both ways: draw elsewhere, or clear the road with <b>5</b> hit or <b>6</b> peel.';
   }
 
+  // If the call comes off as meant, what will the rival do next to the stone that lies best, and down whose lane?
+  function lookOneStoneAhead(situation) {
+    danger = '';
+    liftTheReply();
+    if (options.help === 0 || setup.oneStone || match.stonesPlayed >= 15) return;
+    if (!human()) {
+      const metres = metresOnTheLane(match.ice, playInTheHead(situation, thrown, { dt: 1 / 24, keepPath: true }).path, 0.4, (x, y) => whoseLane(match, x, y) === (situation.side === 'red' ? 'gold' : 'red'));
+      if (metres > 4) danger = `, <b>${metres.toFixed(0)}\u00a0m</b> of it down your lane`;
+      return;
+    }
+    const stones = playInTheHead(situation, thrown, { dt: 1 / 24 }).stones.filter((s) => s.inPlay);
+    const reply = rivalsReplyDownTheLane(situation, stones, rival.hand, match.seed + match.stonesPlayed, { trials: 50, thick: [0], whose: (x, y) => whoseLane(match, x, y) === situation.side });
+    if (!reply) return;
+    const share = Math.round(reply.made * 100 / reply.trials);
+    const who = humans[situation.side === 'red' ? 'gold' : 'red'] ? 'The other side' : rival.name;
+    danger = share < 40 ? `Then ${who} can hit your best stone only <b>${share}</b> in 100.`
+      : `Then ${who} hits your best stone <b>${share}</b> in 100${reply.onLane > 4 ? `, <b>${reply.onLane.toFixed(0)}\u00a0m</b> down your lane` : ''}.`;
+    const color = situation.side === 'red' ? '#ffd21a' : '#e01522';
+    // The way ends at the first stone it meets, whether that is the one it is meant for or not.
+    const knock = reply.path.findIndex((p) => stones.some((s) => Math.hypot(p[0] - s.x, p[1] - s.y) < 0.33));
+    show.lines.lay('reply', reply.path.slice(0, knock < 0 ? undefined : knock + 1).filter((p, i) => i % 3 === 0 && p[1] > -13), { color, wide: 0.07, dash: [0.2, 0.16], strength: 0.95, fade: 0.2 });
+    show.lines.lay('reply-ring', ringAround(reply.target.x, reply.target.y, 0.2), { color: situation.side === 'red' ? '#e01522' : '#ffd21a', wide: 0.06 });
+  }
+
+  function liftTheReply() {
+    show.lines.lift('reply');
+    show.lines.lift('reply-ring');
+  }
+
   function release(finalSpeed) {
+    liftTheReply();
     undo = { stones: match.stones.map((s) => ({ ...s })), polish: match.ice.polish.slice(), fresh: match.ice.fresh.slice(), dice: match.dice.state, breath: { ...match.sweepers } };
     const mine = human();
     run = letGo(match, { ...thrown, speed: finalSpeed, turn: call.turn }, mine ? { weight: 0, line: options.level === 0 ? 0.012 : 0.03, frost: rival.hand.frost } : rival.hand);
@@ -358,14 +393,14 @@ export function playAMatch({ stage, show, input, sounds, options, saver, setup, 
       sweepers,
       reading: reading && match.sweepers[run?.side ?? side].metres > 0.5 && run?.knocks === 0 ? brushReading(reading) : '',
     });
-    if (mine) callPanel.show({ kind, turn, text: oddsText(odds) });
+    if (mine) callPanel.show({ kind, turn, text: `${oddsText(odds)}${danger ? `<br><span class="danger">${danger}</span>` : ''}` });
     const words = {
       call: `<b>Point</b> where the stone should go, <b>click</b> to call it. ${(odds && advice) || blankAdvice() || 'Keys 1-6 the shot, Q the curl, M from above.'}`,
       aim: 'Move the <b>broom</b> left or right, then <b>hold</b> to push out of the hack. Right click: call again.',
       push: 'Let go at the <b>red mark</b>: the weight you set is the weight you play.',
       run: mine ? '<b>Hold</b> to sweep: farther, straighter, and the lane stays while the shade keeps it. B: one brush or two. F: faster.' : `${who} sweep. F: faster.`,
       think: `${rival.name} looks at the ice and the clock\u2026`,
-      watch: call ? `${rival.name} calls: ${nameOfCall(call)}${odds ? `, ${Math.round(odds.made * 100 / odds.trials)} in 100` : ''}` : '',
+      watch: call ? `${rival.name} calls: ${nameOfCall(call)}${odds ? `, ${Math.round(odds.made * 100 / odds.trials)} in 100` : ''}${danger}` : '',
       settle: '', count: endWords(), rest: `The quiet minute: the shade moves on, lanes in the sun cloud over. <b>${lanesLeft.toFixed(0)}\u00a0m</b> of lane are left.`,
     }[phase];
     helpLine.hidden = !words;

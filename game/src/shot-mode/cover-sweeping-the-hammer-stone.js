@@ -28,6 +28,9 @@ export const coverShot = {
       dress({ show, stage }) {
         whereItWouldHaveStopped(show.lines, twin, -20);
         theWayTheBrushesMade(show.lines, run.path, run.stone, -20);
+        // One of each club watches by the kettle; the rest have gone for tea.
+        for (const { one, n } of show.life.watchers) one.root.visible = n > 1;
+        show.life.dog.group.visible = false;
         const beside = twin.rest.x - 1.02;
         bracketBetween(show.lines, twin.rest.y, coming.y, beside, 0.34);
         const tag = (kind, words, x, y) => {
@@ -40,6 +43,8 @@ export const coverShot = {
         };
         tag('unswept', 'WITHOUT BRUSHES', twin.rest.x - 0.3, twin.rest.y - 0.12);
         tag('farther', `+${changed.farther.toFixed(1)}\u00a0m`, beside - 0.32, (twin.rest.y + coming.y) / 2 - 0.75);
+        // What the skip calls while a stone still needs its brushes, as in play.
+        tag('hurry', 'HURRY!', 2.4, -1.3);
         // The rime the brushes throw up, seen a tenth of a second after the stroke.
         const dice = diceOfTheDay(match.seed);
         for (const side of [-0.16, 0.16]) show.life.breath.dust(run.stone.x + side, run.stone.y + 0.36, 22, 0.5, dice.roll);

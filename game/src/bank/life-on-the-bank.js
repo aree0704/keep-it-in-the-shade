@@ -43,7 +43,7 @@ export function bankLife(loch, rivalKind) {
   group.add(breath.points);
   const feet = [];
   return {
-    group, board, watchers, feet, breath,
+    group, board, watchers, dog, feet, breath,
     breathe(time, match, newest, names) {
       board.show(match, newest, names);
       dog.wag(time);

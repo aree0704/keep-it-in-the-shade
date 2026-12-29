@@ -56,7 +56,7 @@ float sunOnTheSheet( vec2 p, float height, vec3 sun ) {
     float t = ( height + along * sun.z ) / casters[ i ].w;
     if ( t >= 1.0 ) continue;
     float shape = casterShapes[ i ];
-    float wide = shape > 1.5 ? sqrt( 1.0 - t * t ) : ( shape > 0.5 ? 1.0 : min( 1.0, 1.12 * ( 1.0 - t ) ) );
+    float wide = shape > 1.5 ? sqrt( 1.0 - t * t ) : ( shape > 0.5 ? 1.0 : min( 1.0, 1.12 * ( 1.0 - t ) ) * ( 1.17 - 0.34 * fract( t * 44.0 ) ) );
     float halfWide = casters[ i ].z * wide;
     float penumbra = 0.03 + along * 0.007;
     light *= 1.0 - smoothstep( 0.0, 1.0, ( halfWide + penumbra - across ) / ( 2.0 * penumbra ) );

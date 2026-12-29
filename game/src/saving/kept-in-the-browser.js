@@ -24,7 +24,7 @@ function packMatch({ match, rival, humans, mode, bonspiel }) {
     end: match.end, extra: match.extra, stonesPlayed: match.stonesPlayed, hammer: match.hammer, score: match.score, card: match.card, told: match.told,
     dice: match.dice.state, breath: [match.sweepers.red.breath, match.sweepers.gold.breath],
     stones: match.stones.map((s) => [+s.x.toFixed(4), +s.y.toFixed(4), +s.angle.toFixed(2), s.inPlay ? 1 : 0]),
-    polish: packPolish(match.ice.polish),
+    polish: packPolish(match.ice.polish), sweptBy: packPolish(match.sweptBy),
   };
 }
 
@@ -37,6 +37,7 @@ function unpackMatch(kept) {
   kept.stones.forEach(([x, y, angle, inPlay], i) => Object.assign(match.stones[i], { x, y, angle, inPlay: inPlay === 1 }));
   unpackPolish(kept.polish, match.ice.polish);
   match.lanesAsSwept.set(match.ice.polish);
+  if (kept.sweptBy) unpackPolish(kept.sweptBy, match.sweptBy);
   return { mode: kept.mode, humans: kept.humans, bonspiel: kept.bonspiel, rival: rivalById(kept.rival), match, keep: true };
 }
 

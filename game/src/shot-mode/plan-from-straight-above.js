@@ -46,7 +46,7 @@ export const planShot = {
         const knock = open.path.findIndex((p) => Math.hypot(p[0] - open.target.x, p[1] - open.target.y) < 0.33);
         show.lines.lay('reply', thin(open.path.slice(0, knock + 1)).filter((p) => p[1] > guard.y + 0.3), { color: '#ffd21a', wide: 0.1, dash: [0.22, 0.14], strength: 1 });
         show.lines.lay('reply-ring', ringAround(open.target.x, open.target.y, 0.25), { color: '#ffd21a', wide: 0.07 });
-        tag('hit', `DOWN OUR LANE HE HITS ${open.made} IN ${open.trials}`, guard.x - 0.55, guard.y - 1.5);
+        tag('hit', `DOWN OUR LANE BRACKEN HITS ${open.made} IN ${open.trials}`, guard.x - 0.55, guard.y - 1.05);
         tag('draw', `WITH OUR GUARD: ${shut.made} IN ${shut.trials}`, guard.x + 0.95, guard.y - 1.5);
         show.posts.visible = false;
         const sunFrom = whereTheSunBegins(shadeAtEnd(match.day, match.end + 1), -2.2);

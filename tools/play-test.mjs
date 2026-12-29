@@ -114,6 +114,10 @@ async function views() {
     say(await page.run(`player.until('${phase}', ${held}, ${side ? `'${side}'` : 'null'})`), `view ${name}`);
     await look(`view-${name}`);
   }
+  // One stone ahead: the rival's reply down our lane, drawn on the ice while a shot is called.
+  await page.run('player.aimAt(0.47, 0.5)');
+  say(await page.run(`player.until('call', 0.5, null, '.danger')`), `view danger: ${await page.run(`document.querySelector('.danger')?.innerText ?? ''`)}`);
+  await look('view-danger');
 }
 
 function PLAYER_CODE() {
@@ -178,6 +182,8 @@ function PLAYER_CODE() {
   }
   globalThis.player = {
     press: click,
+    // From now on every shot is pointed at one place of the window.
+    aimAt(x, y) { SPOTS.splice(0, SPOTS.length, [x, y]); },
     // Draws one frame and waits until it is really there; the rest of the test plays behind the curtain.
     drawOne() {
       const { stage } = game;
@@ -214,11 +220,11 @@ function PLAYER_CODE() {
       return { ...totals, stones: most === Infinity ? totals.stones : totals.stones - before, phase: p.phase, stuck, over: Boolean(document.querySelector('#screens h1')), said: document.querySelector('#screens h1')?.innerText.replace(/\s+/g, ' ') ?? '' };
     },
     // Plays on until a phase has lasted so long, so that it can be looked at; `side` waits for a stone of that side.
-    until(want, heldFor, side = null) {
+    until(want, heldFor, side = null, shown = null) {
       game.stage.curtain = true;
       for (let i = 0; i < 9000; i++) {
         if (turnTheClock(1 / 30)) return false;
-        if (phase === want && held >= heldFor && (!side || game.playing.running?.side === side)) return true;
+        if (phase === want && held >= heldFor && (!side || game.playing.running?.side === side) && (!shown || document.querySelector(shown))) return true;
         if (document.querySelector('#screens h1')) return false;
       }
       return false;

@@ -23,8 +23,12 @@ export function silhouette(shape, t) {
   if (t >= 1) return 0;
   if (shape === 1) return 1;
   if (shape === 2) return Math.sqrt(1 - t * t);
-  return Math.min(1, 1.12 * (1 - t));
+  // A pine is a cone of boughs: each tier is wide at its tips and drawn in above, so its shade has teeth.
+  const tier = t * TIERS;
+  return Math.min(1, 1.12 * (1 - t)) * (1.17 - 0.34 * (tier - Math.floor(tier)));
 }
+
+const TIERS = 44;
 
 function fall(outer, inner, value) {
   const t = Math.min(1, Math.max(0, (value - outer) / (inner - outer)));

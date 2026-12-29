@@ -1,6 +1,5 @@
 // Draws what the brushes won: the stone's own way as a bright solid line in its lane, and a bracket from the ghost's rest to its own.
 import { ringAround } from './the-stone-nobody-swept.js';
-
 export function theWayTheBrushesMade(lines, path, stone, from) {
   const way = path.filter((p, i) => p[1] > from && (i % 2 === 0 || i === path.length - 1) && Math.hypot(p[0] - stone.x, p[1] - stone.y) > 0.15);
   lines.lay('swept-edge', way, LOOK.edge);
@@ -21,8 +20,7 @@ export function bracketBetween(lines, from, to, x, arm) {
 export function liftTheSweptWay(lines) {
   lines.lift('swept');
   lines.lift('swept-edge');
-  lines.lift('swept-end');
-  for (let i = 0; i < 3; i++) { lines.lift(`bracket-${i}`); lines.lift(`bracket-edge-${i}`); }
+  lines.lift('swept-end');  for (let i = 0; i < 3; i++) { lines.lift(`bracket-${i}`); lines.lift(`bracket-edge-${i}`); }
 }
 
 const LOOK = {

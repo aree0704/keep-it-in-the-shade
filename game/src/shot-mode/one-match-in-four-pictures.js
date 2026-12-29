@@ -9,7 +9,7 @@ export const RIVAL = rivalById('bracken');
 
 // End 6, RED 2 GOLD 3, the otters hold the hammer: gold throws first, red last.
 export function endSixUntilThePlan(seed) {
-  const match = matchAtEnd({ loch: lochById('longwood'), ends: 8, seed: seed + 3, hammer: 'red', end: 6 });
+  const match = matchAtEnd({ loch: lochById('longwood'), ends: 8, seed: seed + 7, hammer: 'red', end: 6 });
   match.ice.polish.fill(0);
   playList(match, BEFORE_THE_PLAN);
   // Gold's seventh stone went through the rings and out.
