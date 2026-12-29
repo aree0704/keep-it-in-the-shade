@@ -141,6 +141,7 @@ function PLAYER_CODE() {
   const totals = { seconds: 0, minutes: 0, stones: 0, firstEnd: 0, yours: '', advised: 0, freeGuards: 0, compared: 0, keptWrong: [], borrowed: '', reasons: [] };
   game.byHand = true;
   let phase = '';
+  let oddsUp = 0;
   let held = 0;
   let spot = 0;
   let turned = false;
@@ -182,7 +183,7 @@ function PLAYER_CODE() {
       send('pointermove', x, y, window);
       if (held > 0.6 && held < 0.65 && document.getElementById('help-line')?.textContent.includes('free guard')) totals.freeGuards++;
       // Like a new player it follows the advice of the help line once, and turns the curl.
-      if (held > 0.6 && p.odds && !turned && document.getElementById('help-line')?.textContent.includes('the other curl')) { press('KeyQ'); turned = true; totals.advised++; held = 0.2; } else if (held > (teeOnly ? 1.4 : 0.6) && p.odds) { send('pointerdown', x, y); send('pointerup', x, y, window); }
+      if (held > 0.6 && p.odds && !turned && document.getElementById('help-line')?.textContent.includes('the other curl')) { press('KeyQ'); turned = true; totals.advised++; held = 0.2; } else if (held > 0.6 && (oddsUp = p.odds ? oddsUp + dt : 0) > (teeOnly ? 0.6 : 0)) { send('pointerdown', x, y); send('pointerup', x, y, window); }
     } else if (phase === 'aim' && held > 0.3) send('pointerdown', x, y);
     else if (phase === 'push') {
       const needle = parseFloat(document.querySelector('.needle').style.left);
